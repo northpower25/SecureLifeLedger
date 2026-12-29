@@ -1,0 +1,42 @@
+name: "Fehlerbericht"
+description: "Einen reproduzierbaren Fehler melden, sofern bereits Verhalten existiert."
+title: "[Fehler]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Das Repository ist derzeit ein leeres R0-Fundament und enthält keine
+        Produktfunktionen. Verwende diese Vorlage nur für tatsächlich vorhandenes
+        Verhalten. Sicherheitslücken nicht hier melden; nutze das private Verfahren
+        in SECURITY.md. Keine vertraulichen oder personenbezogenen Daten einfügen.
+  - type: textarea
+    id: beschreibung
+    attributes:
+      label: Beschreibung
+      description: Was ist passiert? Was hast du erwartet?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduktion
+    attributes:
+      label: Schritte zur Reproduktion
+      description: Möglichst kleine, sichere Schritte ohne echte persönliche Daten.
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version oder Revision
+      description: Betroffene Version oder Commit, falls bekannt.
+    validations:
+      required: false
+  - type: textarea
+    id: kontext
+    attributes:
+      label: Zusätzlicher Kontext
+      description: Nur Informationen, die öffentlich geteilt werden dürfen.
+    validations:
+      required: false

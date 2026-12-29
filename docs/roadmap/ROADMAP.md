@@ -1,0 +1,179 @@
+# Roadmap
+
+## Status und Lesart
+
+Diese Roadmap legt die vorgesehenen Phasenziele fest, aber keine Liefertermine
+oder automatische Umsetzungszusagen. Das Repository ist derzeit ein R0-
+Fundament; die späteren Systeme und Module sind noch nicht als vorhandene
+Produktfunktionen zu verstehen. Jede Phase beginnt erst nach dokumentierter
+Maintainer-Entscheidung und endet nur, wenn ihr Exit-Gate erfüllt ist. Die
+Backlog-Einträge sind Vorschläge für Issues, nicht bereits angelegte Issues.
+
+## R0 – Legacy-Audit, Governance, Architektur und Bootstrap
+
+- **Ziel:** Legacy-Bestand und Rechte nachvollziehbar erfassen, das
+  Entscheidungs- und Sicherheitsfundament schaffen, Zielarchitektur und
+  Abgrenzungen dokumentieren sowie Repository und Entwicklungsablauf
+  bootstrap-fähig machen.
+- **Abhängigkeit:** Bestehendes Repository; Zugriff auf verfügbare
+  Legacy-Quellen und Maintainer zur Klärung von Herkunft und offenen Fragen.
+- **Liefergegenstände:** Legacy-Inventar mit Herkunft, Lizenzhinweisen,
+  Zustand und offenen Punkten; Governance- und Beitragsregeln;
+  Architekturübersicht und dokumentierte Grundentscheidungen; reproduzierbare
+  Repository-/Toolchain-Einrichtung und dokumentierte Basisprüfungen.
+- **Risiken:** Unbekannte Herkunft oder Rechte am Legacy-Code, Verlust
+  relevanter Altinformationen, unbelegte Annahmen in Architektur oder
+  Toolchain, Checks ohne belastbare Ergebnisse.
+- **Akzeptanz:** Der bekannte Legacy-Bestand ist erfasst oder als ungeklärt
+  markiert; Quellen und Lizenzangaben werden nicht geraten. Architektur,
+  Governance und Bootstrap-Anweisungen sind nachvollziehbar und auf einem
+  frischen Checkout prüfbar.
+- **Exit-Gates:** Maintainer bestätigen Inventar und offene Rechtsfragen,
+  Governance und Architekturentscheidungen; ein sauberer Checkout folgt dem
+  dokumentierten Bootstrap-Ablauf. Ungeklärte Rechte blockieren die Nutzung
+  der betreffenden Legacy-Bestandteile.
+
+## R1 – Legacy-Isolation, Regressionstest-Harness und Windows-Skeleton
+
+- **Ziel:** Legacy-Code kontrolliert isolieren, ein reproduzierbares
+  Regressionstest-Harness für relevante Altverhalten schaffen und ein
+  minimales, baubares Windows-Anwendungsskeleton bereitstellen.
+- **Abhängigkeit:** R0-Exit-Gates; freigegebene und ausreichend inventarisierte
+  Legacy-Bestandteile sowie festgelegte Bootstrap- und Architekturgrundlagen.
+- **Liefergegenstände:** Abgegrenzter Legacy-Bereich ohne unbeabsichtigte
+  Kopplung an die neue Anwendung; Regressionstest-Harness samt ausgewählten,
+  dokumentierten Baselines; startbares Windows-Skeleton ohne vorgetäuschte
+  Tresor- oder Modulfunktionen.
+- **Risiken:** Verdeckte Abhängigkeiten vom Legacy-Code, unzuverlässige oder
+  lückenhafte Baselines, Plattform- und Toolchain-Probleme, Vermischung des
+  Skeletons mit nicht freigegebenen Funktionen.
+- **Akzeptanz:** Die Isolationsgrenzen sind sichtbar und überprüfbar; Harness
+  und Baselines laufen reproduzierbar und melden Abweichungen; das
+  Windows-Skeleton lässt sich gemäß dokumentiertem Ablauf bauen und starten.
+- **Exit-Gates:** Maintainer akzeptieren Isolationsgrenzen und Baseline-
+  Abdeckung; automatisierte Regressionstests sind im vorgesehenen Ablauf
+  ausführbar; ein sauberer Build und Start des Windows-Skeletons ist
+  nachgewiesen.
+
+## R2 – Migrationsentscheidungen, Sicherheitsverträge und Kompatibilitätsnachweise
+
+- **Ziel:** Für übernommene Daten und Schnittstellen explizite
+  Migrationsentscheidungen treffen, überprüfbare Sicherheitsverträge
+  definieren und Kompatibilitätsansprüche mit Nachweisen belegen.
+- **Abhängigkeit:** R1-Exit-Gates und bekannte Legacy-Baselines; offene
+  Rechte-, Architektur- oder Sicherheitsfragen müssen entweder entschieden
+  oder ausdrücklich als Blocker geführt sein.
+- **Liefergegenstände:** Begründete Migrationsentscheidungen und
+  Rückfall-/Abbruchgrenzen; versionierte Sicherheitsverträge und
+  Vertrauensgrenzen; Kompatibilitätsmatrix mit reproduzierbaren Nachweisen
+  und ausgewiesenen Lücken.
+- **Risiken:** Implizite Datenkonvertierung, unvollständige Sicherheitsverträge,
+  Kompatibilitätsversprechen ohne Abdeckung oder Verlust von Legacy-
+  Informationen.
+- **Akzeptanz:** Jede Migrationsentscheidung benennt Quell- und Zielformat,
+  Grenzen und Validierung. Sicherheitsverträge sind prüfbar formuliert;
+  Kompatibilitätsaussagen verweisen auf konkrete Tests und benennen nicht
+  unterstützte Fälle.
+- **Exit-Gates:** Maintainer genehmigen Migrationsregeln, Sicherheitsverträge
+  und Kompatibilitätsumfang; relevante Nachweise laufen reproduzierbar und
+  verbleibende Lücken sind mit Entscheidung und Zuständigkeit dokumentiert.
+
+## R3 – Integrierter Windows-Offline-Dokumententresor
+
+- **Ziel:** Einen integrierten Windows-Dokumententresor bereitstellen, dessen
+  definierter Arbeitsablauf ohne Netzwerkverbindung nutzbar ist.
+- **Abhängigkeit:** R2-Exit-Gates; freigegebene Migrationsregeln,
+  Sicherheitsverträge, Kompatibilitätsnachweise und R1-Windows-Skeleton.
+- **Liefergegenstände:** Integrierter Tresor für den dokumentierten
+  Dokumentumfang; Offline-Arbeitsablauf; Migration gemäß freigegebenen Regeln;
+  Tests und Nutzungs-/Wiederherstellungsdokumentation im vereinbarten Umfang.
+- **Risiken:** Datenverlust oder Beschädigung, unzureichende Schutzmaßnahmen,
+  unklare Offline-Grenzen, schwer erkennbare Teilmigrationen.
+- **Akzeptanz:** Die vereinbarten Tresor-Arbeitsabläufe funktionieren offline;
+  Migration und Fehlerfälle sind mit Tests abgedeckt; Sicherheits- und
+  Wiederherstellungsgrenzen sind dokumentiert, ohne Schutz zu behaupten, der
+  nicht nachgewiesen wurde.
+- **Exit-Gates:** Kritische Akzeptanz- und Regressionstests bestehen auf der
+  unterstützten Windows-Basis; Migrations- und Fehlerfallnachweise sind
+  überprüft; bekannte Restrisiken sind von Maintainerseite bewertet.
+
+## R4 – Nostr/Marmot-Migration und Geräte-Lifecycle-Validierung
+
+- **Ziel:** Die vorgesehene Nostr/Marmot-Migration und den Lebenszyklus von
+  Geräten gegen definierte Verträge und Sicherheitsannahmen validieren.
+- **Abhängigkeit:** R3-Exit-Gates sowie freigegebene Protokoll-, Migrations-
+  und Geräte-Lifecycle-Verträge. Erforderliche externe Protokoll- und
+  Lizenzprüfungen müssen vor Integration abgeschlossen sein.
+- **Liefergegenstände:** Dokumentierte Nostr/Marmot-Migrationspfade und
+  Grenzen; Geräte-Lifecycle-Zustandsmodell; Offline-, Wiederverbindungs-,
+  Gerätewechsel- und Fehlerfalltests im genehmigten Umfang.
+- **Risiken:** Protokoll- oder Implementierungsänderungen, unerwartete
+  Synchronisationskonflikte, Geräteverlust oder unklare Schlüssel-/Vertrauens-
+  Übergänge.
+- **Akzeptanz:** Migrations- und Lifecycle-Übergänge haben prüfbare
+  Invarianten; unterstützte und nicht unterstützte Fälle sind kenntlich;
+  Tests decken die genehmigten Fehler- und Wiederanlaufszenarien ab.
+- **Exit-Gates:** Maintainer prüfen Nachweise gegen die Sicherheitsverträge;
+  offene Protokoll-, Schlüssel- und Konfliktrisiken sind dokumentiert und
+  entschieden, bevor darauf aufbauende Module freigegeben werden.
+
+## R5 – Plugin-SDK, Sandbox und Beispielmodul
+
+- **Ziel:** Eine kontrollierte Erweiterungsarchitektur mit Plugin-SDK,
+  Sandbox-Grenzen und einem repräsentativen Beispielmodul bereitstellen.
+- **Abhängigkeit:** R4-Exit-Gates; geklärte Lizenz- und Architekturfragen für
+  Erweiterungen, Bedrohungsmodell und explizite Sicherheitsverträge für
+  Plugins.
+- **Liefergegenstände:** Versioniertes SDK und Schnittstellenbeschreibung;
+  dokumentierte und getestete Sandbox-Grenzen; Beispielmodul, das nur
+  freigegebene Schnittstellen verwendet.
+- **Risiken:** Überschätzte Isolation, privilegierte Erweiterungen,
+  Schnittstellenbruch und inkompatible Plugin-Lizenzen.
+- **Akzeptanz:** Fähigkeiten und Grenzen der Sandbox sind nachvollziehbar
+  getestet; das Beispielmodul läuft über dokumentierte Schnittstellen; keine
+  Sicherheitsgarantie wird über den belegten Umfang hinaus behauptet.
+- **Exit-Gates:** Sicherheitsreview der Plugin-Grenzen und Lizenzprüfung sind
+  abgeschlossen; SDK und Beispielmodul erfüllen versionierte
+  Kompatibilitäts- und Regressionstests.
+
+## R6 – Passwortmanager, Office, Health und weitere Module
+
+- **Ziel:** Passwortmanager-, Office-, Health- und weitere Module auf Basis
+  des freigegebenen Plugin- und Sicherheitsmodells schrittweise integrieren.
+- **Abhängigkeit:** R5-Exit-Gates; pro Modul eine separate Anforderungs-,
+  Datenschutz-, Sicherheits- und Lizenzfreigabe.
+- **Liefergegenstände:** Nur einzeln genehmigte Module mit klarer
+  Datenabgrenzung, Schnittstellen, Tests und Modul-spezifischer Dokumentation.
+  Die Bezeichnung dieser Phase allein ist keine Funktionszusage oder
+  medizinische/berufliche Eignungsaussage.
+- **Risiken:** Besonders schützenswerte Daten, zu weitreichende Berechtigungen,
+  Modul-übergreifende Kopplung, regulatorische oder Lizenzfragen.
+- **Akzeptanz:** Jedes Modul erfüllt seine eigenen Akzeptanzkriterien,
+  Berechtigungsgrenzen und Kompatibilitätsnachweise; Nicht-Ziele und
+  Restrisiken sind offengelegt.
+- **Exit-Gates:** Für jedes freizugebende Modul liegen Maintainer-Entscheidung,
+  Security-/Privacy-Review und bestandene modulbezogene Prüfungen vor.
+  Nicht freigegebene Module bleiben getrennt und deaktiviert.
+
+## R7 – Community Release, Sicherheitsreview und öffentliche Freigabe
+
+- **Ziel:** Einen nachvollziehbar geprüften Community-Release vorbereiten,
+  einen unabhängigen Sicherheitsreview durchführen und erst danach eine
+  öffentliche Freigabe treffen.
+- **Abhängigkeit:** R6-Exit-Gates für den konkret vorgesehenen Release-Umfang;
+  benannte Wartungsverantwortung, veröffentlichbare Lizenzentscheidung und
+  vollständige Release-Kandidaten-Dokumentation.
+- **Liefergegenstände:** Community-Release-Kandidat; dokumentierter
+  Sicherheitsreview mit behobenen oder ausdrücklich akzeptierten Befunden;
+  Release-Notizen, bekannte Einschränkungen und Wartungs-/Meldewege.
+- **Risiken:** Übersehene Sicherheitsbefunde, unklare Verantwortung nach
+  Veröffentlichung, nicht freigegebene Abhängigkeiten oder übertriebene
+  Schutz- und Reifeversprechen.
+- **Akzeptanz:** Der geprüfte Kandidat entspricht dem dokumentierten Umfang;
+  Lizenz und Abhängigkeiten sind geklärt; Sicherheitsbefunde sind bewertet,
+  und Installation, Prüfungen, bekannte Grenzen sowie Meldeweg sind
+  nachvollziehbar dokumentiert.
+- **Exit-Gates:** Sicherheitsreview und Release-Prüfungen sind abgeschlossen;
+  blockierende Befunde sind behoben oder die Freigabe ist gestoppt;
+  Maintainer treffen eine explizite, dokumentierte öffentliche
+  Freigabeentscheidung.

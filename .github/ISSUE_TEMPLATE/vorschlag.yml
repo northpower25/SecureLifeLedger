@@ -1,0 +1,45 @@
+name: "Vorschlag oder Anforderung"
+description: "Ein Problem oder einen möglichen Projektumfang zur Diskussion stellen."
+title: "[Vorschlag]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Vorschläge sind keine Umsetzungszusage. Das Projekt befindet sich im
+        R0-Fundament; eine Produktfunktion muss zunächst abgestimmt werden.
+        Keine vertraulichen Daten einfügen und Sicherheitslücken nicht öffentlich
+        beschreiben.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem oder Bedarf
+      description: Welches Problem besteht und für wen?
+    validations:
+      required: true
+  - type: textarea
+    id: ergebnis
+    attributes:
+      label: Gewünschtes Ergebnis
+      description: Welches überprüfbare Ergebnis wäre hilfreich? Keine Lösung vorgeben, wenn noch unklar.
+    validations:
+      required: true
+  - type: textarea
+    id: kriterien
+    attributes:
+      label: Mögliche Akzeptanzkriterien
+      description: Woran ließe sich erkennen, dass der Bedarf erfüllt ist?
+    validations:
+      required: false
+  - type: textarea
+    id: folgen
+    attributes:
+      label: Abhängigkeiten und Auswirkungen
+      description: Bekannte Abhängigkeiten, Einschränkungen oder Datenschutz- und Sicherheitsfragen.
+    validations:
+      required: false
+  - type: textarea
+    id: alternativen
+    attributes:
+      label: Alternativen und offene Fragen
+    validations:
+      required: false

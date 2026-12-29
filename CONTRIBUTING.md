@@ -1,0 +1,60 @@
+# Mitwirken
+
+SecureLifeLedger ist derzeit ein R0-Fundament ohne implementierte
+Produktfunktionen. Die verbindliche Produktrichtung ist jedoch bereits
+festgelegt: unabhängig und Local-first, mit Windows Desktop als erstem Ziel,
+Offlinefähigkeit und Nostr als vorgesehener Richtung für Kommunikation und
+Synchronisation; eine verpflichtende Cloud oder ein zentrales Benutzerkonto
+sind nicht vorgesehen. Diese Vision ist von noch nicht implementierten
+Funktionen und offenen technischen Einzelentscheidungen zu unterscheiden.
+Beiträge sollen die festgelegte Richtung nachvollziehbar umsetzen; Vorschläge
+für zusätzliche Funktionen sind keine Zusagen für eine Umsetzung.
+
+## Vor einem Beitrag
+
+1. Suche in den offenen Issues nach einem passenden Eintrag. Für größere
+   Änderungen erstelle zunächst einen Vorschlag und diskutiere Umfang,
+   Abhängigkeiten und Risiken, bevor du mit der Implementierung beginnst.
+2. Veröffentliche keine vertraulichen Daten und keine Details zu einer
+   vermuteten Sicherheitslücke in einem öffentlichen Issue oder Pull Request.
+   Nutze dafür das Verfahren in [SECURITY.md](SECURITY.md).
+3. Beachte den [Verhaltenskodex](CODE_OF_CONDUCT.md). Bei Fragen zu
+   Lizenzierung und vorhandenen Altbeständen lies
+   [die Lizenzierungsnotiz](docs/architecture/licensing.md).
+
+## Änderungen einreichen
+
+- Erstelle einen beschreibenden Branch und halte Änderungen klein und
+  thematisch zusammenhängend.
+- Schreibe Änderungen und Dokumentation auf Deutsch. Quellcode-Bezeichner,
+  technische Fehlermeldungen und etablierte Fachbegriffe dürfen in ihrer
+  üblichen Sprache bleiben.
+- Vermeide nicht angeforderte Abhängigkeiten. Begründe notwendige neue
+  Abhängigkeiten im Pull Request, einschließlich Zweck und Auswirkungen auf
+  Wartung und Sicherheit.
+- Ergänze passende Tests, wenn du später Verhalten einführst oder änderst.
+  Behaupte keine Tests, Builds oder Prüfungen, die du nicht ausgeführt hast.
+- Öffne einen Pull Request mit `.github/PULL_REQUEST_TEMPLATE.md` als
+  Orientierung. Beschreibe Ziel, Umfang, Risiken und Prüfergebnisse. Verlinke
+  das Issue, sofern eines besteht.
+- Warte die im Repository eingerichteten erforderlichen Prüfungen und Reviews
+  ab. Ein Review ist keine Lizenzfreigabe und ersetzt keine erforderliche
+  Prüfung von Rechten an eingebrachtem Material.
+
+## Entscheidungen und Umfang
+
+Die Roadmap in `docs/roadmap/ROADMAP.md` beschreibt die vorläufigen Phasen. Der
+priorisierte Backlog in `docs/roadmap/backlog.md` dient als Vorschlag für
+Issues; Einträge dort sind nicht automatisch GitHub-Issues. Änderungen am
+Produktumfang, an Architekturentscheidungen und an der Lizenzierung benötigen
+eine nachvollziehbare Diskussion und eine dokumentierte Maintainer-Entscheidung.
+Eine Änderung der verbindlichen Produktrichtung erfordert ebenfalls einen
+ausdrücklichen, dokumentierten Beschluss und die Aktualisierung der betroffenen
+Vision- und Planungsdokumente.
+
+## GitHub-Schutzregeln
+
+Die empfohlenen Schutzregeln und die für ihre Einrichtung zuständige Rolle
+sind in [GOVERNANCE.md](GOVERNANCE.md) dokumentiert. Diese Datei ändert keine
+Repository-Einstellungen. Fehlende Prüfungen dürfen nicht als bestanden
+dargestellt werden.
