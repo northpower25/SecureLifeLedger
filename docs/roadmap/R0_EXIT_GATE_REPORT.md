@@ -171,7 +171,11 @@ nicht zulässig, solange verpflichtende Gates `PARTIAL` oder `BLOCKED` sind.
   `completed/success`.
 - **Fehlende Nachweise:** Ob Dependency Review auf einer späteren PR mit der
   aktiven Berechtigung startet, kann erst die PR-Prüfung zeigen. Branch
-  Protection ist für die App nicht lesbar.
+  Protection ist für die App nicht lesbar. Für PR #6 endeten
+  Secret Scan, Repository-Validierung und Mermaid am Arbeitsbranch mit
+  `action_required` und ohne gestartete Jobs (unter anderem Läufe 52578584410,
+  52578573531 und 52577178875). Das ist ein Maintainer-/Umgebungs-Freigabebedarf,
+  kein bestandener PR-Check.
 - **Risiko/Auswirkung:** Erfolgreiche Jobs sind keine Behauptung, dass die
   Checks als Branch-Schutzpflicht konfiguriert sind.
 - **Entscheidung:** Prüfergebnisse der R0-PR bewerten und danach Pflichtchecks
@@ -187,7 +191,9 @@ nicht zulässig, solange verpflichtende Gates `PARTIAL` oder `BLOCKED` sind.
   Der Workflow lief unter 52570246629 erfolgreich und wird durch Pfade für
   Markdown, Validator und Lockfile ausgelöst.
 - **Fehlende Nachweise:** Syntaktische Gültigkeit ersetzt keine fachliche
-  Architekturprüfung; diese erfolgt im Maintainer-Review.
+  Architekturprüfung; diese erfolgt im Maintainer-Review. Der PR-Lauf
+  52577178875 startete wegen `action_required` keinen Job; die lokale
+  Validierung und der erfolgreiche `main`-Lauf bleiben getrennte Evidenz.
 - **Risiko/Auswirkung:** Gültige Syntax kann unbelegte Implementierungsbehauptungen
   weiterhin enthalten. Die Texte kennzeichnen Ziel- und Entwurfsstatus.
 - **Entscheidung:** Neue/geänderte Diagramme als Entwurf oder Zielbild
