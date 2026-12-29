@@ -25,6 +25,12 @@ Geheimnisse einbringen.
 - [Mitwirken](CONTRIBUTING.md), [Governance](GOVERNANCE.md) und
   [Sicherheitsmeldungen](SECURITY.md)
 
+Der leere Rust-Workspace in `Cargo.toml` und `Cargo.lock` schafft ausschließlich
+eine Grundlage für spätere Rust-Crates. Er enthält weder Implementierung noch
+Abhängigkeiten und bestätigt die vorgeschlagene Rust-Architektur nicht als
+abschließend entschieden. Die Metadaten lassen sich mit
+`cargo metadata --format-version 1 --no-deps` prüfen.
+
 ## Lizenzstatus
 
 Die Lizenz für dieses Repository ist noch nicht entschieden. Bis zur
@@ -46,6 +52,7 @@ nicht übernommen.
 - Der Secret-Scan der Dokumente fand keine Secrets. Die CI-Actions benötigen
   GitHub-Zugriff; Dependency Review benötigt bei privaten Repositories
   gegebenenfalls GitHub Advanced Security.
-- Legacy-Tests, Rust-Tests und Windows-Build wurden nicht ausgeführt:
-  Legacy wurde nur lesend untersucht, und hier gibt es noch keinen
-  ausführbaren Rust- oder Desktop-Code.
+- Der leere Rust-Workspace wurde mit Cargo validiert. Legacy-Tests, Rust-Tests
+  und Windows-Build wurden nicht ausgeführt: Legacy wurde nur lesend
+  untersucht, und hier gibt es noch keinen ausführbaren Rust- oder
+  Desktop-Code.
