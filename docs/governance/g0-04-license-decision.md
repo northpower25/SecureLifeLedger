@@ -3,37 +3,43 @@
 ## Metadaten
 
 - **Decision ID:** `G0-04-LIC-001-v1`
-- **Status:** `PROPOSED`
+- **Status:** `CONDITIONAL`
+- **Rechtsprüfungsstatus:** `REQUIRED – PENDING`
 - **Freigabe- und Umsetzungsstatus:** `BLOCKED`
-- **Entscheidungsinhaber:** Daniel, Produktmanager und menschlicher Maintainer
-- **Vorschlagende Rolle:** GitHub Copilot Coding Agent
+- **Freigabeumfang:** `CORE`
+- **Entscheidungsinhaber:** Daniel Buhl, Produktmanager und menschlicher
+  Maintainer
+- **Beschlussdatum:** 29.12.2026
 - **Zugehöriges Issue:** [SecureLifeLedger #9](https://github.com/northpower25/SecureLifeLedger/issues/9)
 - **Abhängige Nachweise:**
   [SecureLifeLedger #7](https://github.com/northpower25/SecureLifeLedger/issues/7),
   [SecureLifeLedger #8](https://github.com/northpower25/SecureLifeLedger/issues/8)
-- **Zugehöriger PR:** <!-- PR-Nummer und dauerhafter Link -->
-- **Zugehöriger Commit:** <!-- Commit-SHA nach Merge oder Sign-off -->
-- **Geprüfter Stand:** <!-- Commit-SHA / PR-Stand -->
+- **Zugehöriger Entscheidungsnachweis:**
+  `SecureLifeLedger #14`
+- **Zugehöriger PR und Commit:** Beim Merge dieses Dokuments standbezogen
+  nachzuführen.
 - **Versionierung:** Sachliche Änderungen nach Beginn der Maintainer-Prüfung
   erhalten eine neue `v`-Version; die alte Fassung bleibt historisch verlinkt.
 
-Diese Vorlage ist ein vollständig prüfbarer Vorschlag, aber weder Rechtsrat noch
-eine verbindliche Lizenzentscheidung. Der Status `PROPOSED` kann ausschließlich
-durch den dokumentierten menschlichen Sign-off in `Accepted`, `Rejected` oder
-eine spätere, historisch nachvollziehbare Fassung überführt werden. Bis dahin
-werden weder eine Root-`LICENSE`, projektweite SPDX-Kennzeichnungen noch eine
-Relizenzierung von Fremd- oder Legacy-Code umgesetzt.
+Dieser dokumentierte Beschluss legt die Lizenzstrategie auf Produktebene
+bedingt fest. Er ist weder Rechtsrat noch eine abschließende rechtliche
+Lizenzierungs-, Migrations- oder Distributionsfreigabe. Der Status
+`CONDITIONAL` umfasst ausschließlich eigene, nachweislich entsprechend
+lizenzierbare Core-Komponenten. Bis zur Erfüllung aller Bedingungen werden
+keine Root-`LICENSE`, projektweiten SPDX-Kennzeichnungen, Fremd- oder
+Legacy-Umlizenzierungen oder öffentlichen Distributionen umgesetzt.
 
 ## Executive Summary
 
-Als bevorzugtes Zielmodell wird `AGPL-3.0-only` für den eigens entwickelten
-SecureLifeLedger-Kern und `Apache-2.0` für ein unabhängig entwickeltes,
-rechtlich abgrenzbares Plugin-SDK vorgeschlagen. Community-Plugins dürfen
-eigene mit ihrer konkreten Kopplung vereinbare Lizenzen tragen. Dies ist die
-vorläufige Produktmanager-Präferenz aus Issue #9 und keine vorweggenommene
-Rechts- oder Freigabeentscheidung.
+Als verbindliche Produktstrategie wird `AGPL-3.0-only` für den eigens
+entwickelten SecureLifeLedger-Kern beschlossen. Ein unabhängig entwickeltes
+Plugin-SDK soll perspektivisch unter `Apache-2.0` stehen; diese SDK-Lizenz
+liegt außerhalb des aktuellen Freigabeumfangs. Community-Plugins dürfen
+grundsätzlich eigene kompatible Lizenzen tragen. Bestehende Rechte und
+Lizenzpflichten an Legacy- und Drittanbieter-Komponenten bleiben unberührt,
+die Dokumentationslizenz ist nicht entschieden.
 
-Die Empfehlung ist technisch begründet, aber durch wesentliche offene
+Die Entscheidung ist technisch begründet, aber durch wesentliche offene
 Voraussetzungen eingeschränkt:
 
 1. Die Rechtekette für den Legacy-Code und seine Contributions ist nicht
@@ -45,11 +51,11 @@ Voraussetzungen eingeschränkt:
    Kopplung und Verteilung geprüft werden.
 4. Prozess-, Sandbox-, API- oder Paketgrenzen allein beweisen keine
    lizenzrechtliche Unabhängigkeit eines Plugins.
-5. Ob und in welchem Umfang eine qualifizierte externe Rechtsprüfung
-   erforderlich ist, ist ein eigener offener Maintainer-Entscheidungspunkt.
+5. Eine qualifizierte Rechtsprüfung ist vor relevanter Legacy-Übernahme oder
+   öffentlicher Verteilung erforderlich.
 
-G0-04 bleibt deshalb `BLOCKED`. Eine spätere Annahme dieser Vorlage löst noch
-keine Übernahme von Legacy-Code und keine R0-/R1- oder Releasefreigabe aus.
+G0-04 bleibt deshalb `BLOCKED`. Die bedingte Entscheidung löst weder die
+Übernahme von Legacy-Code noch eine R0-/R1- oder Releasefreigabe aus.
 
 ## Evidenzklassen
 
@@ -60,17 +66,18 @@ keine Übernahme von Legacy-Code und keine R0-/R1- oder Releasefreigabe aus.
 | Rechtliche Unsicherheit | Eine konkrete Rechtsfrage ist offen oder kann aus der technischen Evidenz nicht belastbar beantwortet werden. |
 | Maintainer-Entscheidung | Muss Daniel ausdrücklich, datiert und auf einen konkreten Stand bezogen treffen. |
 
-## Vorläufige Produktmanager-Präferenz
+## Bedingte Maintainer-Entscheidung
 
 | Entscheidungsfeld | Präferenz |
 | --- | --- |
-| Lizenzmodell | AGPL-3.0-only für Core, Apache-2.0 für unabhängiges SDK |
-| Community-Plugins mit eigenen kompatiblen Lizenzen | Ja |
-| Qualifizierte Rechtsprüfung vor Übernahme/Verteilung | Noch zu entscheiden |
-| Entscheidungsstatus | PROPOSED – Produktpräferenz, kein rechtlicher Freigabebeschluss |
+| Lizenzmodell | AGPL-3.0-only für den eigenen Core; Apache-2.0 für ein unabhängig entwickeltes SDK als bevorzugte, noch nicht freigegebene Strategie |
+| Community-Plugins mit eigenen kompatiblen Lizenzen | Grundsatzbeschluss; konkrete Kompatibilität bleibt offen |
+| Qualifizierte Rechtsprüfung vor Übernahme/Verteilung | Erforderlich; Ergebnis ausstehend |
+| Entscheidungsstatus | CONDITIONAL – Produktstrategie, keine rechtliche Freigabe |
+| Status der endgültigen Lizenzfreigabe | NOT APPROVED |
 | G0-04 | BLOCKED |
 
-Die Präferenz bedeutet:
+Die Entscheidung bedeutet:
 
 1. Der SecureLifeLedger-Plattformkern soll vorzugsweise unter `AGPL-3.0-only`
    stehen.
@@ -80,8 +87,13 @@ Die Präferenz bedeutet:
    soweit die konkrete Kopplung und Lizenzlage dies erlauben.
 4. Bestehende Legacy-Lizenzen, Copyright-Hinweise und Drittanbieterpflichten
    bleiben unangetastet.
-5. Die Notwendigkeit und der Umfang einer qualifizierten externen Rechtsprüfung
-   sind noch nicht beschlossen.
+5. Eine qualifizierte menschliche Rechtsprüfung ist vor relevanter
+   Legacy-Übernahme oder öffentlicher Verteilung erforderlich.
+
+Nicht freigegeben sind die produktive Legacy-Übernahme, die Umlizenzierung
+fremder Beiträge, die öffentliche Produkt- oder Binärdistribution, die
+endgültige SDK-Lizenzierung, eine pauschale Plugin-Freigabe sowie eine
+automatische R0- oder R1-Phasenfreigabe.
 
 ## Offizielle Texte und Vergleichsgrundlage
 
@@ -262,41 +274,53 @@ Bei wesentlichen offenen Rechtsfragen ist eine fachlich qualifizierte Klärung
 zu empfehlen und die betroffene Übernahme oder Verteilung blockiert zu lassen.
 Copilot nimmt diese Fachentscheidung nicht vor.
 
-## Gesonderter Entscheidungspunkt: qualifizierte Rechtsprüfung
+## Qualifizierte Rechtsprüfung
 
-Daniel entscheidet ausdrücklich:
+- **Rechtsprüfung erforderlich:** `REQUIRED`
+- **Ergebnisstatus:** `PENDING`
+- **Betroffener Zeitpunkt:** Vor einer relevanten Legacy-Codeübernahme oder
+  öffentlichen Verteilung.
+- **Qualifizierung:** Die Prüfung muss durch eine hierfür qualifizierte
+  menschliche Fachperson erfolgen.
+- **Mindestens zu prüfen:**
+  1. Urheber- und Contributor-Rechte einschließlich möglicher Drittbeiträge;
+  2. `AGPL-3.0-only` und die tatsächlichen Lizenzberechtigungen;
+  3. direkte und transitive Abhängigkeiten, insbesondere Python, Rust, MDK,
+     Nostr/Marmot, SQLCipher und OpenSSL;
+  4. Copyright-, Notice-, Patent- und Quellcodebereitstellungspflichten;
+  5. technische Trennung zwischen Core und unabhängigem SDK;
+  6. Lizenzfolgen für Windows-Desktop, Mobile, NAS/Docker und gehostete
+     Dienste im konkreten Verteilungsumfang;
+  7. Konflikte und erforderliche Ausnahmen.
+- **Auswirkung eines offenen oder negativen Befunds:** Sperrung der
+  betroffenen Komponente oder des betreffenden Distributionsumfangs.
 
-- **Rechtsprüfung erforderlich:** <!-- JA / NEIN -->
-- **Begründung und Umfang:**
-- **Betroffene Komponenten und Verteilungen:**
-- **Benannte qualifizierte Person oder Stelle:**
-- **Unabhängigkeit und mögliche Interessenkonflikte:**
-- **Prüfgegenstand und Fragenkatalog:**
-- **Nachweis, Datum und Gültigkeitsgrenzen:**
-- **Ergebnisstatus:** <!-- BLOCKED oder abgeschlossen mit Nachweis -->
+Scanner, automatische Prüfungen oder Copilot-Analysen ersetzen diese
+qualifizierte Prüfung nicht.
 
-Entfällt eine externe Prüfung, müssen Grund und Grenzen der internen
-Entscheidung dokumentiert sein. Bestandene Scanner, automatische Linter oder
-Copilot-Analysen ersetzen keine dafür benötigte qualifizierte Prüfung.
+## Bedingungen der endgültigen Lizenzfreigabe
 
-## Entscheidend umzusetzende Fragen an Daniel
+- [ ] Der Core-Lizenzumfang ist datei- und komponentenbezogen dokumentiert.
+- [ ] Rechte an den betroffenen eigenen Komponenten sind nachgewiesen.
+- [ ] Relevante Fremd- und Legacy-Komponenten sind gesondert inventarisiert.
+- [ ] Die qualifizierte Rechtsprüfung für Übernahme oder Verteilung liegt vor.
+- [ ] Lizenzkonflikte sind behoben oder betroffene Komponenten ausgeschlossen.
+- [ ] Lizenztexte, SPDX-Metadaten und Notices sind geprüft.
+- [ ] Die endgültige Lizenzimplementierung wurde in einer separaten PR geprüft.
+- [ ] Ein erneuter ausdrücklicher Maintainer-Sign-off liegt vor.
 
-1. Wird `AGPL-3.0-only` für den beschriebenen, neu und rechtlich sauber
-   abgrenzbaren Core gewählt?
-2. Wird ein vollständig unabhängig entwickeltes Plugin-SDK mit `Apache-2.0`
-   vorgesehen; welche Dateien, Pakete und APIs gehören dazu?
-3. Welche Lizenzen sind für Community-Plugins zulässig und welcher
-   Kompatibilitäts-/Notice-Nachweis ist vor Marketplace-Aufnahme erforderlich?
-4. Unter welcher Dokumentlizenz sollen künftig eigene Dokumente stehen, und
-   welche Ausnahmen gelten für fremde, zitierte und offizielle Lizenztexte?
-5. Welche Zielverteilungen gehören in den ersten Beschluss: Windows, Mobile,
-   NAS/Docker, lokale Dienste, Relay/Cloud und Marketplace?
-6. Ist für den beschlossenen Umfang vor Übernahme oder Verteilung eine
-   qualifizierte Rechtsprüfung erforderlich? Wenn ja, mit welchem Scope?
-7. Welche offenen G0-05-Nachweise müssen vor der Lizenz- und einer späteren
-   Legacy-Übernahmeentscheidung erfüllt sein?
-8. Werden Scope, Ausnahmen, zulässige Contributor-Bedingungen und
-   Rückfall-/Quarantäneverfahren auf diesen Commit standbezogen beschlossen?
+## Arbeitsfreigabe für GitHub Copilot
+
+Copilot darf die bedingte Entscheidung durch Analysen, Dokumentation, Lizenz-
+und Scope-Matrizen, Entwürfe von Lizenztexten und Metadaten sowie
+automatisierte Konsistenz-, SPDX-, Lizenz- und Dokumentationsprüfungen
+vorbereiten. Offene Rechtsfragen und nachvollziehbare Blocker-Issues dürfen
+dokumentiert werden.
+
+Nicht freigegeben sind automatische Rechtsfreigaben, eine Änderung auf
+`APPROVED`, ungeprüfte Codeübernahmen, Releases oder die Schließung des
+R0-Gates. Entwürfe von Lizenztexten und Metadaten sind ausdrücklich als
+ungeprüft zu kennzeichnen.
 
 ## Vorbereiteter Umsetzungsplan nach Entscheidung
 
@@ -320,46 +344,51 @@ nicht.
 
 ## Entscheidung des menschlichen Maintainers
 
-- **Ergebnis:** <!-- Accepted oder Rejected; nicht durch Copilot ausfüllen -->
-- **Entscheidungsdatum und Zeitzone:**
-- **Gültiger Repositorystand / Commit:**
-- **Beschlossener Core-Scope:**
-- **Beschlossener SDK-Scope:**
-- **Beschlossener Plugin-/Marketplace-Scope:**
-- **Beschlossener Dokumentations-Scope:**
-- **Beschlossene Verteilungen:**
-- **Ausnahmen und Ausschlüsse:**
-- **Beschlossene Contributor-/Patent-/Notice-Regeln:**
-- **Entscheidung zur qualifizierten Rechtsprüfung und Nachweis:**
-- **Erforderliche Bedingungen vor G0-04-Umsetzung oder Freigabe:**
-- **Akzeptierte Restrisiken im Entwicklungsumfang:**
-- **Nicht akzeptierte oder blockierende Risiken:**
-- **Ausstehende G0-05- und Sicherheitsnachweise:**
-- **Referenzierte Issues / PRs / Commits:**
+- **Ergebnis:** `CONDITIONAL`; endgültige Freigabe `NOT APPROVED`
+- **Entscheidungsdatum:** 29.12.2026
+- **Beschlossener Core-Scope:** Eigene, nachweislich lizenzierbare
+  Core-Komponenten unter `AGPL-3.0-only`; Fremd- und Legacy-Code ausgeschlossen.
+- **Beschlossener SDK-Scope:** `Apache-2.0` nur als bevorzugte spätere
+  Strategie für ein unabhängig entwickeltes Plugin-SDK; derzeit nicht
+  freigegeben.
+- **Plugin-Scope:** Eigene kompatible Lizenzen sind grundsätzlich zulässig;
+  technische und rechtliche Kompatibilität bleibt je Plugin zu prüfen.
+- **Dokumentations-Scope:** Separate Lizenzierung nicht entschieden.
+- **Beschlossene Verteilungen:** Keine öffentliche Distribution freigegeben.
+- **Ausnahmen und Ausschlüsse:** Keine Umlizenzierung fremder Beiträge oder
+  pauschale Übernahme von Legacy-Code, keine automatische R0-/R1-Freigabe.
+- **Qualifizierte Rechtsprüfung:** `REQUIRED – PENDING`.
+- **Bedingungen:** Sämtliche im vorigen Abschnitt aufgeführten Punkte.
+- **Akzeptierte Restrisiken im Entwicklungsumfang:** Analyse, Dokumentation,
+  Entwurf von Registern und Metadaten sowie automatisierte Prüfungen.
+- **Nicht akzeptierte oder blockierende Risiken:** Offene Rechteketten,
+  ungeprüfte Fremd- oder Legacy-Komponenten, offene Lizenzkonflikte und
+  fehlender unabhängiger Rechtsnachweis.
 
 ## Menschlicher Sign-off
 
-- **Name / GitHub-Kennung:**
-- **Datum (UTC oder Datum mit Zeitzone):**
-- **Bestätigung:** Ich habe den oben benannten Stand, die offiziellen
-  Lizenztexte, die G0-05-Evidenz, den Umfang, die Risiken und den
-  erforderlichen Rechts- und Reviewumfang geprüft. Die Entscheidung wird wie
-  oben angegeben verbindlich.
-- **Signaturform:** <!-- dokumentierter Review-Kommentar, Commit oder Freigabebeschluss -->
-- **Dauerhafter Nachweis:**
+- **Name:** Daniel Buhl, Produktmanager und Maintainer
+- **Datum:** 29.12.2026
+- **Bestätigung:** Die beschriebene bedingte Lizenzstrategie wird bestätigt.
+  Die endgültige rechtliche Freigabe, ungeprüfte Legacy-Übernahmen und
+  öffentliche Distribution bleiben ausgeschlossen.
+- **Signaturform:** Dokumentierter GitHub-Entscheidungsbeschluss.
+- **Dauerhafter Nachweis:** `northpower25/SecureLifeLedger#14`;
+  `G0-04-LIC-001-v1`.
 
-Copilot darf diesen Abschnitt nicht für Daniel ausfüllen oder unterzeichnen.
+Der vorstehende Abschnitt gibt den vom menschlichen Maintainer in seinem
+Entscheidungsbeschluss formulierten Sign-off wieder. Copilot gibt keinen
+eigenständigen menschlichen Sign-off ab.
 
 ## Gate-Bewertung
 
 - **G0-04 aktuell:** `BLOCKED`
-- **Grund:** Die Lizenz ist noch nicht durch Daniel verbindlich entschieden;
-  Rechte-, Kompatibilitäts-, Artifact-, Advisory- und Notice-Nachweise sowie
-  die Entscheidung über die qualifizierte Rechtsprüfung sind für den
-  beschlossenen Umfang noch offen.
-- **Bedingung für spätere Neubewertung:** Ein dauerhafter menschlicher Sign-off,
-  vollständig dokumentierter Scope und alle für diesen Scope erforderlichen
-  technischen und fachlichen Nachweise.
+- **Grund:** Die Produktstrategie ist bedingt entschieden; die qualifizierte
+  Rechtsprüfung, Rechte-, Kompatibilitäts-, Artifact-, Advisory- und
+  Notice-Nachweise sowie die endgültige Lizenzimplementierung sind noch offen.
+- **Bedingung für spätere Neubewertung:** Alle aufgeführten Bedingungen, ein
+  separater geprüfter Implementierungs-PR und ein erneuter ausdrücklicher
+  menschlicher Maintainer-Sign-off.
 - **R0-/R1-Auswirkung:** Keine automatische R0-Freigabe und kein R1-Start.
 
 ## Prüf- und Einschränkungsvermerk

@@ -67,20 +67,22 @@ dieses Inventar aber keine Lizenzfreigabe.
 ## G0-04: Projektlizenz und Verteilungsmodell
 
 Die versionierte
-[G0-04-Lizenz- und Verteilungsentscheidungsvorlage](../governance/g0-04-license-decision.md)
-übernimmt die Produktmanager-Präferenz mit Status `PROPOSED`: vorzugsweise
-`AGPL-3.0-only` für den Core, `Apache-2.0` für ein unabhängig entwickeltes SDK
-und eigene kompatible Lizenzen für Community-Plugins.
+[G0-04-Lizenz- und Verteilungsentscheidung](../governance/g0-04-license-decision.md)
+hält den bedingten Maintainer-Beschluss fest: `AGPL-3.0-only` als
+Produktstrategie für den eigenen Core, `Apache-2.0` als bevorzugte spätere
+Lizenz für ein unabhängig entwickeltes SDK und eigene kompatible Lizenzen für
+Community-Plugins.
 
-Die Vorlage dokumentiert Lizenzalternativen, Zielverteilungen, Plugin- und
-SDK-Abgrenzung, offene G0-05-Nachweise, rechtliche Risiken und die gesonderte,
-noch ausstehende Entscheidung zur qualifizierten Rechtsprüfung. Sie erstellt
-keine Root-`LICENSE`, setzt keine projektweiten SPDX-Kennzeichnungen fest und
-gibt keinen Legacy-Bestand frei.
+Der Beschluss dokumentiert Lizenzalternativen, Zielverteilungen, Plugin- und
+SDK-Abgrenzung sowie offene G0-05-Nachweise. Die qualifizierte Rechtsprüfung
+ist als `REQUIRED – PENDING` beschlossen. Es gibt keine Root-`LICENSE`, keine
+festgelegten projektweiten SPDX-Kennzeichnungen und keine Freigabe von
+Legacy-Bestand.
 
-G0-04 bleibt bis zu Daniels datiertem, standbezogenem Sign-off und allen für
-den beschlossenen Umfang erforderlichen Nachweisen `BLOCKED`. Die technische
-Umsetzung folgt danach in einer separaten kleinen PR.
+Die endgültige Lizenzfreigabe ist `NOT APPROVED`. G0-04 bleibt bis zum Abschluss
+der qualifizierten Rechtsprüfung, zur Erfüllung aller Bedingungen und zu einem
+erneuten Maintainer-Sign-off `BLOCKED`. Die technische Umsetzung folgt danach
+in einer separaten kleinen PR.
 
 R0 bleibt blockiert, bis alle Exit-Gates erfüllt und durch den menschlichen
 Maintainer ausdrücklich freigegeben sind.

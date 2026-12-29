@@ -1,12 +1,15 @@
-# Lizenzierungsentscheidung (offen)
+# Lizenzierungsstand
 
 ## Status
 
-Die Projektlizenz ist **noch nicht entschieden**. Dieses Dokument ist ein
-allgemeiner Vergleich und keine Rechtsberatung. Es ist keine LICENSE-Datei
-vorhanden oder durch dieses Dokument gemeint. Bis zur dokumentierten
-Entscheidung darf das Projekt weder eine der folgenden Lizenzen als seine
-Lizenz ausgeben noch einen SPDX-Lizenzidentifikator als festgelegt eintragen.
+Mit `G0-04-LIC-001-v1` ist die Produktstrategie für den eigenen
+SecureLifeLedger-Core bedingt auf `AGPL-3.0-only` festgelegt. Die
+Dokumentationslizenz, die endgültige SDK-Lizenz und die Lizenzfreigabe sind
+nicht entschieden oder nicht genehmigt. Dieses Dokument ist keine
+Rechtsberatung. Es ist keine `LICENSE`-Datei vorhanden oder durch dieses
+Dokument gemeint. Bis zur abschließenden Freigabe darf das Repository keine
+der genannten Lizenzen als tatsächlich umgesetzte Projektlizenz ausgeben oder
+einen projektweiten SPDX-Lizenzidentifikator festsetzen.
 
 Maintainer sollen vor einer Entscheidung tatsächliche Verwendungs- und
 Verteilungsmodelle, Beiträge und vorhandene Rechte prüfen und bei Bedarf
@@ -15,12 +18,12 @@ Programm, den Beziehungen zwischen Komponenten, der Art der Kombination und
 der Verteilung ab; Dateinamen, Plugin-Schnittstellen oder Prozessgrenzen
 entscheiden die Frage nicht allein.
 
-Die versionierte Arbeitsgrundlage für G0-04 ist die
-[Lizenz- und Verteilungsentscheidungsvorlage](../governance/g0-04-license-decision.md).
-Sie übernimmt die vorläufige Produktmanager-Präferenz mit Status `PROPOSED`,
-trennt Core, SDK, Plugins, Dokumentation und Drittbestandteile und hält
-G0-04 sowie ungeklärte Legacy-Übernahmen auf `BLOCKED`. Sie ist keine
-Angabe einer bereits gewählten Projektlizenz.
+Der versionierte Nachweis ist die
+[Lizenz- und Verteilungsentscheidung](../governance/g0-04-license-decision.md).
+Sie legt `AGPL-3.0-only` für den eigenen Core mit Status `CONDITIONAL` fest,
+führt `Apache-2.0` für ein unabhängig entwickeltes SDK als bevorzugte Strategie
+und hält die qualifizierte Rechtsprüfung auf `REQUIRED – PENDING`. G0-04 sowie
+ungeklärte Legacy-Übernahmen bleiben `BLOCKED`.
 
 ## Grober Vergleich
 
@@ -71,8 +74,8 @@ Lizenztext und die konkreten Umstände.
 5. Erst danach erforderliche Lizenztexte und Hinweise ergänzen und den
    passenden SPDX-Identifier für die tatsächlich gewählte Lizenz verwenden.
 
-Die Roadmap und der Backlog setzen keine dieser Alternativen voraus. Eine
-endgültige Auswahl sollte bei erheblichen Rechtsfragen qualifiziert geprüft
-werden. Die Entscheidung über Art und Umfang einer solchen Prüfung bleibt
-beim menschlichen Maintainer und ist in der G0-04-Vorlage als eigener
-offener Entscheidungspunkt dokumentiert.
+Die Roadmap und der Backlog setzen keine endgültige Lizenzimplementierung
+voraus. Die qualifizierte Prüfung vor relevanter Legacy-Übernahme oder
+öffentlicher Verteilung ist beschlossen, aber noch nicht durchgeführt. Ihr
+Ergebnis und alle weiteren Freigabebedingungen bleiben im G0-04-Beschluss
+nachvollziehbar.
