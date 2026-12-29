@@ -31,6 +31,13 @@ Abhängigkeiten und bestätigt die vorgeschlagene Rust-Architektur nicht als
 abschließend entschieden. Die Metadaten lassen sich mit
 `cargo metadata --format-version 1 --no-deps` prüfen.
 
+Der reproduzierbare R0-Einstieg ist
+[`python scripts/bootstrap.py`](docs/development/BOOTSTRAP.md). Er prüft
+gepinntes Node/npm/Python/Rust, installiert ausschließlich per `npm ci` und
+führt Mermaid-, Struktur- und Cargo-Prüfungen aus. Der
+[isolierte Legacy-Prüfpfad](docs/testing/LEGACY_TEST_ENVIRONMENT.md) ist davon
+getrennt und erteilt keine Freigabe zur produktiven Codeübernahme.
+
 ## Lizenzstatus
 
 Die Lizenzstrategie für den selbst entwickelten Core ist mit Beschluss
@@ -57,7 +64,8 @@ bleibt `BLOCKED`. Legacy-Code wird in R0 nicht übernommen.
 - Der Secret-Scan der Dokumente fand keine Secrets. Die CI-Actions benötigen
   GitHub-Zugriff; Dependency Review benötigt bei privaten Repositories
   gegebenenfalls GitHub Advanced Security.
-- Der leere Rust-Workspace wurde mit Cargo validiert. Legacy-Tests, Rust-Tests
-  und Windows-Build wurden nicht ausgeführt: Legacy wurde nur lesend
-  untersucht, und hier gibt es noch keinen ausführbaren Rust- oder
-  Desktop-Code.
+- Der leere Rust-Workspace wurde mit Cargo validiert. Für G0-08 sind
+  reproduzierbarer R0-Bootstrap und isolierte Legacy-/Windows-Testjobs
+  vorbereitet; ihre aktuellen Ergebnisse sind nur anhand der konkreten
+  PR-CI-Läufe als Evidenz zu bewerten. Hier gibt es weiterhin keinen
+  ausführbaren Rust- oder Desktop-Produktcode.

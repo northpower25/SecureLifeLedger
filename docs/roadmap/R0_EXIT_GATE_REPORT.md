@@ -87,6 +87,36 @@ in einer separaten kleinen PR.
 R0 bleibt blockiert, bis alle Exit-Gates erfüllt und durch den menschlichen
 Maintainer ausdrücklich freigegeben sind.
 
+## G0-08: Reproduzierbarer Bootstrap und Legacy-Testumgebung
+
+**Technischer Zwischenstand:** `READY FOR MAINTAINER REVIEW` ist nur nach
+nachgewiesenen erfolgreichen Linux- und Windows-CI-Läufen des konkreten
+PR-Stands zulässig. Bis dahin bleibt der technische Gate-Status
+`BLOCKED – EVIDENCE PENDING`.
+
+Der neue R0-Pfad pinnt Node, npm, Python und Rust, führt `npm ci`, negative
+Bootstrap-Tests, Mermaid- und Repository-Prüfungen sowie Cargo-Metadaten aus.
+Der Legacy-Pfad lädt ausschließlich den festgelegten Referenzcommit, prüft den
+Quellarchiv-Hash, baut in einer lokalen venv und führt die priorisierten Tests
+aus. Ein Import reicht nicht: Version, OpenSSL-Provider, Native-Binding-Hash
+und ein tatsächlich verschlüsselter Datei-Roundtrip werden geprüft.
+
+Nachweise und Grenzen:
+
+- [Bootstrap-Anleitung](../development/BOOTSTRAP.md)
+- [Toolchain-Pins](../development/TOOLCHAIN.md)
+- [isolierte Legacy-Testumgebung](../testing/LEGACY_TEST_ENVIRONMENT.md)
+- [R1-Übergang](R1_EXECUTION_PLAN.md)
+
+Die historischen 90 bzw. 323 erfolgreichen Tests sind keine aktuelle Aussage
+über diesen neuen Testumfang. Skips, Hardwaregrenzen und alle Fehlschläge
+müssen aus den JUnit-CI-Artefakten übernommen werden. Windows Hello und
+hardwaregebundene Passkeys bleiben manuell `NOT_RUN`.
+
+G0-08 darf auf `PASS` nur durch Daniels Sign-off gesetzt werden. Bestandene
+CI, Copilot-Prüfungen oder dieser Bericht sind weder Gate-, Sicherheits- noch
+Lizenzfreigabe.
+
 ## Erforderlicher menschlicher Sign-off
 
 - **Name / GitHub-Kennung:**

@@ -20,6 +20,7 @@
   "platforms": {
     "linux": {
       "runner": "ubuntu-24.04",
+      "gcc": "13.3.0",
       "architectures": [
         "x86_64"
       ],
@@ -33,6 +34,7 @@
     },
     "windows": {
       "runner": "windows-2022",
+      "visual_studio_major": "17",
       "architectures": [
         "AMD64"
       ],

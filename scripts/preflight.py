@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import platform
 import re
 import shutil
@@ -127,7 +128,7 @@ def check_legacy(toolchain: dict, system: str) -> None:
             )
     if system == "windows":
         program_files = Path(
-            subprocess.os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")
+            os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")
         )
         vswhere = (
             program_files / "Microsoft Visual Studio" / "Installer" / "vswhere.exe"
@@ -137,6 +138,12 @@ def check_legacy(toolchain: dict, system: str) -> None:
                 "Visual Studio Installer bzw. vswhere.exe fehlt.",
                 13,
             )
+    elif toolchain["platforms"][system].get("gcc"):
+        version_command(
+            ["gcc", "--version"],
+            toolchain["platforms"][system]["gcc"],
+            "GCC",
+        )
 
 
 def main(argv: list[str] | None = None) -> int:

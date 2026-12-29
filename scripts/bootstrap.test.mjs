@@ -204,6 +204,6 @@ test("fehlgeschlagene Dependency-Installation beendet den Bootstrap sichtbar", (
     env: context.env,
     encoding: "utf8",
   });
-  assert.equal(result.status, 47);
+  assert.equal(result.status, 47, `${result.stdout}\n${result.stderr}`);
   assert.match(result.stderr, /BOOTSTRAP: FEHLER \[47\]/);
 });

@@ -1,0 +1,107 @@
+name: Isolierte Legacy-Regression
+
+on:
+  pull_request:
+    paths:
+      - "toolchain.json"
+      - "scripts/legacy_bootstrap.py"
+      - "scripts/preflight.py"
+      - ".github/workflows/legacy-regression.yml"
+      - "docs/testing/LEGACY_TEST_ENVIRONMENT.md"
+  push:
+    branches:
+      - main
+    paths:
+      - "toolchain.json"
+      - "scripts/legacy_bootstrap.py"
+      - "scripts/preflight.py"
+      - ".github/workflows/legacy-regression.yml"
+      - "docs/testing/LEGACY_TEST_ENVIRONMENT.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: legacy-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: Linux / Python 3.12.3 / SQLCipher 4.17.0
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Python einrichten
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12.3"
+      - name: Node.js einrichten
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22.13.0"
+          cache: npm
+      - name: Rust einrichten
+        shell: bash
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal
+          rustup default 1.100.1
+      - name: Gepinnte native Build-Werkzeuge installieren
+        run: >-
+          sudo apt-get update &&
+          sudo apt-get install --yes build-essential libreadline-dev
+          tcl8.6-dev zlib1g-dev
+      - name: Legacy-Regression isoliert ausführen
+        run: python scripts/legacy_bootstrap.py
+      - name: Nachweise bereitstellen
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: legacy-regression-linux
+          if-no-files-found: warn
+          include-hidden-files: true
+          path: |
+            .bootstrap/legacy/legacy-summary.json
+            .bootstrap/legacy/legacy-tests.xml
+            .bootstrap/legacy/source/LifeLedger-*/.bootstrap-sqlcipher/build-inventory.json
+
+  windows:
+    name: Windows / Python 3.12.3 / SQLCipher 4.17.0
+    runs-on: windows-2022
+    timeout-minutes: 90
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Python einrichten
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12.3"
+      - name: Node.js einrichten
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22.13.0"
+          cache: npm
+      - name: Rust einrichten
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal
+          rustup default 1.100.1
+      - name: Windows-Legacy-Regression isoliert ausführen
+        run: python scripts/legacy_bootstrap.py
+      - name: Nachweise bereitstellen
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: legacy-regression-windows
+          if-no-files-found: warn
+          include-hidden-files: true
+          path: |
+            .bootstrap/legacy/legacy-summary.json
+            .bootstrap/legacy/legacy-tests.xml
+            ${{ runner.temp }}/lifeledger-sqlcipher/build-inventory.json
+            ${{ runner.temp }}/lifeledger-windows-toolchain-diagnostic.json

@@ -35,7 +35,10 @@ def validate(root: Path = ROOT) -> list[str]:
     ]
     markdown = list(root.rglob("*.md"))
     for path in markdown:
-        if ".git" in path.parts or ".bootstrap" in path.parts:
+        if any(
+            part in {".git", ".bootstrap", "node_modules", "dist", "target"}
+            for part in path.parts
+        ):
             continue
         text = path.read_text(encoding="utf-8")
         if not text.strip():

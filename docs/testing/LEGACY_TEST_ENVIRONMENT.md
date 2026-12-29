@@ -1,0 +1,92 @@
+# Isolierte Legacy-Testumgebung
+
+## Zweck und Freigabegrenze
+
+Dieser Prüfpfad testet ausschließlich den Lesestand
+`northpower25/LifeLedger` am Commit
+`5b703d54cab68a9f6ce818089e83441fe1c48a2e`. Er kopiert keinen Legacy-Code in
+produktive Manifeste oder Build-Pfade des Zielrepositories. Rechte-,
+Lizenz- und unabhängige Security-Freigaben bleiben `BLOCKED` bzw.
+`PENDING INDEPENDENT REVIEW`.
+
+## Befehl
+
+```text
+python scripts/legacy_bootstrap.py
+```
+
+Zuvor müssen die Linux- bzw. Windows-Voraussetzungen aus
+[TOOLCHAIN.md](../development/TOOLCHAIN.md) erfüllt sein. Der Aufruf:
+
+1. prüft den vollständigen Preflight;
+2. lädt genau das gepinnte Quellarchiv herunter;
+3. verifiziert dessen SHA-256 und entpackt sicher in `.bootstrap/`;
+4. erzeugt `.bootstrap/legacy/venv`;
+5. installiert ausschließlich die Hash-Lockfiles in diese venv;
+6. baut SQLCipher `4.17.0`, OpenSSL `3.0.13` und `sqlcipher3 0.6.3`;
+7. prüft Binding, Version, Provider, Inventar und statische Linux-Bindung;
+8. erstellt und verschlüsselt eine Datei und beweist, dass sie ohne Schlüssel
+   nicht gelesen werden kann;
+9. führt die priorisierten Dateien aus.
+
+Das wirksame Python wird nach der Installation nochmals mit `sys.prefix`
+gegen die lokale venv geprüft. Ein globaler Import und ein bloßer
+`import sqlcipher3` gelten nicht als Erfolg.
+
+## Testumfang und Ergebniszustände
+
+Der Linux- und Windows-Workflow führen genau diese Dateien aus:
+
+```text
+backend/tests/test_identity_store.py
+backend/tests/test_passkey_verification.py
+backend/tests/test_windows_login.py
+backend/tests/test_nostr_sync.py
+```
+
+JUnit-Nachweise liegen lokal unter
+`.bootstrap/legacy/legacy-tests.xml`; der technische und plattformbezogene
+Verlauf steht in `legacy-summary.json`. Nur tatsächlich ausgeführte Tests sind
+`PASS` oder `FAIL`. `SKIP` braucht den von pytest gemeldeten Plattformgrund.
+Fehlende Pflichtabhängigkeiten oder fehlendes SQLCipher sind `BLOCKED`, niemals
+`SKIP` und niemals ein Ersatz durch unverschlüsseltes SQLite.
+
+Der frühere 90/1-Befund und der im Referenzstand versionierte 323/5-Bericht
+besitzen unterschiedliche Testumfänge. Bis ein neuer CI-Lauf mit den vier
+oben genannten Dateien vorliegt, werden keine aktuellen pass/fail/skip-Zahlen
+beansprucht.
+
+## Windows-Abdeckung
+
+Der `windows-2022`-Job baut dieselbe SQLCipher-Kette mit Visual Studio 2022 und
+führt die vier priorisierten Dateien aus. Windows-DPAPI- und
+Identity-Storage-Pfade, die Python und das Betriebssystem tatsächlich
+bereitstellen, werden damit getrennt sichtbar.
+
+Windows Hello und hardwaregebundene Passkeys sind nicht allein durch einen
+gehosteten Runner nachgewiesen. Unter Daniel verbleiben diese manuellen Fälle:
+
+1. Windows Hello auf einem unterstützten Gerät mit TPM und konfiguriertem
+   Benutzer registrieren und eine Anmeldung positiv bestätigen.
+2. Abgelehnte Biometrie, PIN-Abbruch und gesperrtes Gerät negativ testen.
+3. Einen hardwaregebundenen Authenticator für Passkeys registrieren, verwenden,
+   entfernen und erneut ablehnen lassen.
+4. DPAPI-Daten nach Abmeldung, Neustart und unter einem anderen Windows-Konto
+   auf denselben bzw. isolierten Zugriff prüfen.
+5. Hardwarewechsel oder verlorenen Gerätedatenträger als Recovery-Grenze
+   dokumentieren.
+
+Die manuellen Fälle bleiben `NOT_RUN` bis Daniel sie mit Gerät, Windows-Version
+und Ergebnis protokolliert.
+
+## Fail-Closed-Negativfälle
+
+Die Tests in `scripts/bootstrap.test.mjs` weisen Nicht-Null-Exits für falsche
+Node- und Python-Versionen, fehlende Werkzeuge und Lockfiles, fehlende native
+Abhängigkeiten, manipulierten Archiv-Hash, fehlendes `sqlcipher3` sowie
+fehlgeschlagene npm-Installation nach. Das SQLCipher-Buildskript des
+Legacy-Stands prüft zusätzlich die Hashes seiner drei nativen
+Quellarchive.
+
+`action_required` an einem GitHub-Workflow bedeutet ausstehende
+Maintainer-Freigabe. Es ist weder `PASS` noch `FAIL`.

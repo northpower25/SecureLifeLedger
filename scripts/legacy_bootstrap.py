@@ -110,7 +110,6 @@ def verify_sqlcipher(python: Path, legacy: Path, env: dict[str, str]) -> None:
         env,
     )
     smoke = r"""
-import sqlite3
 import tempfile
 from pathlib import Path
 from sqlcipher3 import dbapi2
@@ -130,7 +129,7 @@ with tempfile.TemporaryDirectory() as directory:
     plaintext_attempt = dbapi2.connect(database)
     try:
         plaintext_attempt.execute("SELECT value FROM probe").fetchone()
-    except sqlite3.DatabaseError:
+    except dbapi2.DatabaseError:
         pass
     else:
         raise AssertionError("Die Datenbank war ohne Schlüssel lesbar.")
