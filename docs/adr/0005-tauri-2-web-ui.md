@@ -8,6 +8,35 @@
 
 Tauri 2 soll als Desktop-Host mit einer Web-UI erwogen werden. Der Vorschlag trennt UI, Rust-Kern und Betriebssystemzugriff durch die Tauri-Grenze. Die Entscheidung ist noch nicht getroffen.
 
+### Diagramm: Vorgeschlagene Tauri-Grenze
+
+Die ADR ist **Proposed**. Das Diagramm macht die vorgeschlagene
+Verantwortungstrennung sichtbar, behauptet aber weder Tauri-Auswahl noch
+IPC-Implementierung.
+
+```mermaid
+flowchart LR
+  subgraph WebView["WebView-Vertrauensgrenze"]
+    UI["Web UI"]
+  end
+  subgraph Tauri["Tauri-Host"]
+    IPC["Begrenzte IPC-API"]
+    Core["Rust Core"]
+  end
+  subgraph OS["Betriebssystem"]
+    File["Datei- und Ablagezugriff"]
+    Identity["Windows-/Plattformintegration"]
+  end
+  UI -->|"validierte Anfrage"| IPC
+  IPC --> Core
+  Core -->|"explizite Host-Funktion"| File
+  Core --> Identity
+  UI -. "kein direkter Datenzugriff" .-> File
+```
+
+Sicherheitsentscheidungen sollen im Core bleiben. IPC-Format, WebView-Umfang
+und Update-Prüfung sind weiterhin offene Entscheidungen.
+
 ## Kontext
 
 Eine gemeinsame Web-UI kann Windows-first und spätere Plattformen unterstützen. Tauri bringt eine zusätzliche Vertrauens- und Abhängigkeitsgrenze. Web-Technologie darf nicht implizit als sicherer Speicher oder sicherer Prozess gelten.

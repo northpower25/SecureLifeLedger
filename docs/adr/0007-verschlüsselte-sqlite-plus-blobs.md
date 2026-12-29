@@ -8,6 +8,25 @@
 
 SQLite soll strukturierte Daten verwalten; große oder binäre Inhalte sollen als getrennte Blobs gespeichert werden. Verschlüsselung ist als Ziel vorgesehen, aber keine konkrete Verschlüsselung, kein konkretes Verschlüsselungsformat und keine Schlüsselableitung sind hier beschlossen.
 
+### Diagramm: Vorgeschlagene Datenhaltung
+
+Das Modell ist **Proposed**. Es zeigt die beabsichtigte Objekttrennung, ohne eine
+Verschlüsselungs- oder Schlüsselhierarchie zu behaupten.
+
+```mermaid
+flowchart TB
+  Core["Rust Core"] -->|"versionierte Datensatzoperation"| Model["Gemeinsame Objekt- und Migrationslogik"]
+  Model --> Meta["SQLite-Datenbank<br/>Metadaten und Indizes"]
+  Model --> Blob["Getrennte Blob-Ablage<br/>große oder binäre Inhalte"]
+  Key["Schlüsselquelle und Schutzverfahren<br/>noch offen"] -.-> Meta
+  Key -.-> Blob
+  Backup["Konsistenter Backup-/Exportpfad<br/>noch offen"] --> Model
+```
+
+Metadaten- und Blobzustand müssen gemeinsam versioniert, gesichert und
+wiederhergestellt werden. Lesbare Metadaten, Atomarität und Integritätsprüfung
+bleiben zu entscheiden.
+
 ## Kontext
 
 SQLite bietet lokale Transaktionen und Abfragemöglichkeiten. Große Anhänge können die Datenbankgröße und Sicherungsmodelle unnötig belasten. „Verschlüsselte SQLite“ darf keine konkret kryptografische Behauptung enthalten, bevor Format, Schlüssel und Threat Model festgelegt sind.

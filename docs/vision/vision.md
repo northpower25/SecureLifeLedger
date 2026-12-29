@@ -42,6 +42,30 @@ Verschlüsselung und Anbieteredition sind noch nicht festgelegt; externe
 Speicher werden weder als vertrauenswürdig noch als für Metadaten oder Löschung
 garantiert behandelt.
 
+### Diagramm: Geplante Deployment-Modi
+
+Alle externen Modi sind **geplant** und benötigen explizite Konfiguration. Der
+lokale Modus bleibt für Kernfunktionen führend; kein externer Speicher wird zur
+Pflichtvoraussetzung.
+
+```mermaid
+flowchart LR
+  Local["Local Only<br/>führender Kernbetrieb"]
+  Relay["Nostr Relay<br/>optionaler Austausch"]
+  NAS["NAS / Selfhosting<br/>optionaler externer Speicher"]
+  Cloud["BYOK Cloud<br/>optionaler externer Speicher"]
+  Local -->|"explizit + geplantes verschlüsseltes Paket"| Relay
+  Local -->|"explizit + Datenumfang sichtbar"| NAS
+  Local -->|"explizit + BYOK-Schutz offen"| Cloud
+  Relay -. "keine lokale Datenhaltung" .-> Local
+  NAS -. "keine Pflichtabhängigkeit" .-> Local
+  Cloud -. "keine Metadaten- oder Löschgarantie" .-> Local
+```
+
+Die Modi unterscheiden Anbindung, nicht die Autorität über lokale Daten.
+Konkrete Schlüssel, Anbieterfunktionen und Restores müssen vor Nutzung
+eigenständig spezifiziert und geprüft werden.
+
 ## Nutzen
 
 1. **Eigentum:** Daten gehören der Nutzerin oder dem Nutzer und bleiben primär auf deren Geräten.

@@ -8,6 +8,25 @@
 
 Die zentrale lokale Geschäftslogik soll in Rust implementiert werden. Der Core sollte Datenoperationen, Berechtigungen, Validierung, Synchronisationskoordination und Plugin-Capabilities übernehmen.
 
+### Diagramm: Vorgeschlagene Core-Schnittstellen
+
+Der Status ist **Proposed**. Das Diagramm beschreibt einen möglichen
+Kontrollpunkt, keine bereits vorhandene ABI oder Prozessstruktur.
+
+```mermaid
+flowchart LR
+  UI["UI / Plattformhost"] -->|"versionierte Anfrage"| Core["Rust Core<br/>Validierung und Policy"]
+  Core -->|"definierte Operation"| Storage["Storage-Adapter"]
+  Core -->|"freigegebenes Paket"| Transport["Transport-Adapter"]
+  Core -->|"minimale Capability"| Plugin["Plugin-Sandbox"]
+  Plugin -->|"validierter Rückgabewert"| Core
+  UI -. "kein direkte Ablage" .-> Storage
+  Transport -->|"Prüfung erforderlich"| Core
+```
+
+Ob Core und Adapter in einem oder mehreren Prozessen laufen, ist offen; die
+Schnittstellen müssen unabhängig davon Rechte und Fehlergrenzen ausdrücken.
+
 ## Kontext
 
 Das UI-Framework und Backend dürfen keine eigenen Sicherheitsentscheidungen besitzen. Ein kleiner, stark typisierter Core reduziert das Risiko von widersprüchlichen Regeln, ist aber selbst Teil der Softwarelieferkette.

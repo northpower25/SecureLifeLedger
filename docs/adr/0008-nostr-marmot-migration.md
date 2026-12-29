@@ -21,6 +21,39 @@ Produktionsreife oder Übernahmeentscheidung. Das Legacy-Inventar,
 insbesondere `docs/migration/legacy-inventory.md`, ist daher vor einem
 Neuentwurf auszuwerten.
 
+### Diagramm: Priorisierter Migrationspfad
+
+Der Ablauf ist ein **Proposed Migrationsentwurf**. Die Legacy-Implementierung
+ist ein priorisierter Untersuchungsgegenstand, keine übernommene oder
+sicherheitsfreigegebene Komponente.
+
+```mermaid
+sequenceDiagram
+  participant Legacy as Legacy Nostr/Marmot<br/>Migrationskandidat
+  participant Tests as Reproduzierbare Charakterisierung
+  participant Contract as Sicherheits- und Kompatibilitätsvertrag
+  participant Adapter as Neuer Sync-Adapter
+  participant Local as Lokaler Core Eventbus
+  participant Relay as Untrusted Relays
+  participant Peer as Andere Geräte
+
+  Legacy->>Tests: bestehendes Verhalten mit synthetischen Daten
+  Tests-->>Contract: nachgewiesene und offene Fälle
+  Contract-->>Adapter: freigegebene Paket-, Geräte- und Fehlerregeln
+  Local->>Adapter: expliziter Sync-Auftrag
+  Adapter->>Adapter: Identität, Gerät und Widerruf prüfen
+  Adapter->>Relay: versioniertes verschlüsseltes Paket
+  Relay->>Peer: bestmögliche Zustellung
+  alt Prüffehler oder Offline
+    Adapter-->>Local: sichtbarer Fehler / Wiederaufnahme
+  else Empfängerprüfung erfolgreich
+    Peer-->>Peer: gemäß Vertrag lokal übernehmen
+  end
+```
+
+Eine fehlende Lizenz-, Interoperabilitäts- oder Hardwareprüfung blockiert die
+Übernahme. Der lokale Eventbus ersetzt weder Relays noch Nostr-Kompatibilität.
+
 ## Bewerte Optionen
 
 - Direktes Nostr-Transportmodell mit eigener Anwendungsschicht.

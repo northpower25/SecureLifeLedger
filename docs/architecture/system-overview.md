@@ -4,19 +4,46 @@
 
 Das System trennt eine lokale Benutzeroberfläche, einen Rust-Kern, lokale sichere Ablage, das verbindliche Nostr-Transportwesen und isolierte Erweiterungen. Die tatsächliche Nutzung von Nostr und jede Netzwerkverbindung sind optional und werden ausdrücklich durch die Nutzerinnen und Nutzer konfiguriert. Der Tauri-Ansatz ist vorgeschlagen; die übrigen Vorschläge sind noch nicht beschlossen.
 
-```text
-[Desktop-/Web-Benutzeroberfläche] <-> [lokale Anwendungsschnittstelle]
-                                      |
-                                  [Rust Core]
-                                   /      \
-                    [lokale Ablage]      [Sync-/Nostr-Dienst]
-                         |                     |
-                   [SQLite + Blobs]        [Relay/Peers]
+### Diagramm: Zielarchitektur und Vertrauensgrenzen
 
-[Rust Core] <-> [Wasmtime/WIT Plugins mit begrenzten Rechten]
+Die Darstellung ist ein **Architekturentwurf**, keine Beschreibung einer
+vorhandenen Laufzeit. Nostr ist als Integrationsrichtung festgelegt; die
+konkrete Implementierung, Verschlüsselung und Gerätesteuerung sind offen.
+
+```mermaid
+flowchart LR
+  subgraph Client["Lokales Nutzergerät"]
+    UI["Web- oder Desktop-UI"]
+    Host["Plattformhost / lokale Schnittstelle"]
+    Core["Rust Core: Policy und Orchestrierung"]
+    Bus["Lokaler Core Eventbus"]
+    Adapter["Lokaler Nostr/Marmot-Sync-Adapter"]
+    Storage["Lokale Ablage: SQLite plus Blobs<br/>Kryptografie noch offen"]
+    UI <--> Host
+    Host <--> Core
+    Core <--> Bus
+    Bus <--> Adapter
+    Core --> Storage
+  end
+
+  subgraph Sandbox["Isolierte Plugin-Runtime"]
+    Plugin["Community-Plugin"]
+  end
+
+  subgraph External["Externer Vertrauensbereich"]
+    Relay["Nostr-Relays"]
+    Peer["Andere Clients / Geräte"]
+  end
+
+  Core -->|"begrenzte Capability"| Plugin
+  Plugin -->|"validiertes Ergebnis"| Core
+  Adapter -->|"nur explizites verschlüsseltes Paket<br/>Verfahren geplant"| Relay
+  Relay --> Peer
+  Peer --> Relay
 ```
 
-Das Diagramm ist eine Architekturoption, kein Implementationstatus. Es beschreibt keine bereits vorhandene Laufzeit.
+Der lokale Eventbus ist nicht der externe Nostr-Transport. Das Plugin bleibt
+hinter der Capability-Grenze; Relays und externe Geräte sind untrusted.
 
 ## Hauptbestandteile
 

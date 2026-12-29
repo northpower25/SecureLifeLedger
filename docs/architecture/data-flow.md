@@ -9,6 +9,47 @@
 
 Das Verschlüsselungsschema, die Schlüsselableitung und die konkrete Datenstruktur sind noch nicht beschlossen.
 
+### Diagramm: Erstellung und explizite externe Freigabe
+
+Der folgende Ablauf ist eine **Architekturabsicht**. Er zeigt die geplanten
+Prüfungen und Offline-Pfade, nicht eine vorhandene Implementierung.
+
+```mermaid
+sequenceDiagram
+  actor Nutzer
+  participant UI as UI
+  participant Core as Rust Core
+  participant Store as Lokale Ablage
+  participant Sync as Nostr/Marmot-Adapter
+  participant Relay as Relay
+  participant Empfänger as Empfängergerät
+
+  Nutzer->>UI: Daten eingeben
+  UI->>Core: Schreibanforderung
+  Core->>Core: Format und Berechtigung prüfen
+  Core->>Store: lokal persistieren
+  Store-->>Core: lokaler Status
+  alt Sync nicht konfiguriert oder offline
+    Core-->>UI: lokal abgeschlossen
+  else explizite Freigabe und Sync konfiguriert
+    Core->>Core: Empfänger, Gerät und Widerruf prüfen
+    Core->>Sync: verschlüsseltes Paket anfordern
+    Note over Core,Sync: Kryptografieverfahren und Paketformat offen
+    Sync->>Relay: Paket übertragen
+    Relay->>Empfänger: Paket zustellen
+    Empfänger->>Empfänger: Paket, Identität und Berechtigung prüfen
+    alt Prüfung scheitert
+      Empfänger-->>Empfänger: Quarantäne
+    else Prüfung erfolgreich
+      Empfänger-->>Empfänger: lokal übernehmen
+    end
+  end
+```
+
+Der Offline-Pfad beendet den Vorgang lokal. Externer Transport setzt eine
+sichtbare Konfiguration und erfolgreiche Prüfungen voraus; Relay-Zustellung ist
+nicht gleichbedeutend mit Empfängerübernahme.
+
 ## Lokales Lesen
 
 1. Die Benutzeroberfläche fordert eine Ressource an.
