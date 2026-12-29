@@ -33,14 +33,16 @@ abschließend entschieden. Die Metadaten lassen sich mit
 
 ## Lizenzstatus
 
-Die Lizenz für dieses Repository ist noch nicht entschieden. Bis zur
-ausdrücklichen Entscheidung der Maintainer besteht keine gewährte
-Open-Source-Lizenz; die Prüfung steht unter
+Die Lizenzstrategie für den selbst entwickelten Core ist mit Beschluss
+`G0-04-LIC-001-v1` bedingt auf `AGPL-3.0-only` festgelegt. Dies ist noch
+keine gewährte oder rechtlich abschließend freigegebene Repository-Lizenz;
+Details und Bedingungen stehen unter
 [Lizenzkonzept](docs/architecture/licensing.md) und der versionierten
-[G0-04-Entscheidungsvorlage](docs/governance/g0-04-license-decision.md).
-Die Produktmanager-Präferenz `AGPL-3.0-only` für Core und `Apache-2.0` für ein
-unabhängiges SDK ist `PROPOSED`, nicht beschlossen. G0-04 bleibt `BLOCKED`;
-Legacy-Code wird in R0 nicht übernommen.
+[G0-04-Entscheidung](docs/governance/g0-04-license-decision.md). `Apache-2.0`
+ist für ein unabhängig entwickeltes SDK bevorzugt, aber nicht freigegeben; die
+Dokumentationslizenz ist nicht entschieden. Die Rechtsprüfung ist
+`REQUIRED – PENDING`, die endgültige Lizenzfreigabe `NOT APPROVED` und G0-04
+bleibt `BLOCKED`. Legacy-Code wird in R0 nicht übernommen.
 
 ## Prüfstand R0
 
