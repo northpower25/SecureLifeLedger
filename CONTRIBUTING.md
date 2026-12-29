@@ -32,6 +32,9 @@ für zusätzliche Funktionen sind keine Zusagen für eine Umsetzung.
 - Vermeide nicht angeforderte Abhängigkeiten. Begründe notwendige neue
   Abhängigkeiten im Pull Request, einschließlich Zweck und Auswirkungen auf
   Wartung und Sicherheit.
+- Verwende für geeignete Architektur- und Ablaufdarstellungen den dokumentierten
+  [Mermaid-Standard](docs/contributing/mermaid-diagrams.md) und aktualisiere
+  betroffene Diagramme bei Architekturänderungen im selben Pull Request.
 - Ergänze passende Tests, wenn du später Verhalten einführst oder änderst.
   Behaupte keine Tests, Builds oder Prüfungen, die du nicht ausgeführt hast.
 - Öffne einen Pull Request mit `.github/PULL_REQUEST_TEMPLATE.md` als

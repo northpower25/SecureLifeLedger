@@ -1,0 +1,15 @@
+{
+  "name": "securelifeledger-documentation-tools",
+  "private": true,
+  "scripts": {
+    "test:mermaid-validation": "node --test scripts/validate-mermaid.test.mjs",
+    "validate:mermaid": "node scripts/validate-mermaid.mjs"
+  },
+  "engines": {
+    "node": ">=22.13.0 <23"
+  },
+  "devDependencies": {
+    "@mermaid-js/mermaid-cli": "12.2.0",
+    "markdown-it": "15.2.2"
+  }
+}
