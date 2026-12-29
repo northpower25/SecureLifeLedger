@@ -79,10 +79,15 @@ export function resolveMarkdownFiles(paths, root = process.cwd()) {
 }
 
 function createPuppeteerConfig(directory) {
-  if (typeof process.getuid !== "function" || process.getuid() !== 0) {
+  const runsAsRoot = typeof process.getuid === "function" && process.getuid() === 0;
+  const needsLinuxCiWorkaround =
+    process.platform === "linux" && (runsAsRoot || process.env.CI === "true");
+
+  if (!needsLinuxCiWorkaround) {
     return null;
   }
 
+  // Ephemeral GitHub-Runner und Root-Container stellen keine Chromium-Nutzersandbox bereit.
   const configPath = join(directory, "puppeteer-config.json");
   writeFileSync(configPath, JSON.stringify({ args: ["--no-sandbox", "--disable-setuid-sandbox"] }));
   return configPath;
