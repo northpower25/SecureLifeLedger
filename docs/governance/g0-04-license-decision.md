@@ -309,6 +309,19 @@ qualifizierte Prüfung nicht.
 - [ ] Die endgültige Lizenzimplementierung wurde in einer separaten PR geprüft.
 - [ ] Ein erneuter ausdrücklicher Maintainer-Sign-off liegt vor.
 
+## Arbeitsfreigabe für GitHub Copilot
+
+Copilot darf die bedingte Entscheidung durch Analysen, Dokumentation, Lizenz-
+und Scope-Matrizen, Entwürfe von Lizenztexten und Metadaten sowie
+automatisierte Konsistenz-, SPDX-, Lizenz- und Dokumentationsprüfungen
+vorbereiten. Offene Rechtsfragen und nachvollziehbare Blocker-Issues dürfen
+dokumentiert werden.
+
+Nicht freigegeben sind automatische Rechtsfreigaben, eine Änderung auf
+`APPROVED`, ungeprüfte Codeübernahmen, Releases oder die Schließung des
+R0-Gates. Entwürfe von Lizenztexten und Metadaten sind ausdrücklich als
+ungeprüft zu kennzeichnen.
+
 ## Vorbereiteter Umsetzungsplan nach Entscheidung
 
 Die folgende Arbeit ist **nicht Bestandteil dieser PR**. Nach einem
@@ -362,6 +375,10 @@ nicht.
 - **Signaturform:** Dokumentierter GitHub-Entscheidungsbeschluss.
 - **Dauerhafter Nachweis:** `northpower25/SecureLifeLedger#14`;
   `G0-04-LIC-001-v1`.
+
+Der vorstehende Abschnitt gibt den vom menschlichen Maintainer in seinem
+Entscheidungsbeschluss formulierten Sign-off wieder. Copilot gibt keinen
+eigenständigen menschlichen Sign-off ab.
 
 ## Gate-Bewertung
 
