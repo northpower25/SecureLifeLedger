@@ -29,4 +29,9 @@ warum?
 - [ ] Passende Dokumentation wurde aktualisiert.
 - [ ] Erforderliche Prüfungen sind erfolgreich oder es ist klar dokumentiert,
       dass sie noch nicht eingerichtet sind.
+- [ ] RFC-/ADR-, Produkt-, Security- oder Gate-Entscheidungen verlinken den
+      erforderlichen menschlichen Sign-off aus `GOVERNANCE.md`.
+- [ ] Fehlende unabhängige Reviews sind als `BLOCKED` oder
+      `PENDING INDEPENDENT REVIEW` ausgewiesen; Copilot wurde nicht als
+      unabhängiger Reviewer gezählt.
 - [ ] Review-Unterhaltungen sind geklärt.

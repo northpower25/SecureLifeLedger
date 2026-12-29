@@ -36,3 +36,19 @@ Bericht zur Prüfung benötigen, den Eingang möglichst über denselben privaten
 Kanal bestätigen und eine koordinierte Veröffentlichung abstimmen. Keine
 vertraulichen Meldedetails in öffentliche Issues, Commits oder
 Pull-Request-Beschreibungen kopieren.
+
+## Sperrung, Neubewertung und Freigabe
+
+Ein plausibler kritischer Befund oder ein Sicherheitsvorfall stoppt die
+betroffene Implementierung, Freigabe oder Verteilung. Der Maintainer führt die
+Triage und dokumentiert vertraulich betroffenen Stand, Auswirkung, dringend
+nötige Sperrmaßnahmen und Verantwortliche. Öffentliche Nachweise werden erst
+nach einer koordinierten Entscheidung veröffentlicht.
+
+Die Wiederaufnahme erfordert eine dokumentierte Neubewertung, die Behebung oder
+ausdrückliche Risikoentscheidung sowie den menschlichen Sign-off nach
+[`GOVERNANCE.md`](GOVERNANCE.md). Copilot kann Analyse, Tests und Empfehlungen
+liefern, ist aber kein unabhängiger Reviewer und darf weder Risiken akzeptieren
+noch ein Security-Gate freigeben. Ist für eine Produktiv- oder
+Sicherheitsfreigabe ein unabhängiger Review vorgeschrieben und fehlt er, bleibt
+der Status `BLOCKED` oder `PENDING INDEPENDENT REVIEW`, nicht `PASS`.
