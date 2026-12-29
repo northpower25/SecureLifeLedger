@@ -1,0 +1,98 @@
+name: Validate repository foundation
+
+on:
+  pull_request:
+  push:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Validate YAML, Markdown, structure, and action pins
+        run: |
+          ruby <<'RUBY'
+          require "yaml"
+
+          required = %w[
+            CODE_OF_CONDUCT.md
+            CONTRIBUTING.md
+            GOVERNANCE.md
+            README.md
+            SECURITY.md
+            .github/CODEOWNERS
+            .github/PULL_REQUEST_TEMPLATE.md
+            .github/copilot-instructions.md
+            .github/dependabot.yml
+            .github/ISSUE_TEMPLATE/arbeitsaufgabe.yml
+            .github/ISSUE_TEMPLATE/fehlerbericht.yml
+            .github/ISSUE_TEMPLATE/vorschlag.yml
+            .github/workflows/validate-repo.yml
+            .github/workflows/secret-scan.yml
+            .gitignore
+            docs/architecture/data-flow.md
+            docs/architecture/licensing.md
+            docs/architecture/module-boundaries.md
+            docs/architecture/system-overview.md
+            docs/architecture/trust-boundaries.md
+            docs/migration/compatibility-contracts.md
+            docs/migration/legacy-inventory.md
+            docs/migration/open-questions.md
+            docs/migration/reuse-matrix.md
+            docs/roadmap/ROADMAP.md
+            docs/roadmap/backlog.md
+            docs/threat-model/initial-threat-model.md
+            docs/vision/product-scope.md
+            docs/vision/vision.md
+          ]
+          missing = required.reject { |path| File.file?(path) }
+          abort "Missing required repository files: #{missing.join(", ")}" unless missing.empty?
+
+          yaml_files = (Dir.glob(".github/**/*.{yml,yaml}") + [".github/dependabot.yml"]).uniq
+          yaml_files.each { |path| YAML.parse_file(path) }
+
+          markdown_files = (Dir.glob("**/*.md") + Dir.glob(".github/**/*.md")).uniq
+          markdown_files.each do |path|
+            text = File.read(path)
+            abort "#{path} is empty" if text.strip.empty?
+            abort "#{path} must end with a newline" unless text.end_with?("\n")
+            # Trailing spaces are allowed because two spaces create a valid Markdown hard break.
+            fences = text.lines.count { |line| line.match?(/^\s*(```+|~~~+)/) }
+            abort "#{path} has an unclosed Markdown code fence" if fences.odd?
+          end
+
+          Dir.glob(".github/workflows/*.{yml,yaml}").each do |path|
+            File.read(path).scan(/^\s*uses:\s*([^\s#]+)/).flatten.each do |reference|
+              next if reference.start_with?("./")
+              abort "#{path} uses an action without a full commit SHA: #{reference}" unless reference.match?(/@[0-9a-f]{40}\z/)
+            end
+          end
+
+          abort ".github/CODEOWNERS must name @northpower25" unless File.read(".github/CODEOWNERS").include?("@northpower25")
+          puts "Repository foundation checks passed."
+          RUBY
+
+  dependency-review:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      # Requires the GitHub dependency graph; R0 has no application manifests or lockfiles yet.
+      # Private repositories need GitHub Advanced Security for this API-backed review.
+      - name: Review dependency changes
+        uses: actions/dependency-review-action@da24556b548a50705dd671f47852072ea4c105d9
+        with:
+          fail-on-severity: moderate
+          comment-summary-in-pr: never

@@ -1,0 +1,13 @@
+# Lokale Umgebungsdateien können Geheimnisse enthalten.
+.env
+.env.*
+!.env.example
+
+# Häufige lokale Betriebssystemdateien.
+.DS_Store
+Thumbs.db
+
+# Künftige Build- und Dependency-Artefakte.
+target/
+node_modules/
+dist/

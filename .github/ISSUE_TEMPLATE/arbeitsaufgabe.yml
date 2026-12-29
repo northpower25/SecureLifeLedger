@@ -1,0 +1,38 @@
+name: "Dokumentations- oder Governance-Aufgabe"
+description: "Eine begrenzte Aufgabe an Dokumentation oder Projektgrundlagen vorschlagen."
+title: "[Aufgabe]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Diese Vorlage ist für begrenzte Dokumentations- und Governance-Arbeit
+        vorgesehen, nicht für vertrauliche Sicherheitsmeldungen. Sicherheitslücken
+        ausschließlich über das private Verfahren in SECURITY.md melden.
+  - type: textarea
+    id: ziel
+    attributes:
+      label: Ziel und Hintergrund
+      description: Was soll verbessert werden und warum?
+    validations:
+      required: true
+  - type: textarea
+    id: umfang
+    attributes:
+      label: Vorgeschlagener Umfang
+      description: Welche Dateien oder Projektbereiche sind betroffen? Welche ausdrücklich nicht?
+    validations:
+      required: true
+  - type: textarea
+    id: akzeptanz
+    attributes:
+      label: Akzeptanzkriterien
+      description: Welche überprüfbaren Bedingungen schließen die Aufgabe ab?
+    validations:
+      required: true
+  - type: textarea
+    id: abhaengigkeiten
+    attributes:
+      label: Abhängigkeiten und Risiken
+      description: Bekannte Entscheidungen, Blocker oder Folgen.
+    validations:
+      required: false
