@@ -67,6 +67,13 @@ Fehlende unabhängige Reviewer dürfen nicht durch Copilot oder weitere
 KI-Agenten ersetzt werden. Fehlt eine erforderliche Prüfung, lautet der
 Freigabestatus `BLOCKED` oder `PENDING INDEPENDENT REVIEW`, niemals `PASS`.
 
+`BLOCKED` und `PENDING INDEPENDENT REVIEW` sind Freigabe- und Umsetzungsstatus,
+nicht zusätzliche RFC-/ADR-Status. Sie werden zusätzlich zum unverändert
+historischen Dokumentstatus geführt. Eine akzeptierte Entscheidung bleibt
+damit `Accepted`, während ihre Umsetzung oder Freigabe wegen eines neuen
+Befunds blockiert wird. Sobald eine neue akzeptierte Entscheidung vorliegt,
+wird die ältere Entscheidung wie unten beschrieben `Superseded`.
+
 ## RFCs und ADRs
 
 Ein RFC untersucht ein bereichsübergreifendes Problem, Alternativen und deren
@@ -167,8 +174,10 @@ qualifizierte unabhängige Prüfung, wenn das betroffene Gate dies verlangt.
    Dokument bleibt in `In Review`, bis der menschliche Maintainer entschieden
    hat.
 2. **Neue Erkenntnisse oder Regression:** Bei einem Befund wird der betroffene
-   Status auf `BLOCKED` gesetzt; eine neue Entscheidung bleibt offen. Tests
-   werden gegen den konkreten Stand erneut ausgeführt und verlinkt.
+   Freigabe- und Umsetzungsstatus auf `BLOCKED` gesetzt; die Entscheidung
+   bleibt zusätzlich in ihrer bisherigen Historie dokumentiert. Eine neue
+   Entscheidung bleibt offen. Tests werden gegen den konkreten Stand erneut
+   ausgeführt und verlinkt.
 3. **Widerruf:** Eine akzeptierte Entscheidung wird nicht gelöscht. Eine neue
    ADR oder ein neuer RFC benennt die abgelöste Identität, die neuen Gründe und
    Folgen. Nach der Annahme wird die alte Entscheidung `Superseded`.

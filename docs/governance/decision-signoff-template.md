@@ -9,6 +9,7 @@ nach dem unten aufgeführten menschlichen Sign-off gesetzt werden.
 - **Typ und Nummer:** <!-- RFC oder ADR; eindeutige Identität -->
 - **Titel:**
 - **Status:** <!-- Draft, Proposed, In Review, Accepted, Rejected, Superseded oder Withdrawn -->
+- **Freigabe- / Umsetzungsstatus:** <!-- zulässig, BLOCKED oder PENDING INDEPENDENT REVIEW -->
 - **Erstellt am:**
 - **Autor oder vorschlagende Rolle:**
 - **Entscheidungsinhaber:** Menschlicher Produktmanager / Maintainer
