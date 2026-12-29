@@ -46,7 +46,7 @@ Linux benötigt zusätzlich zu den Sprachwerkzeugen `gcc 13.3.0`, `make`, `perl`
 `tcl8.6-dev` und `zlib1g-dev`. Der Preflight installiert nichts; er meldet
 fehlende Bestandteile mit Exit-Code `13`.
 
-Windows benötigt PowerShell, `tar.exe`, `vswhere.exe`, Visual Studio 2022 mit
+Windows benötigt PowerShell 7 (`pwsh`), `tar.exe`, `vswhere.exe`, Visual Studio 2022 mit
 der Komponente `Microsoft.VisualStudio.Component.VC.Tools.x86.x64` sowie ein
 passendes Windows SDK. Der Legacy-Build lädt Strawberry Perl nur in gepinnter
 Version und mit dem im Legacy-Manifest festgelegten Hash herunter.

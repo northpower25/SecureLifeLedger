@@ -219,7 +219,7 @@ def install_locked_environment(
         env["RUNNER_TEMP"] = str(runner_temp)
         run(
             [
-                "powershell.exe",
+                "pwsh",
                 "-NoProfile",
                 "-ExecutionPolicy",
                 "Bypass",

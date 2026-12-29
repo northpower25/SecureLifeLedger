@@ -108,6 +108,46 @@ function runPreflight(context, extra = []) {
   );
 }
 
+test("Windows-Legacy-Build verwendet PowerShell 7 und propagiert Fehler", () => {
+  const script = `
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+from unittest.mock import patch
+sys.path.insert(0, ${JSON.stringify(join(repository, "scripts"))})
+import legacy_bootstrap as legacy
+with tempfile.TemporaryDirectory() as directory:
+    root = Path(directory)
+    venv = root / "venv"
+    calls = []
+    def run(command, cwd, label, env):
+        calls.append(command)
+    with patch.object(legacy.sys, "platform", "win32"), \\
+         patch.object(legacy, "run", side_effect=run), \\
+         patch.object(legacy.subprocess, "run") as process:
+        process.return_value.stdout = str(venv)
+        legacy.install_locked_environment(root / "python", root, venv, {})
+        assert calls[1][0] == "pwsh", calls[1]
+        assert calls[1][-1] == str(root / "backend/scripts/build_sqlcipher_windows.ps1")
+    def fail_build(command, cwd, label, env):
+        if command[0] == "pwsh":
+            raise subprocess.CalledProcessError(1, command)
+    with patch.object(legacy.sys, "platform", "win32"), \\
+         patch.object(legacy, "run", side_effect=fail_build):
+        try:
+            legacy.install_locked_environment(root / "python", root, venv, {})
+        except subprocess.CalledProcessError:
+            pass
+        else:
+            raise AssertionError("Windows-Buildfehler wurde nicht propagiert")
+`;
+  const result = spawnSync(python, ["-c", script], { encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr);
+  const toolchain = JSON.parse(readFileSync(join(repository, "toolchain.json"), "utf8"));
+  assert.ok(toolchain.platforms.windows.native_commands.includes("pwsh"));
+});
+
 bootstrapTest("Preflight akzeptiert die exakt gepinnte Toolchain", (t) => {
   const context = fixture();
   t.after(context.cleanup);

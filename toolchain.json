@@ -39,7 +39,7 @@
         "AMD64"
       ],
       "native_commands": [
-        "powershell.exe",
+        "pwsh",
         "tar.exe"
       ]
     }
