@@ -29,13 +29,16 @@ Der Einstiegspunkt führt in dieser Reihenfolge aus:
 1. Preflight der Betriebssystem-, Architektur-, Werkzeug- und Lockfile-Vorgaben.
 2. Prüfung der R0-Struktur und Action-Pins.
 3. `npm ci` ausschließlich gegen `package-lock.json`.
-4. negative Bootstrap-Tests;
+4. negative Bootstrap-Tests des gepinnten Linux-R0-Pfads;
 5. Tests und Ausführung der Mermaid-Validierung;
 6. `cargo metadata --format-version 1 --no-deps`.
 
 `npm ci` und die Prüfungen verwenden keine alternative Paketauflösung. Nach
 dem Lauf darf `package-lock.json` unverändert sein. Ein zweiter Lauf verwendet
 die vorhandenen Arbeitsverzeichnisse erneut, ohne Versionen neu aufzulösen.
+Der Regel-Workflow pinnt dafür `ubuntu-24.04`. Auf Windows wird der
+Unix-spezifische Negativtest-Harness übersprungen; Windows-Legacy- und
+DPAPI-Pfade laufen separat.
 
 ## Ablauf und Sicherheitsgrenze
 

@@ -51,10 +51,12 @@ Verlauf steht in `legacy-summary.json`. Nur tatsächlich ausgeführte Tests sind
 Fehlende Pflichtabhängigkeiten oder fehlendes SQLCipher sind `BLOCKED`, niemals
 `SKIP` und niemals ein Ersatz durch unverschlüsseltes SQLite.
 
-Der frühere 90/1-Befund und der im Referenzstand versionierte 323/5-Bericht
-besitzen unterschiedliche Testumfänge. Bis ein neuer CI-Lauf mit den vier
-oben genannten Dateien vorliegt, werden keine aktuellen pass/fail/skip-Zahlen
-beansprucht.
+Der lokale Linux-Nachweis vom 2026-12-29 für den Referenzcommit, Python
+3.12.3, SQLCipher 4.17.0, `sqlcipher3 0.6.3` und OpenSSL 3.0.13 ergab
+**90 PASS, 0 FAIL, 1 SKIP** in 177,893 Sekunden. Der Skip war
+`test_identity_state_uses_windows_user_protection` mit dem Grund
+`Requires Windows DPAPI`. Das entspricht dem 90/1-Baseline-Umfang; der frühere
+323/5-Bericht im Legacy-Stand umfasst dagegen eine andere, größere Suite.
 
 ## Windows-Abdeckung
 
@@ -89,4 +91,10 @@ Legacy-Stands prüft zusätzlich die Hashes seiner drei nativen
 Quellarchive.
 
 `action_required` an einem GitHub-Workflow bedeutet ausstehende
-Maintainer-Freigabe. Es ist weder `PASS` noch `FAIL`.
+Maintainer-Freigabe. Es ist weder `PASS` noch `FAIL`. Für PR #16 blieben
+[Legacy-Regression](https://github.com/northpower25/SecureLifeLedger/actions/runs/52610287615),
+[R0-Validierung](https://github.com/northpower25/SecureLifeLedger/actions/runs/52610287173)
+und [Secret-Scan](https://github.com/northpower25/SecureLifeLedger/actions/runs/52610287279)
+am Commit `c40b232` aus diesem Grund ohne gestartete Jobs. Erforderliche
+Folgeaktion ist die Maintainer-Freigabe der Workflows; erst danach gestartete
+Windows- und Linux-Läufe können als CI-Evidenz gelten.

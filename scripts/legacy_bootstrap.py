@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tarfile
 import urllib.request
+import xml.etree.ElementTree as ElementTree
 from pathlib import Path
 
 from preflight import PreflightError, load_toolchain
@@ -83,20 +84,50 @@ def venv_python(venv: Path) -> Path:
     return venv / "bin" / "python"
 
 
-def create_environment(venv: Path) -> Path:
+def sanitized_environment() -> dict[str, str]:
+    environment = os.environ.copy()
+    environment.pop("VIRTUAL_ENV", None)
+    for variable in tuple(environment):
+        if variable.startswith(("PYTHON", "PIP_")):
+            environment.pop(variable, None)
+    return environment
+
+
+def junit_summary(path: Path) -> dict[str, float | int]:
+    root = ElementTree.parse(path).getroot()
+    suites = [root] if root.tag == "testsuite" else list(root.iter("testsuite"))
+
+    def total(attribute: str) -> float:
+        return sum(float(suite.attrib.get(attribute, 0)) for suite in suites)
+
+    return {
+        "tests": int(total("tests")),
+        "failures": int(total("failures")),
+        "errors": int(total("errors")),
+        "skipped": int(total("skipped")),
+        "duration_seconds": round(total("time"), 3),
+    }
+
+
+def create_environment(venv: Path, env: dict[str, str]) -> Path:
     python = venv_python(venv)
-    if not python.exists():
-        run([sys.executable, "-m", "venv", str(venv)], ROOT, "Virtuelle Umgebung")
+    arguments = [sys.executable, "-m", "venv"]
+    if python.exists():
+        arguments.append("--clear")
+    arguments.append(str(venv))
+    run(arguments, ROOT, "Saubere virtuelle Umgebung", env)
     return python
 
 
 def isolated_environment(python: Path, venv: Path) -> dict[str, str]:
-    environment = os.environ.copy()
+    environment = sanitized_environment()
     scripts = venv / ("Scripts" if sys.platform == "win32" else "bin")
     environment["VIRTUAL_ENV"] = str(venv)
     environment["PATH"] = str(scripts) + os.pathsep + environment.get("PATH", "")
     environment["PYTHONNOUSERSITE"] = "1"
+    environment["PIP_CONFIG_FILE"] = os.devnull
     environment["PIP_DISABLE_PIP_VERSION_CHECK"] = "1"
+    environment["PIP_REQUIRE_VIRTUALENV"] = "1"
     if not python.is_file():
         raise PreflightError(f"Venv-Python fehlt: {python}", 20)
     return environment
@@ -270,7 +301,20 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
+    work = args.work_dir.resolve()
     try:
+        if not args.verify_archive and not args.verify_sqlcipher_only:
+            work.mkdir(parents=True, exist_ok=True)
+            for obsolete in (
+                work / "legacy-summary.json",
+                work / "legacy-tests.xml",
+                work / "source",
+            ):
+                if obsolete.is_dir():
+                    shutil.rmtree(obsolete)
+                else:
+                    obsolete.unlink(missing_ok=True)
+
         toolchain = load_toolchain(args.toolchain_file.resolve())
         legacy_config = toolchain["legacy"]
         if args.verify_archive:
@@ -293,6 +337,7 @@ print("SQLCIPHER-BINDING: PASS")
             subprocess.run([sys.executable, "-c", probe], check=True)
             return 0
 
+        clean_env = sanitized_environment()
         run(
             [
                 sys.executable,
@@ -304,8 +349,8 @@ print("SQLCIPHER-BINDING: PASS")
             ],
             ROOT,
             "Legacy-Preflight",
+            clean_env,
         )
-        work = args.work_dir.resolve()
         archive = work / "source.tar.gz"
         source_root = work / "source"
         venv = work / "venv"
@@ -317,7 +362,7 @@ print("SQLCIPHER-BINDING: PASS")
         legacy = extract_archive(
             archive, source_root, legacy_config["archive_sha256"]
         )
-        python = create_environment(venv)
+        python = create_environment(venv, clean_env)
         env = isolated_environment(python, venv)
         install_locked_environment(python, legacy, venv, env)
         verify_sqlcipher(python, legacy, env)
@@ -339,6 +384,7 @@ print("SQLCIPHER-BINDING: PASS")
             "sqlcipher3": legacy_config["sqlcipher3"],
             "openssl": legacy_config["openssl"],
             "junit": str(work / "legacy-tests.xml"),
+            **junit_summary(work / "legacy-tests.xml"),
         }
         (work / "legacy-summary.json").write_text(
             json.dumps(summary, indent=2) + "\n", encoding="utf-8"

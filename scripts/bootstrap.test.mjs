@@ -19,7 +19,9 @@ const repository = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const preflight = join(repository, "scripts", "preflight.py");
 const bootstrap = join(repository, "scripts", "bootstrap.py");
 const legacy = join(repository, "scripts", "legacy_bootstrap.py");
-const pythonLookup = spawnSync("python3", ["-c", "import sys; print(sys.executable)"], {
+const isWindows = process.platform === "win32";
+const bootstrapTest = isWindows ? test.skip : test;
+const pythonLookup = isWindows ? { status: 0, stdout: "python" } : spawnSync("python3", ["-c", "import sys; print(sys.executable)"], {
   encoding: "utf8",
 });
 assert.equal(pythonLookup.status, 0, pythonLookup.stderr);
@@ -106,7 +108,7 @@ function runPreflight(context, extra = []) {
   );
 }
 
-test("Preflight akzeptiert die exakt gepinnte Toolchain", (t) => {
+bootstrapTest("Preflight akzeptiert die exakt gepinnte Toolchain", (t) => {
   const context = fixture();
   t.after(context.cleanup);
   const result = runPreflight(context);
@@ -114,7 +116,7 @@ test("Preflight akzeptiert die exakt gepinnte Toolchain", (t) => {
   assert.match(result.stdout, /PREFLIGHT: PASS/);
 });
 
-test("falsche Node-Major-Version liefert einen Nicht-Null-Exit-Code", (t) => {
+bootstrapTest("falsche Node-Major-Version liefert einen Nicht-Null-Exit-Code", (t) => {
   const context = fixture();
   t.after(context.cleanup);
   writeExecutable(join(context.bin, "node"), "echo v26.13.1");
@@ -123,7 +125,7 @@ test("falsche Node-Major-Version liefert einen Nicht-Null-Exit-Code", (t) => {
   assert.match(result.stderr, /Node\.js 22\.13\.0 ist erforderlich/);
 });
 
-test("fehlendes Python wird fail-closed abgelehnt", (t) => {
+bootstrapTest("fehlendes Python wird fail-closed abgelehnt", (t) => {
   const context = fixture();
   t.after(context.cleanup);
   unlinkSync(join(context.bin, "python"));
@@ -132,7 +134,7 @@ test("fehlendes Python wird fail-closed abgelehnt", (t) => {
   assert.match(result.stderr, /Pflichtwerkzeug fehlt: python/);
 });
 
-test("nicht unterstützte Python-Version wird abgelehnt", (t) => {
+bootstrapTest("nicht unterstützte Python-Version wird abgelehnt", (t) => {
   const context = fixture();
   t.after(context.cleanup);
   writeExecutable(join(context.bin, "python"), "echo Python 3.11.9");
@@ -141,7 +143,7 @@ test("nicht unterstützte Python-Version wird abgelehnt", (t) => {
   assert.match(result.stderr, /Python 3\.12\.3 ist erforderlich/);
 });
 
-test("fehlendes Lockfile blockiert den Bootstrap", (t) => {
+bootstrapTest("fehlendes Lockfile blockiert den Bootstrap", (t) => {
   const context = fixture();
   t.after(context.cleanup);
   unlinkSync(join(context.root, "package-lock.json"));
@@ -150,7 +152,7 @@ test("fehlendes Lockfile blockiert den Bootstrap", (t) => {
   assert.match(result.stderr, /package-lock\.json/);
 });
 
-test("fehlende native Build-Abhängigkeit blockiert den Legacy-Pfad", (t) => {
+bootstrapTest("fehlende native Build-Abhängigkeit blockiert den Legacy-Pfad", (t) => {
   const context = fixture();
   t.after(context.cleanup);
   unlinkSync(join(context.bin, "gcc"));
@@ -159,7 +161,57 @@ test("fehlende native Build-Abhängigkeit blockiert den Legacy-Pfad", (t) => {
   assert.match(result.stderr, /Native Build-Abhängigkeit fehlt: gcc/);
 });
 
-test("manipulierter Legacy-Archiv-Hash wird abgelehnt", (t) => {
+bootstrapTest("fehlgeschlagener Wiederholungslauf verwirft alte PASS-Artefakte", (t) => {
+  const context = fixture();
+  t.after(context.cleanup);
+  const work = join(context.root, "legacy-work");
+  const source = join(work, "source");
+  mkdirSync(source, { recursive: true });
+  writeFileSync(join(work, "legacy-summary.json"), '{"status":"PASS"}\n');
+  writeFileSync(join(work, "legacy-tests.xml"), "<testsuite tests=\"1\"/>\n");
+  unlinkSync(join(context.bin, "gcc"));
+  const result = spawnSync(
+    python,
+    [
+      legacy,
+      "--toolchain-file",
+      context.configPath,
+      "--work-dir",
+      work,
+    ],
+    { env: context.env, encoding: "utf8" },
+  );
+  assert.equal(result.status, 13);
+  assert.equal(existsSync(join(work, "legacy-summary.json")), false);
+  assert.equal(existsSync(join(work, "legacy-tests.xml")), false);
+  assert.equal(existsSync(source), false);
+});
+
+bootstrapTest("ungültige Toolchain verwirft alte PASS-Artefakte", (t) => {
+  const context = fixture();
+  t.after(context.cleanup);
+  const work = join(context.root, "legacy-work");
+  mkdirSync(work);
+  writeFileSync(join(work, "legacy-summary.json"), '{"status":"PASS"}\n');
+  writeFileSync(join(work, "legacy-tests.xml"), "<testsuite tests=\"1\"/>\n");
+  writeFileSync(context.configPath, '{"schema_version":999}\n');
+  const result = spawnSync(
+    python,
+    [
+      legacy,
+      "--toolchain-file",
+      context.configPath,
+      "--work-dir",
+      work,
+    ],
+    { env: context.env, encoding: "utf8" },
+  );
+  assert.equal(result.status, 11);
+  assert.equal(existsSync(join(work, "legacy-summary.json")), false);
+  assert.equal(existsSync(join(work, "legacy-tests.xml")), false);
+});
+
+bootstrapTest("manipulierter Legacy-Archiv-Hash wird abgelehnt", (t) => {
   const context = fixture();
   t.after(context.cleanup);
   const archive = join(context.root, "source.tar.gz");
@@ -179,7 +231,7 @@ test("manipulierter Legacy-Archiv-Hash wird abgelehnt", (t) => {
   assert.match(result.stderr, /verletzt den gepinnten SHA-256-Wert/);
 });
 
-test("fehlendes SQLCipher-Binding wird nicht übersprungen", (t) => {
+bootstrapTest("fehlendes SQLCipher-Binding wird nicht übersprungen", (t) => {
   const context = fixture();
   t.after(context.cleanup);
   const venv = join(context.root, "empty-venv");
@@ -196,7 +248,7 @@ test("fehlendes SQLCipher-Binding wird nicht übersprungen", (t) => {
   assert.match(result.stderr, /sqlcipher3|No module named/);
 });
 
-test("fehlgeschlagene Dependency-Installation beendet den Bootstrap sichtbar", (t) => {
+bootstrapTest("fehlgeschlagene Dependency-Installation beendet den Bootstrap sichtbar", (t) => {
   const context = fixture();
   t.after(context.cleanup);
   context.env = { ...context.env, NPM_CI_EXIT_CODE: "47" };

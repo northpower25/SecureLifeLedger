@@ -24,7 +24,11 @@ def main() -> int:
             [sys.executable, str(ROOT / "scripts" / "validate_repository.py")],
             "Repository-Struktur",
         )
+        lockfile = ROOT / "package-lock.json"
+        lock_bytes = lockfile.read_bytes()
         run(["npm", "ci"], "Node-Abhängigkeiten aus package-lock.json")
+        if lockfile.read_bytes() != lock_bytes:
+            raise RuntimeError("npm ci hat package-lock.json unerwartet verändert.")
         run(
             ["npm", "run", "test:bootstrap"],
             "Negative Bootstrap-Tests",
@@ -44,6 +48,9 @@ def main() -> int:
             file=sys.stderr,
         )
         return exc.returncode or 1
+    except RuntimeError as exc:
+        print(f"\nBOOTSTRAP: FEHLER [8]: {exc}", file=sys.stderr)
+        return 8
 
     print("\nBOOTSTRAP: PASS")
     return 0
