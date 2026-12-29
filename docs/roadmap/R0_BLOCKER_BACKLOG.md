@@ -9,23 +9,23 @@ Kategorie möglich ist, nicht dass der Gate-Blocker danach automatisch besteht.
 
 | Reihenfolge | Issue | Gate | Priorität | Abhängigkeit | Status | Parallelisierung |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | wird nach Issue-Erstellung ergänzt | G0-08 | P0 | R0-Repository-/Toolchain-Basis | offen | kann mit 2/3/4 technisch vorbereitend parallel laufen, Freigabe erst unabhängig belegt |
-| 2 | wird nach Issue-Erstellung ergänzt | G0-05 | P0 | Legacy-Commit und Isolationsmodell | offen | Herkunft/Lizenz kann parallel zu 3 |
-| 3 | wird nach Issue-Erstellung ergänzt | G0-04 | P0 | Nutzungs-/Verteilungsmodell und Befund 2 | offen | Entscheidungsvorbereitung parallel; Endentscheidung hängt von Legacy-/Drittkomponentenbefund ab |
-| 4 | wird nach Issue-Erstellung ergänzt | G0-03 | P1 | Maintainer-Zuständigkeit; Entscheidungen 2/3 benötigen diesen Prozess | offen | Prozessentwurf parallel, Sign-off darf nicht rückdatiert werden |
+| 1 | [#7](https://github.com/northpower25/SecureLifeLedger/issues/7) | G0-03 | P0 | Maintainer-Zuständigkeit | offen | kann parallel zu #8 und technischer Vorbereitung von #10 bearbeitet werden |
+| 2 | [#8](https://github.com/northpower25/SecureLifeLedger/issues/8) | G0-05 | P0 | Legacy-Commit und Isolationsmodell; Sign-off gemäß #7 | offen | Herkunft/Lizenz parallel zu #7 |
+| 3 | [#10](https://github.com/northpower25/SecureLifeLedger/issues/10) | G0-08 | P0 | technischer Vorlauf; Abschluss nach #7 und #8 | offen | Vorbereitung sofort parallel; finaler Sign-off nach 1/2 |
+| 4 | [#9](https://github.com/northpower25/SecureLifeLedger/issues/9) | G0-04 | P0 | Nutzungs-/Verteilungsmodell, #8 und #7 | offen | Entscheidungsvorbereitung parallel; Endentscheidung wartet auf 1/2 |
 | 5 | R0-Abschlussprüfung mit diesem Bericht und den geschlossenen Issues | G0-01–G0-12 | P0 | 1–4 geschlossen, CI-PR-Läufe nachgewiesen | offen | nicht vor 1–4 |
 
 ## Begründung
 
-1. **Bootstrap und CI zuerst:** Ohne reproduzierbare Umgebung sind spätere
-   Lizenz-, Review- oder Migrationsnachweise nicht stabil wiederholbar.
+1. **Governance und Review zuerst:** Jede spätere Entscheidung braucht eine
+   nachvollziehbare Rolle, Evidenz und dokumentierte Freigabe.
 2. **Legacy-Rechte vor Übernahme:** Herkunft, Contributor- und
    Drittkomponentenrechte müssen vor jeder Reuse-Entscheidung geklärt werden.
-3. **Projektlizenz nach Nutzungs- und Bestandsaufnahme:** Die Entscheidung hängt
-   vom geplanten Verteilungsmodell und den tatsächlich zugelassenen Legacy-/
-   Abhängigkeitsrechten ab.
-4. **Governance und Review formal abschließen:** Jede der Entscheidungen
-   braucht eine nachvollziehbare Rolle, Evidenz, Freigabe und ggf. Widerruf.
+3. **Bootstrap mit freigegebenem Umfang abschließen:** Ohne reproduzierbare
+   Umgebung sind spätere Lizenz-, Review- oder Migrationsnachweise nicht stabil
+   wiederholbar; technische Vorbereitung darf parallel zu 1/2 erfolgen.
+4. **Projektlizenz nach Nutzungs- und Bestandsaufnahme:** Die Entscheidung hängt
+   vom geplanten Verteilungsmodell, #8 und dem in #7 festgelegten Sign-off ab.
 5. **R0 erneut prüfen:** Erst nach Schließung und belastbaren CI-Läufen kann der
    Maintainer `R0 READY FOR APPROVAL` dokumentieren. Das öffnet R1 nicht
    automatisch; es erfordert einen zusätzlichen Sign-off.
@@ -33,10 +33,9 @@ Kategorie möglich ist, nicht dass der Gate-Blocker danach automatisch besteht.
 ## Prioritätsregeln
 
 - P0 blockiert ein Pflicht-Gate oder den sicheren Start von R1.
-- P1 ist wichtig, aber R0-blockierend nur, wenn das betroffene Gate in der
-  konkreten Abschlussprüfung als verpflichtend bestätigt wird. In diesem Audit
-  ist G0-03 für belastbare Sicherheits- und Lizenzentscheidungen erforderlich
-  und daher organisatorisch vor R1 zu schließen.
+- P1 ist wichtig, aber nicht unmittelbar R0-blockierend. Kein bestätigter
+  Pflichtblocker dieses Audits erfüllt diese niedrigere Einstufung; daher
+  tragen alle vier Issues P0.
 - R2–R7-Implementierungsfragen werden hier nicht als künstliche R0-Blocker
   geführt.
 

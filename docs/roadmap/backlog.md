@@ -1,5 +1,10 @@
 # Priorisierter Issue-Backlog (R0/R1)
 
+Die bestätigten, tatsächlich angelegten R0-Blocker stehen mit GitHub-Nummern,
+Abhängigkeiten und Abarbeitungsreihenfolge in
+[`R0_BLOCKER_BACKLOG.md`](R0_BLOCKER_BACKLOG.md). Die nachfolgenden Einträge
+sind weiterhin allgemeine Vorschläge und keine vollständige Issue-Liste.
+
 Die folgenden Einträge sind konkrete Vorschläge für GitHub-Issues, keine
 bereits angelegten Issues. **P0** blockiert das jeweilige Phasen-Exit-Gate;
 **P1** ist für den Phasenabschluss erforderlich; **P2** ist nachgelagert.

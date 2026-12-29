@@ -22,6 +22,10 @@ Geheimnisse einbringen.
 - [Legacy-Inventar](docs/migration/legacy-inventory.md) und
   [Migrationsmatrix](docs/migration/reuse-matrix.md)
 - [Roadmap](docs/roadmap/ROADMAP.md) und [Backlog](docs/roadmap/backlog.md)
+- [R0-Exit-Gate-Bericht](docs/roadmap/R0_EXIT_GATE_REPORT.md),
+  [R0-Blocker-Backlog](docs/roadmap/R0_BLOCKER_BACKLOG.md) und
+  [R1-Ausführungsplan](docs/roadmap/R1_EXECUTION_PLAN.md)
+- [Legacy-Migrationsmatrix](docs/migration/LEGACY_MIGRATION_MATRIX.md)
 - [Mitwirken](CONTRIBUTING.md), [Governance](GOVERNANCE.md) und
   [Sicherheitsmeldungen](SECURITY.md)
 

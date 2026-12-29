@@ -18,16 +18,16 @@ nicht zulässig, solange verpflichtende Gates `PARTIAL` oder `BLOCKED` sind.
 | --- | --- | --- | --- | --- | --- |
 | G0-01 | Vision, Zielgruppe, Windows-first und Nichtziele | PASS | `docs/vision/vision.md`, `docs/vision/product-scope.md`, ADR 0001–0004 | – | Produktumfang bestätigen |
 | G0-02 | R0–R7 konsistent und abhängig | PASS | `docs/roadmap/ROADMAP.md` | – | Phasen- und Gate-Modell bestätigen |
-| G0-03 | Governance, Maintainer, RFC/ADR und Reviews | PARTIAL | `GOVERNANCE.md`, ADR-Verzeichnis; kein formaler RFC-/Entscheidungs- und Reviewprozess, Branch-Protection nicht lesbar | wird nach Issue-Erstellung ergänzt | Zuständigkeit und Mindestreview beschließen |
-| G0-04 | Eindeutige Projektlizenz | BLOCKED | keine `LICENSE`; `docs/architecture/licensing.md` kennzeichnet Entscheidung als offen | wird nach Issue-Erstellung ergänzt | Projektlizenz mit Rechtsprüfung auswählen |
-| G0-05 | Herkunft und Lizenz priorisierter Legacy-Komponenten | PARTIAL | `docs/migration/legacy-inventory.md`, Legacy `LICENSE`; transitive Rechte, Urheberhinweise und Kompatibilität ungeklärt | wird nach Issue-Erstellung ergänzt | Aufnahme-, Ausschluss- oder Quarantäneentscheidung |
+| G0-03 | Governance, Maintainer, RFC/ADR und Reviews | PARTIAL | `GOVERNANCE.md`, ADR-Verzeichnis; kein formaler RFC-/Entscheidungs- und Reviewprozess, Branch-Protection nicht lesbar | [#7](https://github.com/northpower25/SecureLifeLedger/issues/7) | Zuständigkeit und Mindestreview beschließen |
+| G0-04 | Eindeutige Projektlizenz | BLOCKED | keine `LICENSE`; `docs/architecture/licensing.md` kennzeichnet Entscheidung als offen | [#9](https://github.com/northpower25/SecureLifeLedger/issues/9) | Projektlizenz mit Rechtsprüfung auswählen |
+| G0-05 | Herkunft und Lizenz priorisierter Legacy-Komponenten | PARTIAL | `docs/migration/legacy-inventory.md`, Legacy `LICENSE`; transitive Rechte, Urheberhinweise und Kompatibilität ungeklärt | [#8](https://github.com/northpower25/SecureLifeLedger/issues/8) | Aufnahme-, Ausschluss- oder Quarantäneentscheidung |
 | G0-06 | Architekturgrenzen dokumentiert | PASS | System-, Modul-, Vertrauens- und Datenflussdokumentation; ADR 0006–0012 | – | Entwurfsgrenzen als R0-Basis bestätigen |
 | G0-07 | Sicherheitskritische offene Entscheidungen markiert | PASS | ADR 0005–0012 als Proposed, `initial-threat-model.md`, `open-questions.md` | – | Keine Sicherheitsfreigabe ableiten |
-| G0-08 | Reproduzierbarer sauberer Checkout und Bootstrap | BLOCKED | `npm ci`, Mermaid, Cargo-Metadaten lokal erfolgreich; kein vollständiger Toolchain-/Bootstrap-Vertrag und Legacy `sqlcipher3` fehlt im Standard-Test-Extra | wird nach Issue-Erstellung ergänzt | unterstützte Toolchains und Bootstrap-Umfang festlegen |
+| G0-08 | Reproduzierbarer sauberer Checkout und Bootstrap | BLOCKED | `npm ci`, Mermaid, Cargo-Metadaten lokal erfolgreich; kein vollständiger Toolchain-/Bootstrap-Vertrag und Legacy `sqlcipher3` fehlt im Standard-Test-Extra | [#10](https://github.com/northpower25/SecureLifeLedger/issues/10) | unterstützte Toolchains und Bootstrap-Umfang festlegen |
 | G0-09 | Vorhandene CI-Prüfungen dokumentiert und ausführbar | PASS | Workflows 473141206, 473141207, 473238468; jüngste Push-Läufe 52573711489, 52573711105 und 52570246629 erfolgreich | – | Erforderliche Pflichtchecks nach technischer Prüfung festlegen |
-| G0-10 | Mermaid-Validierung | PASS | Validator testet 11 Fälle; lokal 15 Diagramme in 34 Dateien validiert; CI-Lauf 52570246629 erfolgreich | – | Validator als relevanten Check bestätigen |
+| G0-10 | Mermaid-Validierung | PASS | Validator testet 11 Fälle; lokal 16 Diagramme in 39 Dateien validiert; CI-Lauf 52570246629 erfolgreich | – | Validator als relevanten Check bestätigen |
 | G0-11 | R1-Voraussetzungen und Migrationsprioritäten | PASS | `R1_EXECUTION_PLAN.md`, `LEGACY_MIGRATION_MATRIX.md`, priorisierte R1-Bereiche in `ROADMAP.md` | – | R1 erst nach Behebung aller Pflichtblocker starten |
-| G0-12 | R0-Blocker in GitHub-Issues überführt | BLOCKED | keine vorhandenen Issues zum Deduplizieren; Issue-Erstellung ist vorbereitet, aber noch nicht belegt | wird nach Issue-Erstellung ergänzt | Schließung und Priorisierung der Issues prüfen |
+| G0-12 | R0-Blocker in GitHub-Issues überführt | PASS | keine vorhandenen Duplikate; #7–#10 wurden einzeln mit Gate, Akzeptanzkriterien, Priorität und Abhängigkeiten angelegt | [#7](https://github.com/northpower25/SecureLifeLedger/issues/7)–[#10](https://github.com/northpower25/SecureLifeLedger/issues/10) | Schließung und Priorisierung der Issues prüfen |
 
 ## Gate-Details
 
@@ -74,6 +74,7 @@ nicht zulässig, solange verpflichtende Gates `PARTIAL` oder `BLOCKED` sind.
   einheitliche Review- und Sign-off-Spur als entschieden interpretiert werden.
 - **Entscheidung:** Zuständigkeiten, RFC-/ADR-Prozess, Reviewrollen und das
   erforderliche Maintainer-Sign-off dokumentieren.
+- **Issue:** [#7](https://github.com/northpower25/SecureLifeLedger/issues/7)
 
 ### G0-04 – Projektlizenz
 
@@ -89,6 +90,7 @@ nicht zulässig, solange verpflichtende Gates `PARTIAL` oder `BLOCKED` sind.
   rechtlich nicht belastbar.
 - **Entscheidung:** Projektlizenz und erforderliche Hinweise ausdrücklich
   beschließen; bei Bedarf qualifizierte Rechtsprüfung.
+- **Issue:** [#9](https://github.com/northpower25/SecureLifeLedger/issues/9)
 
 ### G0-05 – Legacy-Herkunft und Lizenz
 
@@ -106,6 +108,7 @@ nicht zulässig, solange verpflichtende Gates `PARTIAL` oder `BLOCKED` sind.
   eine R1-Baseline oder spätere Veröffentlichung belasten.
 - **Entscheidung:** Kandidaten einzeln genehmigen, quarantänisieren oder
   ausschließen; keine unbelegte `REUSE_AS_IS`-Einstufung.
+- **Issue:** [#8](https://github.com/northpower25/SecureLifeLedger/issues/8)
 
 ### G0-06 – Architekturgrenzen
 
@@ -141,7 +144,7 @@ nicht zulässig, solange verpflichtende Gates `PARTIAL` oder `BLOCKED` sind.
 **Status: BLOCKED**
 
 - **Evidenz:** Im sauberen Arbeitsbranch waren `npm ci`, elf Validator-Tests,
-  die Validierung von 15 Diagrammen und `cargo metadata --no-deps` erfolgreich.
+  die Validierung von 16 Diagrammen und `cargo metadata --no-deps` erfolgreich.
   Der Host hatte Node `26.13.1`, obwohl `package.json` Node 22 vorgibt; deshalb
   wurde nur eine Kompatibilitätsprüfung mit Warnung, kein grüner
   Engine-Verifikationslauf erzielt.
@@ -156,6 +159,7 @@ nicht zulässig, solange verpflichtende Gates `PARTIAL` oder `BLOCKED` sind.
   wären instabil.
 - **Entscheidung:** Offiziellen R0- und isolierten Legacy-Bootstrap inklusive
   Versionsbasis und erwarteter Exit-Codes festlegen.
+- **Issue:** [#10](https://github.com/northpower25/SecureLifeLedger/issues/10)
 
 ### G0-09 – CI-Nachweise
 
@@ -184,7 +188,7 @@ nicht zulässig, solange verpflichtende Gates `PARTIAL` oder `BLOCKED` sind.
   Markdown, Validator und Lockfile ausgelöst.
 - **Fehlende Nachweise:** Syntaktische Gültigkeit ersetzt keine fachliche
   Architekturprüfung; diese erfolgt im Maintainer-Review.
-- **Risiko/Auswirkung:** Gültige Syntax kann unbelegte Implementierungsbehaupten
+- **Risiko/Auswirkung:** Gültige Syntax kann unbelegte Implementierungsbehauptungen
   weiterhin enthalten. Die Texte kennzeichnen Ziel- und Entwurfsstatus.
 - **Entscheidung:** Neue/geänderte Diagramme als Entwurf oder Zielbild
   unverwechselbar bestätigen.
@@ -205,14 +209,18 @@ nicht zulässig, solange verpflichtende Gates `PARTIAL` oder `BLOCKED` sind.
 
 ### G0-12 – Issue-Tracking
 
-**Status: BLOCKED**
+**Status: PASS**
 
 - **Evidenz:** Vor Beginn existierten keine offenen oder geschlossenen Issues,
-  daher gab es keine Duplicate-Kandidaten. Jeder bestätigte unabhängige
-  Pflichtblocker ist als Issue mit Gate-ID, Akzeptanzkriterien und Definition
-  of Done vorzubereiten und im Backlog zu priorisieren.
-- **Fehlende Nachweise:** Reale Issue-Nummern und URLs fehlen bis zur
-  erfolgreichen Erstellung. Vor Ergänzung bleibt das Gate blockiert.
+  daher gab es keine Duplicate-Kandidaten. Die vier bestätigten unabhängigen
+  Pflichtblocker sind als [#7](https://github.com/northpower25/SecureLifeLedger/issues/7),
+  [#8](https://github.com/northpower25/SecureLifeLedger/issues/8),
+  [#9](https://github.com/northpower25/SecureLifeLedger/issues/9) und
+  [#10](https://github.com/northpower25/SecureLifeLedger/issues/10) mit Gate-ID,
+  Akzeptanzkriterien, Definition of Done, Priorität und Abhängigkeiten
+  angelegt und untereinander verknüpft.
+- **Fehlende Nachweise:** Die Issues sind erstellt, aber nicht gelöst. Ihre
+  Schließung ist gerade der verbleibende R0-Blocker anderer Gates.
 - **Risiko/Auswirkung:** Ohne belastbare Issue-Links wäre der Blockerstatus nicht
   nachvollziehbar.
 - **Entscheidung:** Maintainer prüfen Vollständigkeit, Priorität und
