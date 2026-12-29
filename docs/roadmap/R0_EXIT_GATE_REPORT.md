@@ -49,6 +49,21 @@ technische Bootstrap aus #10 darf parallel vorbereitet werden, seine Freigabe
 obliegt weiter dem menschlichen Maintainer. Der erfolgreiche PR, die CI oder
 das Schließen von #7 lösen weder R1 noch ein Release aus.
 
+## G0-05: Legacy-Herkunft, Rechte und Lizenz
+
+Die [Legacy-Migrationsmatrix](../migration/LEGACY_MIGRATION_MATRIX.md) und der
+[G0-05-Entscheidungsbogen](../migration/g0-05-maintainer-decision.md)
+dokumentieren den Referenzstand des ursprünglichen LifeLedger-Commits,
+Abhängigkeiten, Notices, technische Migrationsoptionen und getrennte
+Freigabestatus. Der Legacy-Root beansprucht `AGPL-3.0-only`; Rechtekette,
+vollständige Drittkomponenten-Inventur, qualifizierte Rechtsprüfung und
+unabhängige Security-Prüfung sind nicht abgeschlossen.
+
+G0-05 bleibt daher `PARTIAL` / `BLOCKED`. Kein Legacy-Kandidat ist in einen
+produktiven Build- oder Releasepfad aufgenommen worden. Issue #9 kann die
+Evidenz für seine spätere Projektlizenzentscheidung verwenden, erhält durch
+dieses Inventar aber keine Lizenzfreigabe.
+
 R0 bleibt blockiert, bis alle Exit-Gates erfüllt und durch den menschlichen
 Maintainer ausdrücklich freigegeben sind.
 
