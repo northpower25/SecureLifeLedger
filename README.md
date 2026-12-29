@@ -45,18 +45,22 @@ nicht übernommen.
 
 ## Prüfstand R0
 
-- Lokal wurden 16 interne Links in README und Migrationsdokumenten geprüft:
-  keine fehlenden Ziele.
+- Für diesen R0-Audit wurden interne Links der geänderten und neu verknüpften
+  Dokumente geprüft: keine fehlenden Ziele.
 - Während der Erstellung bestanden die YAML-Syntaxprüfung für sechs
   GitHub-Konfigurationen und der eingebettete Strukturvalidator; danach
   wurden noch Dokumente und Workflowdetails angepasst. Für Commit `8acd994`
   bestanden anschließend die GitHub-Push-Jobs für Struktur und Secret-Scan.
   Die Pull-Request-Läufe meldeten `action_required` ohne gestartete Jobs;
   insbesondere ist die PR-Abhängigkeitsprüfung noch nicht nachgewiesen.
-- Der Secret-Scan der Dokumente fand keine Secrets. Die CI-Actions benötigen
-  GitHub-Zugriff; Dependency Review benötigt bei privaten Repositories
-  gegebenenfalls GitHub Advanced Security.
-- Der leere Rust-Workspace wurde mit Cargo validiert. Legacy-Tests, Rust-Tests
-  und Windows-Build wurden nicht ausgeführt: Legacy wurde nur lesend
-  untersucht, und hier gibt es noch keinen ausführbaren Rust- oder
-  Desktop-Code.
+- Die in der R0-PR vorhandenen GitHub-Workflows endeten mit `action_required`
+  und ohne gestartete Jobs. Erforderliche Maintainer-/Umgebungsfreigaben werden
+  nicht umgangen; die lokalen Prüfergebnisse und frühere erfolgreiche
+  `main`-Läufe bleiben getrennte Evidenz.
+- Der leere Rust-Workspace wurde mit Cargo validiert. Für den Legacy-Stand
+  `northpower25/LifeLedger@5b703d54` liefen nach isolierter Installation des
+  gepinnten SQLCipher3-Wheels die priorisierten Identity-, Passkey-,
+  Windows-Login- und Nostr-Sync-Testdateien mit **90 bestanden und 1
+  übersprungen** (Windows-DPAPI auf Linux). Der Standard-Test-Extra fehlte
+  zunächst `sqlcipher3`; dies bleibt ein Bootstrap-Blocker. Rust-Marmot-Tests,
+  echte Windows-Hardware und reale Relays wurden nicht ausgeführt.
