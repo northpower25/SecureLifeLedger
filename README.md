@@ -39,8 +39,10 @@ nicht übernommen.
   keine fehlenden Ziele.
 - Während der Erstellung bestanden die YAML-Syntaxprüfung für sechs
   GitHub-Konfigurationen und der eingebettete Strukturvalidator; danach
-  wurden noch Dokumente und Workflowdetails angepasst. Ein abschließender
-  GitHub-Actions-Lauf steht aus.
+  wurden noch Dokumente und Workflowdetails angepasst. Für Commit `8acd994`
+  bestanden anschließend die GitHub-Push-Jobs für Struktur und Secret-Scan.
+  Die Pull-Request-Läufe meldeten `action_required` ohne gestartete Jobs;
+  insbesondere ist die PR-Abhängigkeitsprüfung noch nicht nachgewiesen.
 - Der Secret-Scan der Dokumente fand keine Secrets. Die CI-Actions benötigen
   GitHub-Zugriff; Dependency Review benötigt bei privaten Repositories
   gegebenenfalls GitHub Advanced Security.
