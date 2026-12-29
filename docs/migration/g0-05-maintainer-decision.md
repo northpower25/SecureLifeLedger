@@ -23,8 +23,10 @@ Prüfgrundlage:
   nicht abschließend belegt.
 - Die technische Empfehlung priorisiert `REFACTOR`/`ADAPT`; kein Kandidat ist
   rechte- oder security-seitig freigegeben.
-- 90 bestandene und ein übersprungener Legacy-Test sind Regressionsevidenz;
-  keine vollständige Sicherheitsprüfung.
+- Issue #8 nennt 90 bestandene und einen übersprungenen Legacy-Test, während der
+  versionierte Bericht am Referenzcommit `323 passed, 5 skipped, 0 failed`
+  meldet. Diese abweichende Evidenz ist vor Sign-off zu klären und ist keine
+  vollständige Sicherheitsprüfung.
 - Das Projekt erhält durch diesen Bogen keine `LICENSE` und keine ausgewählte
   Projektlizenz. Issue #9 verwendet die Evidenz später separat.
 
@@ -61,8 +63,7 @@ Prüfgrundlage:
 
 ## Mindestvalidierung vor `PASS`
 
-- [ ] Rechte-/Lizenzprüfung qualifiziert abgeschlossen oder ausdrücklich als
-      Voraussetzung des konkreten Gates behandelt.
+- [ ] Rechte-/Lizenzprüfung qualifiziert abgeschlossen.
 - [ ] Contributor-/Rechtekette und relevante Notices nachvollziehbar belegt.
 - [ ] Source- und Artifact-SBOM gegen konkrete Builds geprüft.
 - [ ] Alle sicherheitskritischen Kandidaten unabhängig geprüft, soweit für Scope

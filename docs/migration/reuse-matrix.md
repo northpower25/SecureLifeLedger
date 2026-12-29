@@ -37,6 +37,9 @@ bevorzugt geprüft wird. Ohne einzeln dokumentierte Rechte-, Security- und
 Maintainer-Entscheidung bleiben alle Kandidaten aus produktiven Build- und
 Releasepfaden ausgeschlossen.
 
-Die 90 bestandenen und der eine übersprungene Legacy-Test dürfen zur Auswahl von
-Regressionen beitragen. Sie beweisen weder Sicherheit noch native
-Plattformfunktion; insbesondere Windows-DPAPI bleibt offen.
+Issue #8 nennt 90 bestandene und einen übersprungenen Legacy-Test; der
+versionierte Legacy-Ausführungsbericht am Referenzcommit meldet dagegen
+`323 passed, 5 skipped, 0 failed`. Diese Diskrepanz ist vor Sign-off zu klären.
+Beide Angaben dürfen zur Auswahl von Regressionen beitragen, beweisen aber weder
+Sicherheit noch native Plattformfunktion; insbesondere Windows-DPAPI bleibt
+offen.

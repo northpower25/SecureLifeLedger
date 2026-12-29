@@ -19,9 +19,13 @@ Security-Beratung.
 - **Rechte-/Lizenzstatus:** `LEGAL_REVIEW_REQUIRED`; Root-Lizenz des
   Legacy-Repositories: `AGPL-3.0-only`. Das belegt nicht die vollständige
   Rechtekette aller Beiträge und Abhängigkeiten.
-- **Security-Status:** `PENDING INDEPENDENT REVIEW`; 90 bestandene und ein
-  übersprungener Legacy-Test sind Regressionsevidenz, kein vollständiger
-  Sicherheitsnachweis. Der Windows-DPAPI-Test bleibt gesondert offen.
+- **Security-Status:** `PENDING INDEPENDENT REVIEW`. Issue #8 nennt 90 bestandene
+  und einen übersprungenen Test; der im Referenzcommit versionierte
+  Ausführungsbericht meldet dagegen 323 bestandene und fünf übersprungene Tests.
+  Diese Abweichung wurde nicht still aufgelöst und die Tests wurden hier nicht
+  erneut ausgeführt. Beide Angaben sind lediglich Regressionsevidenz, kein
+  vollständiger Sicherheitsnachweis. Der Windows-DPAPI-Test bleibt gesondert
+  offen.
 - **Gate:** `PARTIAL` / `BLOCKED`. Eine spätere G0-05-Entscheidung und jegliche
   Übernahme erfordern einen menschlichen Maintainer-Sign-off.
 

@@ -56,6 +56,10 @@ Tests oder diese Audit-PR geschlossen.
     oder Quarantäne auswählen?
 17. Welche Aussagen muss Issue #9 als Eingabe für die spätere Projektlizenz
     erhalten, ohne die Rechte dieses Audits als Freigabe misszuverstehen?
+18. Welche Legacy-Testausführung ist maßgeblich: Issue #8 nennt 90 bestandene
+    und einen übersprungenen Test, der am Referenzcommit versionierte Bericht
+    dagegen 323 bestandene und fünf übersprungene Tests? Welche Plattform- und
+    DPAPI-Evidenz gehört zu den jeweiligen Zahlen?
 
 Die Antworten werden im
 [Maintainer-Entscheidungsbogen](g0-05-maintainer-decision.md) festgehalten.

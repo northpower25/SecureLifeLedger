@@ -16,9 +16,14 @@ reproduzierbare Lockstände stehen im
   Historie direkt belegt; `Indiz` = technische Ableitung, kein abschließender
   Nachweis; `Unknown` = nicht ermittelt. Rechte sind trotz technischer Evidenz
   erst nach qualifizierter Prüfung freigabefähig.
-- **Regressionsevidenz:** Die Legacy-Baseline meldet 90 bestandene und einen
-  übersprungenen Test. Das ist als Rückschrittsschutz zu verwenden, nicht als
-  Security- oder Rechtsfreigabe. Der DPAPI-Test bleibt separat offen.
+- **Regressionsevidenz:** Issue #8 nennt 90 bestandene und einen übersprungenen
+  Test. Der [versionierte Ausführungsbericht](https://github.com/northpower25/LifeLedger/blob/5b703d54cab68a9f6ce818089e83441fe1c48a2e/docs/implementation/functional-baseline/test-execution-report.md)
+  am Referenzcommit meldet `323 passed, 5 skipped, 0 failed`; der
+  [Reviewbericht](https://github.com/northpower25/LifeLedger/blob/5b703d54cab68a9f6ce818089e83441fe1c48a2e/docs/implementation/functional-baseline/review-report.md)
+  bestätigt diesen Bericht. Die Tests wurden im Rahmen dieses Audits nicht
+  erneut ausgeführt; die Diskrepanz bleibt offen. Beide Zahlen sind als
+  Rückschrittsschutz, nicht als Security- oder Rechtsfreigabe zu verwenden.
+  Der DPAPI-Test bleibt separat offen.
 
 ## Priorisierte Komponenten
 
