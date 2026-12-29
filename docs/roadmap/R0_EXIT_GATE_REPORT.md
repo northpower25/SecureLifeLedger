@@ -64,6 +64,24 @@ produktiven Build- oder Releasepfad aufgenommen worden. Issue #9 kann die
 Evidenz für seine spätere Projektlizenzentscheidung verwenden, erhält durch
 dieses Inventar aber keine Lizenzfreigabe.
 
+## G0-04: Projektlizenz und Verteilungsmodell
+
+Die versionierte
+[G0-04-Lizenz- und Verteilungsentscheidungsvorlage](../governance/g0-04-license-decision.md)
+übernimmt die Produktmanager-Präferenz mit Status `PROPOSED`: vorzugsweise
+`AGPL-3.0-only` für den Core, `Apache-2.0` für ein unabhängig entwickeltes SDK
+und eigene kompatible Lizenzen für Community-Plugins.
+
+Die Vorlage dokumentiert Lizenzalternativen, Zielverteilungen, Plugin- und
+SDK-Abgrenzung, offene G0-05-Nachweise, rechtliche Risiken und die gesonderte,
+noch ausstehende Entscheidung zur qualifizierten Rechtsprüfung. Sie erstellt
+keine Root-`LICENSE`, setzt keine projektweiten SPDX-Kennzeichnungen fest und
+gibt keinen Legacy-Bestand frei.
+
+G0-04 bleibt bis zu Daniels datiertem, standbezogenem Sign-off und allen für
+den beschlossenen Umfang erforderlichen Nachweisen `BLOCKED`. Die technische
+Umsetzung folgt danach in einer separaten kleinen PR.
+
 R0 bleibt blockiert, bis alle Exit-Gates erfüllt und durch den menschlichen
 Maintainer ausdrücklich freigegeben sind.
 

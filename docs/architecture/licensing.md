@@ -15,6 +15,13 @@ Programm, den Beziehungen zwischen Komponenten, der Art der Kombination und
 der Verteilung ab; Dateinamen, Plugin-Schnittstellen oder Prozessgrenzen
 entscheiden die Frage nicht allein.
 
+Die versionierte Arbeitsgrundlage für G0-04 ist die
+[Lizenz- und Verteilungsentscheidungsvorlage](../governance/g0-04-license-decision.md).
+Sie übernimmt die vorläufige Produktmanager-Präferenz mit Status `PROPOSED`,
+trennt Core, SDK, Plugins, Dokumentation und Drittbestandteile und hält
+G0-04 sowie ungeklärte Legacy-Übernahmen auf `BLOCKED`. Sie ist keine
+Angabe einer bereits gewählten Projektlizenz.
+
 ## Grober Vergleich
 
 | Lizenz | Allgemeiner Ansatz | Für die Entscheidung zu untersuchen |
@@ -66,4 +73,6 @@ Lizenztext und die konkreten Umstände.
 
 Die Roadmap und der Backlog setzen keine dieser Alternativen voraus. Eine
 endgültige Auswahl sollte bei erheblichen Rechtsfragen qualifiziert geprüft
-werden.
+werden. Die Entscheidung über Art und Umfang einer solchen Prüfung bleibt
+beim menschlichen Maintainer und ist in der G0-04-Vorlage als eigener
+offener Entscheidungspunkt dokumentiert.
