@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "r0": {
+    "node": "22.13.0",
+    "npm": "10.9.2",
+    "python": "3.12.3",
+    "rust": "1.100.1"
+  },
+  "legacy": {
+    "repository": "northpower25/LifeLedger",
+    "commit": "5b703d54cab68a9f6ce818089e83441fe1c48a2e",
+    "archive_url": "https://codeload.github.com/northpower25/LifeLedger/tar.gz/5b703d54cab68a9f6ce818089e83441fe1c48a2e",
+    "archive_sha256": "226df5abf4f107c8b90ed7d0970172f156328d9f00e395e61513c0dd03b6ecc5",
+    "python": "3.12.3",
+    "pip": "24.0",
+    "sqlcipher": "4.17.0",
+    "sqlcipher3": "0.6.3",
+    "openssl": "3.0.13"
+  },
+  "platforms": {
+    "linux": {
+      "runner": "ubuntu-24.04",
+      "architectures": [
+        "x86_64"
+      ],
+      "native_commands": [
+        "gcc",
+        "make",
+        "perl",
+        "tar",
+        "ldd"
+      ]
+    },
+    "windows": {
+      "runner": "windows-2022",
+      "architectures": [
+        "AMD64"
+      ],
+      "native_commands": [
+        "powershell.exe",
+        "tar.exe"
+      ]
+    }
+  }
+}
