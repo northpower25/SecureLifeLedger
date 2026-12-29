@@ -18,7 +18,12 @@ für zusätzliche Funktionen sind keine Zusagen für eine Umsetzung.
 2. Veröffentliche keine vertraulichen Daten und keine Details zu einer
    vermuteten Sicherheitslücke in einem öffentlichen Issue oder Pull Request.
    Nutze dafür das Verfahren in [SECURITY.md](SECURITY.md).
-3. Beachte den [Verhaltenskodex](CODE_OF_CONDUCT.md). Bei Fragen zu
+3. Lies vor Architektur-, Produkt-, Lizenz- oder Releaseentscheidungen die
+   verbindlichen Rollen, Statusübergänge und Reviewgrenzen in
+   [GOVERNANCE.md](GOVERNANCE.md). RFCs und ADRs folgen den dortigen
+   Freigaberegeln und verwenden die
+   [Entscheidungs- und Sign-off-Vorlage](docs/governance/decision-signoff-template.md).
+4. Beachte den [Verhaltenskodex](CODE_OF_CONDUCT.md). Bei Fragen zu
    Lizenzierung und vorhandenen Altbeständen lies
    [die Lizenzierungsnotiz](docs/architecture/licensing.md).
 
@@ -43,6 +48,9 @@ für zusätzliche Funktionen sind keine Zusagen für eine Umsetzung.
 - Warte die im Repository eingerichteten erforderlichen Prüfungen und Reviews
   ab. Ein Review ist keine Lizenzfreigabe und ersetzt keine erforderliche
   Prüfung von Rechten an eingebrachtem Material.
+- Markiere eine nicht verfügbare unabhängige Prüfung als `BLOCKED` oder
+  `PENDING INDEPENDENT REVIEW`. Copilot-Nachweise oder mehrere KI-Durchläufe
+  ersetzen keinen menschlichen Reviewer.
 
 ## Entscheidungen und Umfang
 
@@ -54,6 +62,11 @@ eine nachvollziehbare Diskussion und eine dokumentierte Maintainer-Entscheidung.
 Eine Änderung der verbindlichen Produktrichtung erfordert ebenfalls einen
 ausdrücklichen, dokumentierten Beschluss und die Aktualisierung der betroffenen
 Vision- und Planungsdokumente.
+
+In der aktuellen R&D-Phase kann der einzelne menschliche Maintainer dokumentierte
+Entwicklungsarbeiten freigeben. Das ist keine unabhängige Sicherheits-, Lizenz-
+oder Produktivfreigabe. `Accepted`, Gates und Releases benötigen den
+menschlichen Sign-off aus `GOVERNANCE.md`; bestandene Tests setzen ihn nicht.
 
 ## GitHub-Schutzregeln
 
