@@ -17,6 +17,31 @@ Dieses Dokument beschreibt bekannte Bedrohungsgruppen, Angriffsziele und erste G
 | Software-Updates | Echtheit, Konsistenz | Bösartige Ersatzpakete |
 | Sync-Metadaten | Datenminimierung, Verfügbarkeit | Relay-Tracking und Zustellung zu falschen Geräten |
 
+### Diagramm: Angriffswege und Schutzgrenzen
+
+Das Diagramm ist ein **Bedrohungsmodell-Entwurf**, kein Penetrationstest. Die
+markierten Gegenmaßnahmen sind zu entwerfen, zu implementieren und getrennt zu
+prüfen.
+
+```mermaid
+flowchart LR
+  LocalAttacker["Lokaler Angreifer"] --> Host["Host, UI oder Backup"]
+  RelayAttacker["Netzwerk-/Relay-Angreifer"] --> Relay["Paket und Metadaten"]
+  PluginAttacker["Bösartiges Plugin"] --> Capability["Capability-Fehler"]
+  SupplyAttacker["Lieferketten-Angreifer"] --> Build["Build oder Update"]
+  Recipient["Böswilliger Empfänger"] --> Copies["Empfangene lokale Kopie"]
+
+  Host -->|"geplante Mitigation: Core-Policy, Datenbegrenzung"| Core["Schutzwerte"]
+  Relay -->|"geplante Mitigation: Prüfung, Minimierung, mehrere Relays"| Core
+  Capability -->|"geplante Mitigation: Sandbox, Quotas, Validierung"| Core
+  Build -->|"geplante Mitigation: Signatur und Inventar"| Core
+  Copies -->|"Grenze: kein globaler Widerruf möglich"| Core
+```
+
+Ein erfolgreicher Fluss zum Schutzwert ist ein Analysefall, kein Nachweis, dass
+der Angriff im aktuellen Repository ausführbar oder die Gegenmaßnahme
+implementiert ist.
+
 ## Angreiferklassen
 
 ### Lokaler Angreifer

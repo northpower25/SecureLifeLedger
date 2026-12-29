@@ -8,6 +8,32 @@
 
 Backup und Recovery werden als sichtbare, getrennte Prozesse entworfen. Benutzer können lokale Sicherungen erzeugen und wiederherstellen. Widerruf betrifft zukünftige Nutzung, Freigabe- und Gerätesteuerung, kann aber bereits kopierte Daten nicht global entfernen.
 
+### Diagramm: Backup und Recovery mit Fehlerpfaden
+
+Der Ablauf ist **Proposed** und enthält bewusst keine konkrete
+Kryptografiebehauptung oder automatisierte Recovery-Freigabe.
+
+```mermaid
+flowchart TB
+  Start["Nutzer bestätigt Backup"] --> Umfang["Umfang und Ausschlüsse anzeigen"]
+  Umfang --> Paket["Konsistentes Backup-Paket erzeugen"]
+  Paket --> Protect["Integrität und Schutzverfahren anwenden<br/>Verfahren offen"]
+  Protect --> Store["Nutzer verwalteter Speicher"]
+  Verlust["Geräteverlust oder Wiederherstellung"] --> Select["Backup auswählen"]
+  Store --> Select
+  Select --> Verify["Format, Schema und Integrität prüfen"]
+  Verify -->|Fehler| Quarantäne["Quarantäne / Wiederherstellung abbrechen"]
+  Verify -->|gültig| Auth["Nutzer-, Geräte- oder Schlüsselprüfung"]
+  Auth -->|Fehler| Quarantäne
+  Auth -->|bestätigt| Preview["Vorschau und Konfliktentscheidung"]
+  Preview --> Restore["Lokale Wiederherstellung"]
+  Restore --> State["Neuen Geräte- und Widerrufsstatus sichtbar machen"]
+```
+
+Ein Backup kann kompromittiert oder gestohlen sein. Widerruf nach der
+Wiederherstellung ändert zukünftige Berechtigungen, entfernt aber keine
+bereits vorhandenen externen Kopien.
+
 ## Kontext
 
 Die Datenhoheit erfordert Wiederherstellung ohne Anbieter. Zugleich dürfen Recovery und Backup keine stillen Kopien erzeugen oder unzureichende Integritätsgarantien vermitteln.

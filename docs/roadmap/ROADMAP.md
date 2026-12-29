@@ -9,6 +9,32 @@ Produktfunktionen zu verstehen. Jede Phase beginnt erst nach dokumentierter
 Maintainer-Entscheidung und endet nur, wenn ihr Exit-Gate erfüllt ist. Die
 Backlog-Einträge sind Vorschläge für Issues, nicht bereits angelegte Issues.
 
+### Diagramm: Phasen und Freigabe-Gates
+
+Die Roadmap ist **geplant**; Pfeile bezeichnen Abhängigkeiten, nicht Termine
+oder bereits erfüllte Phasen.
+
+```mermaid
+flowchart LR
+  R0["R0<br/>Audit, Governance, Architektur"] --> G0{"Exit-Gate:<br/>Inventar, Rechte, Review"}
+  G0 --> R1["R1<br/>Isolation, Regression, Windows-Skeleton"]
+  R1 --> G1{"Exit-Gate:<br/>Baseline, Build, Start"}
+  G1 --> R2["R2<br/>Migration und Sicherheitsverträge"]
+  R2 --> G2{"Exit-Gate:<br/>Kompatibilitätsnachweise"}
+  G2 --> R3["R3<br/>Offline-Dokumententresor"]
+  R3 --> G3{"Exit-Gate:<br/>Windows-, Fehler- und Migrationstests"}
+  G3 --> R4["R4<br/>Nostr/Marmot und Geräte-Lifecycle"]
+  R4 --> G4{"Exit-Gate:<br/>Protokoll- und Lifecycle-Verträge"}
+  G4 --> R5["R5<br/>Plugin-SDK und Sandbox"]
+  R5 --> G5{"Exit-Gate:<br/>Security- und Lizenzreview"}
+  G5 --> R6["R6<br/>einzeln freigegebene Module"]
+  R6 --> G6{"Exit-Gate:<br/>modulspezifische Reviews"}
+  G6 --> R7["R7<br/>Community-Release"]
+```
+
+Ein nicht erfülltes Gate blockiert die nächste Phase. R6 ist keine pauschale
+Freigabe aller dort genannten Module; jedes Modul benötigt eigene Prüfung.
+
 ## R0 – Legacy-Audit, Governance, Architektur und Bootstrap
 
 - **Ziel:** Legacy-Bestand und Rechte nachvollziehbar erfassen, das

@@ -12,6 +12,43 @@
 8. **Updates und Paketierung:** Vertrauenswürdige Lieferkette erforderlich.
 9. **Backups:** Separater Speicher mit eigenen Zugriffspfaden.
 
+### Diagramm: Vertrauenszonen
+
+Die Zonen sind ein **Bedrohungsmodell-Entwurf**. Sie trennen bestätigte
+Produktprinzipien von noch offenen Schutzmechanismen.
+
+```mermaid
+flowchart LR
+  subgraph Device["Vertrauensgebiet des lokalen Geräts"]
+    UI["UI<br/>keine Sicherheitsautorität"]
+    Core["Rust Core<br/>vorgesehene Policy-Domäne"]
+    Store["Lokale Datenhaltung<br/>Ablageschutz offen"]
+    Backup["Lokales oder nutzerverwaltetes Backup"]
+    UI --> Core
+    Core --> Store
+    Core --> Backup
+  end
+
+  subgraph PluginZone["Plugin-Grenze"]
+    Plugin["Community-Plugin<br/>nur Capabilities"]
+  end
+
+  subgraph External["Untrusted oder externe Infrastruktur"]
+    Relay["Nostr-Relay<br/>Metadaten und Löschung unbestimmt"]
+    Peer["Empfängergerät<br/>kompromittierbar"]
+    Cloud["Optionale NAS-/Cloud-Ablage<br/>BYOK und Schutz offen"]
+  end
+
+  Core -->|"zeitlich begrenzte Capability"| Plugin
+  Core -->|"verschlüsseltes Paket<br/>Verfahren geplant"| Relay
+  Relay --> Peer
+  Core -->|"nur explizit konfiguriert"| Cloud
+```
+
+Die Platzierung innerhalb einer Zone bedeutet keine Integritätsgarantie.
+Insbesondere bleiben Host-Zugriff, Relay-Speicherung, Empfängerkompromittierung
+und Backup-Sicherheit gesonderte Risiken.
+
 ## Annahmen
 
 - Das Betriebssystem kann Informationen auslesen, wenn es vollständigen lokalen Zugriff besitzt.

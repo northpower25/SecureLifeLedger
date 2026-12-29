@@ -4,6 +4,42 @@
 
 Jedes Modul besitzt einen klaren Zweck und darf Daten nur über definierte Schnittstellen weitergeben. Grenzüberschreitungen müssen erlaubt, begrenzt und protokollierbar sein.
 
+### Diagramm: Erlaubte Modulabhängigkeiten
+
+Das Diagramm zeigt den vorgeschlagenen Rechtepfad; die Module sind in R0 nicht
+implementiert.
+
+```mermaid
+flowchart LR
+  subgraph Host["Plattformhost"]
+    UI["UI"]
+    Core["Rust Core<br/>Policy und Validierung"]
+    UI -->|"begrenzte Anfrage"| Core
+  end
+
+  subgraph Local["Lokale Daten- und Erweiterungsgrenzen"]
+    Storage["Lokale Ablage"]
+    Plugin["Plugin-Sandbox"]
+    Core -->|"Core-only Operation"| Storage
+    Core -->|"deklarative Capability"| Plugin
+    Plugin -->|"validiertes Ergebnis"| Core
+  end
+
+  subgraph Network["Externer Transport"]
+    Transport["Transportadapter"]
+    Relay["Untrusted Relay"]
+    Core -->|"freigegebenes Paket"| Transport
+    Transport --> Relay
+  end
+
+  UI -. "kein direkter Zugriff" .-> Storage
+  Plugin -. "kein Schlüssel-, Storage- oder Netz-Zugriff" .-> Transport
+```
+
+Gestrichelte Kanten sind ausdrücklich verbotene Direktzugriffe. Eine positive
+Kante begründet noch keinen implementierten Vertrag; Schnittstelle und
+Freigabeentscheidung bleiben Prototyp- oder ADR-Arbeit.
+
 ## Modul: Benutzeroberfläche
 
 **Verantwortung:** Eingabe, Darstellung, Benutzerfreigabe, Status und lokale Navigation.
