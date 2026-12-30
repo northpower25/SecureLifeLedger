@@ -11,7 +11,7 @@ wird ausdrücklich keine erfundene Issue-Nummer oder URL angegeben.
 
 | Reihenfolge | Issue / Entwurf | Gate | Priorität | Abhängigkeiten | Status |
 | --- | --- | --- | --- | --- | --- |
-| 1 | `R0-G0-03-01`; historisch [#7](https://github.com/northpower25/SecureLifeLedger/issues/7) | G0-03 | P0 | keine technische Abhängigkeit; administrativer Zugriff | `BLOCKER OFFEN / NOT_CREATED` |
+| 1 | [#22](https://github.com/northpower25/SecureLifeLedger/issues/22); historische Ablage `R0-G0-03-01` und [#7](https://github.com/northpower25/SecureLifeLedger/issues/7) | G0-03 | P0 | keine technische Abhängigkeit; administrativer Zugriff | `BLOCKER OFFEN / IN BEARBEITUNG` |
 | 2 | `R0-G0-04-01`; historisch [#9](https://github.com/northpower25/SecureLifeLedger/issues/9) | G0-04 | P0 | Ergebnisse #8 und qualifizierte Rechtsprüfung | `BLOCKER OFFEN / NOT_CREATED` |
 | 3 | `R0-G0-05-01`; historisch [#8](https://github.com/northpower25/SecureLifeLedger/issues/8) | G0-05 | P0 | Inventur aus PR #12 und qualifizierte Rechtsprüfung | `BLOCKER OFFEN / NOT_CREATED` |
 | 4 | `R0-G0-04-02`; historisch [#9](https://github.com/northpower25/SecureLifeLedger/issues/9) | G0-04 | P0 | `R0-G0-04-01` und Maintainer-Entscheidung | `BLOCKER OFFEN / NOT_CREATED` |
@@ -20,7 +20,9 @@ wird ausdrücklich keine erfundene Issue-Nummer oder URL angegeben.
 
 ## 1. Governance und Ruleset-Nachweis
 
-- **Issue/Entwurf:** `R0-G0-03-01`
+- **Issue/Entwurf:** [#22](https://github.com/northpower25/SecureLifeLedger/issues/22),
+  Verifikationsnachweis in
+  [`g0-03-verification.md`](../governance/g0-03-verification.md)
 - **nächster konkreter Schritt:** Daniel prüft Governance und GitHub Rules; der
   vollständige Name/Commit/Umfang der Prüfung wird dauerhaft eingetragen.
 - **parallel bearbeitbar:** Ja, parallel zur Rechts- und Bootstrap-Prüfung.

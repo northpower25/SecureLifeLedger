@@ -20,11 +20,20 @@ für zusätzliche Funktionen sind keine Zusagen für eine Umsetzung.
    Nutze dafür das Verfahren in [SECURITY.md](SECURITY.md).
 3. Lies vor Architektur-, Produkt-, Lizenz- oder Releaseentscheidungen die
    verbindlichen Rollen, Statusübergänge und Reviewgrenzen in
+<<<<<<< HEAD
    [GOVERNANCE.md](GOVERNANCE.md). Wesentliche Architekturentscheidungen
    benötigen eine versionierte ADR und die dokumentierte menschliche
    Entscheidung; die
    [Entscheidungsvorlage](docs/governance/decision-signoff-template.md)
    unterstützt ADR-, Phasen- und Releaseentscheidungen.
+=======
+   [GOVERNANCE.md](GOVERNANCE.md). RFCs und ADRs folgen den dortigen
+   Freigaberegeln und verwenden die
+   [Entscheidungs- und Sign-off-Vorlage](docs/governance/decision-signoff-template.md).
+   R0-Gates verwenden die
+   [versionierte Maintainer-Sign-off-Vorlage](docs/governance/r0-maintainer-signoff-template.md);
+   `CONDITIONAL` erfüllt kein verpflichtendes Gate automatisch.
+>>>>>>> origin/main
 4. Beachte den [Verhaltenskodex](CODE_OF_CONDUCT.md). Bei Fragen zu
    Lizenzierung und vorhandenen Altbeständen lies
    [die Lizenzierungsnotiz](docs/architecture/licensing.md).
@@ -53,6 +62,9 @@ für zusätzliche Funktionen sind keine Zusagen für eine Umsetzung.
   Sign-off-Dokument oder eine zweite Person ist nicht erforderlich.
 - Ein normaler Merge ist keine Lizenzfreigabe und ersetzt keine qualifizierte
   Prüfung von Rechten an eingebrachtem Material.
+- Trenne bei Governance-Nachweisen Dokumententwurf, PR-Merge,
+  Maintainer-Beschluss und unabhängige Prüfung. Ein Merge oder bestandene CI
+  ersetzt keinen menschlichen Sign-off.
 - Markiere eine nicht verfügbare unabhängige Prüfung als `BLOCKED` oder
   `PENDING INDEPENDENT REVIEW`, wenn sie an dem tatsächlich einschlägigen
   Sicherheits-, Release- oder Rechts-Gate verlangt wird. Solche Status

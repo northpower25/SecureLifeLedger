@@ -2,7 +2,10 @@
 
 ## Status und Berechtigung
 
-**Alle hier aufgeführten neuen Entwürfe haben den Status `NOT_CREATED`.**
+Der Entwurf `R0-G0-03-01` ist als dedupliziertes
+[#22](https://github.com/northpower25/SecureLifeLedger/issues/22) angelegt.
+Die übrigen hier aufgeführten neuen Entwürfe haben weiterhin den Status
+`NOT_CREATED`.
 Die vorhandenen offenen und geschlossenen Issues sowie die PRs #6, #11, #12,
 #13, #15, #16 und #18 wurden auf Duplikate geprüft. Historische Issues #7–#10
 decken die ursprünglichen Arbeitspakete ab, sind aber geschlossen, obwohl
@@ -19,7 +22,9 @@ mit **`Issues: write`** erforderlich. Nach dem Anlegen sind Nummer und URL im
 
 ## `R0-G0-03-01` — [R0][G0-03][P0] Governance-Review und wirksame Repository-Regeln nachweisen
 
-**Status:** `NOT_CREATED`
+**Status:** als dedupliziertes Folge-Issue
+[#22](https://github.com/northpower25/SecureLifeLedger/issues/22) angelegt;
+`IN PROGRESS`
 **Klassifikation:** `R0_BLOCKER`
 
 ### Problem und tatsächlicher Befund
@@ -235,7 +240,7 @@ Gate G0-05, PR #12, Issue #8, Abschluss-PR #18 und `R0-G0-04-01`.
 
 ## `R0-G0-08-01` — [R0][G0-08][P0] Abgeschlossene Windows-Evidenz und Bootstrap-Nachweise dokumentieren
 
-**Status:** `NOT_CREATED`
+**Status:** `IN_PROGRESS` — [Issue #20](https://github.com/northpower25/SecureLifeLedger/issues/20), [PR #24](https://github.com/northpower25/SecureLifeLedger/pull/24)
 **Klassifikation:** `R0_BLOCKER`
 
 ### Problem und tatsächlicher Befund
@@ -259,6 +264,17 @@ Mensch-/Windows-Nachweis für die spätere R0-Entscheidung fehlt; historische
 
 G0-08 bleibt `PARTIAL`; ohne abgeschlossenes Windows-Ergebnis ist der
 Gate-Nachweis nicht vollständig.
+
+### Diagnose und aktueller Stand
+
+Der fehlgeschlagene Hauptlauf zeigt, dass Build, CPython-ABI, Binding-Hash,
+Inventar und gepinnte OpenSSL-DLL bereits erfolgreich geprüft wurden. Der
+anschließende Funktionsnachweis importierte `sqlcipher3.dbapi2` jedoch direkt
+und umging damit `lifeledger.sqlcipher_driver`, der unter Windows die genau
+konfigurierte DLL mit `os.add_dll_directory` registriert. PR #24 stellt den
+Smoke-Test auf diesen isolierten Loader um und ergänzt eine Falschschlüssel-
+sowie Standard-`sqlite3`-Prüfung. Windows- und Linux-CI sowie der
+Maintainer-Sign-off bleiben bis zum Abschluss-Commit offen.
 
 ### Lösungsschritte
 

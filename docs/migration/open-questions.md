@@ -2,7 +2,9 @@
 
 Alle offenen Punkte bleiben bis zu dokumentierter Evidenz oder einer
 Maintainer-Entscheidung im Status `OPEN`. Eine Frage wird nicht allein durch
-Tests oder diese Audit-PR geschlossen.
+Tests oder diese Audit-PR geschlossen. Die konsolidierten Prüfungsfragen,
+Artefakte, Ausschlüsse und Sign-off-Felder sind im
+[Rechtsprüfungsdossier](legal-review-dossier.md) zusammengeführt.
 
 ## Rechts- und Herkunftsfragen
 
