@@ -1,5 +1,11 @@
 # Priorisierter Issue-Backlog (R0/R1)
 
+Der historische Arbeitsvorschlag unten ist keine Aussage über den aktuellen
+Issue-Status. Die neue Abschlussbewertung, tatsächlich wiederverwendeten
+Issues, offenen Blocker und Entwürfe mit `NOT_CREATED`-Status sind verbindlich
+in [`R0_BLOCKER_BACKLOG.md`](R0_BLOCKER_BACKLOG.md) und
+[`R0_ISSUE_DRAFTS.md`](R0_ISSUE_DRAFTS.md) verlinkt.
+
 Die folgenden Einträge sind konkrete Vorschläge für GitHub-Issues, keine
 bereits angelegten Issues. **P0** blockiert das jeweilige Phasen-Exit-Gate;
 **P1** ist für den Phasenabschluss erforderlich; **P2** ist nachgelagert.

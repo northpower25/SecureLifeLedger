@@ -2,35 +2,84 @@
 
 ## Status und Grenze
 
-Dieser Plan ist **nicht gestartet**. Die technische Bootstrap- und
-Testvorbereitung aus G0-08 erzeugt weder einen R1-Start noch eine produktive
-Legacy-Übernahme. R0 bleibt bis zum vollständigen, menschlich freigegebenen
-Exit-Gate-Stand blockiert.
+**R1 ist nicht gestartet.** Der technische Bootstrap aus G0-08 erzeugt weder
+einen R1-Start noch eine produktive Legacy-Übernahme. Die Gesamtentscheidung
+lautet `R1_BLOCKED`, bis R0 durch Daniel abgeschlossen ist und alle
+Auswahl-, Rechts- und Sicherheitsvoraussetzungen für den jeweiligen Kandidaten
+vorliegen.
 
-## Voraussetzungen vor R1
+R0-Referenz: [`R0_EXIT_GATE_REPORT.md`](R0_EXIT_GATE_REPORT.md) und
+[`R0_BLOCKER_BACKLOG.md`](R0_BLOCKER_BACKLOG.md).
 
-1. Daniel prüft den konkreten Bootstrap- und Legacy-PR-Stand und hält den
-   formalen Sign-off dauerhaft fest.
-2. Rechte, Lizenzen, Scope und Contributor-Herkunft der tatsächlich
+## Readiness-Matrix
+
+| Voraussetzung | Status | Prüfnachweis und Grenze | Erforderliche Folgeaktion |
+| --- | --- | --- | --- |
+| Fixierter Legacy-Referenzcommit | `R1_READY` | `northpower25/LifeLedger@5b703d54cab68a9f6ce818089e83441fe1c48a2e` in Inventar, Toolchain und Bootstrap gepinnt | Bei Änderung neuen Commit und Hash vollständig neu bewerten |
+| Isolierte Legacy-Testumgebung | `R1_BLOCKED` | [`LEGACY_TEST_ENVIRONMENT.md`](../testing/LEGACY_TEST_ENVIRONMENT.md), PR #16; Linux-CI auf `a13775a` erfolgreich, Windows scheiterte mit `DLL load failed` beim SQLCipher-Import | Windows-Abhängigkeit beheben und die vollständige Isolation auf demselben Stand erneut nachweisen |
+| Reproduzierbarer R0-Bootstrap | `R1_READY` | Foundation-CI #52641724964 auf `a13775a` erfolgreich; Toolchains gepinnt; negative Tests vorhanden | Ergebnisse am konkreten Abschluss-PR-Head wiederholen |
+| Isolierte Nostr/Marmot- und echte Relay-Umgebung | `R1_PLANNED` | Nur isolierte Legacy-Tests und dokumentierte Grenzen vorhanden; echte Multi-Geräte-/Relay-Baseline fehlt | Issue-Entwurf `R1-01` mit kontrollierter Umgebung und Negativfällen |
+| Sync-, Geräte-Lifecycle- und Konfliktregression | `R1_PLANNED` | Legacy-Fälle sind inventarisiert, aber keine R1-Baseline in diesem Repository eingerichtet | Offline, Widerruf, Wiederkopplung, Replay, Konflikte und Neustart als dauerhafte Matrix planen |
+| Identity-, Passkey-, TOTP-, Windows-Hello- und DPAPI-Tests | `R1_BLOCKED` | Linux-Skip und Hardwaregrenzen sind dokumentiert; reale Windows-/Authenticator-Tests fehlen | Issue-Entwurf `R1-02`; automatisierbare und manuelle Fälle sowie erforderliche Geräte trennen |
+| Windows-Skeleton und Toolchain | `R1_PLANNED` | Rust/Node/Python-Toolchain und Windows-Legacy-Job vorhanden, aber kein baubares Anwendungsskeleton | Issue-Entwurf `R1-03`; separater R1-PR ohne Produktfunktionen |
+| Kandidatenrechte und Notices | `R1_BLOCKED` | G0-05 ist `BLOCKED`; technische Eignung ist keine Rechtefreigabe | Qualifizierte Rechtsprüfung und Kandidatenentscheidung aus G0-05 |
+| Unabhängiger Security-Review | `R1_BLOCKED` | Alle sicherheitskritischen Legacy-Kandidaten stehen auf `PENDING INDEPENDENT REVIEW` | Issue-Entwurf `R1-04`; Scope, Prüfer und Befundbehandlung vor Migration festlegen |
+| R0-Maintainer-Sign-off | `R1_BLOCKED` | Sign-off-Felder im Gate-Bericht sind leer | Kein impliziter Übergang; Daniel entscheidet auf konkretem Commit |
+
+## Abhängigkeiten vor R1
+
+1. Daniel schließt alle verpflichtenden R0-Gates mit dauerhaften Nachweisen.
+2. Rechte, Lizenzen, Notices und Contributor-Herkunft der tatsächlich
    ausgewählten Komponenten sind je Kandidat entschieden.
-3. Die unabhängige Security-Prüfung für sicherheitskritische Kandidaten ist
-   vorhanden oder der jeweilige Bereich bleibt `BLOCKED`.
-4. CI verweist auf bestandene Läufe mit sauber getrennten R0- und
-   Legacy-Ergebnissen; Hardware- und Windows-Hello-Lücken bleiben sichtbar.
-5. Eine kleine, neue R1-Entscheidung grenzt Isolation, erste Migrationsmenge
-   und Datenformatwirkung ab.
+3. Der unabhängige Security-Review ist für den jeweiligen sicherheitskritischen
+   Kandidaten vorhanden oder dieser Bereich bleibt ausgeschlossen.
+4. CI verweist auf abgeschlossene Läufe des konkreten R1-Standes; Skips und
+   manuelle Hardwareprüfungen bleiben getrennt sichtbar.
+5. Ein eigener R1-Beschluss grenzt Isolation, erste Migrationsmenge,
+   Kompatibilitätsumfang und Datenformatwirkung ab.
 
-## Ausführungsschritte
+## Ausführungsschritte nach Freigabe
 
-| Schritt | Status | Abgrenzung |
-| --- | --- | --- |
-| R0-Gate und Maintainer-Sign-off | `BLOCKED` | kein automatischer Übergang |
-| Legacy-Kandidaten und Notices auswählen | `BLOCKED` | #8/#9 und Kandidatenentscheidung |
-| Quarantäne und Abhängigkeitsrichtung umsetzen | `NOT_RUN` | eigener R1-PR |
-| fokussierte Regression als dauerhafte Baseline | `NOT_RUN` | Ergebnis aus G0-08 dient nur als Evidenz |
-| Windows-Skeleton | `NOT_RUN` | keine Produktfunktion vorziehen |
-| unabhängige Security-/Rechtsprüfung | `PENDING INDEPENDENT REVIEW` | nicht durch CI oder Copilot ersetzbar |
+| Reihenfolge | Schritt | Status | Abgrenzung / Abhängigkeit |
+| --- | --- | --- | --- |
+| 1 | R0-Gate, Blocker-Issues und Maintainer-Sign-off abschließen | `R1_BLOCKED` | kein automatischer Übergang |
+| 2 | Legacy-Kandidaten, Rechte, Notices und Ausschlüsse auswählen | `R1_BLOCKED` | kein ungeprüfter Code im Build |
+| 3 | Nostr/Marmot-, Sync- und Lifecycle-Baseline errichten | `R1_PLANNED` | isoliert, synthetische Daten, kontrollierte Relays |
+| 4 | Identity/Passkey/TOTP/DPAPI-Automation und manuelle Matrix erstellen | `R1_PLANNED` | Windows Hello nicht ohne echtes unterstütztes Gerät als PASS |
+| 5 | Quarantäne- und Abhängigkeitsrichtung implementieren | `R1_PLANNED` | nur nach Rechts-/Security-Entscheidung |
+| 6 | Minimales Windows-Skeleton bauen und starten | `R1_PLANNED` | ohne Tresor, Sync, Plugins oder vorgetäuschte Sicherheit |
+| 7 | R1-CI und dauerhafte Baseline integrieren | `R1_PLANNED` | getrennte Linux-, Windows-, Hardware- und manuelle Ergebnisse |
+| 8 | Unabhängige Reviews und R1-Maintainer-Entscheid prüfen | `R1_BLOCKED` | Copilot ersetzt keine unabhängige Prüfung |
 
-Der isolierte `.bootstrap/`-Pfad ist weder Migrationsziel noch Quellmodul.
-Eine spätere Übernahme muss Herkunft, Hash, Notices, Modulgrenze und
-Kompatibilitätsfolgen in einem eigenen PR dokumentieren.
+Schritte 3 und 4 können parallel geplant werden. Schritt 5 beginnt erst nach
+Kandidatenauswahl. Das Windows-Skeleton aus Schritt 6 ist davon technisch
+trennbar, darf aber den nicht freigegebenen Legacy-Stand nicht importieren.
+
+## Datenformat- und Sicherheitsgrenze
+
+Der isolierte `.bootstrap/`-Pfad ist weder Migrationsziel noch Quellmodul. Eine
+spätere Übernahme muss Herkunft, Hash, Notices, Lizenz, Modulgrenze,
+Security-Review und Kompatibilitätsfolgen in einem eigenen PR dokumentieren.
+Jede Änderung an Speicher-, Schlüssel-, Geräte- oder Sync-Formaten benötigt eine
+getrennte Migrationsevidenz; vorhandene Tests belegen keine stillschweigende
+Kompatibilität.
+
+## Vorgelegte R1-Issue-Entwürfe
+
+Die vollständigen Entwürfe stehen in
+[`R0_ISSUE_DRAFTS.md`](R0_ISSUE_DRAFTS.md). Alle sind `NOT_CREATED`, weil
+innerhalb dieses Laufs keine schreibfähige GitHub-Issue-Schnittstelle
+verfügbar war. Vor dem Anlegen ist auf Duplikate zu prüfen und die tatsächliche
+Issue-Nummer sowie URL im Backlog einzutragen.
+
+- `R1-01`: isolierte Nostr/Marmot- und Geräte-Lifecycle-Regressionsbasis
+- `R1-02`: Identity-, Passkey-, TOTP-, Windows-Hello- und DPAPI-Testplanung
+- `R1-03`: Windows-Skeleton und Toolchain
+- `R1-04`: unabhängiger Security-Review für freigegebene Kandidaten
+
+## Nicht Bestandteile dieses R1-Plans
+
+Keine produktive Migration, keine Produktionskryptografie, keine
+Authentifizierungsfreigabe, kein Relay-Betrieb, keine automatisierte
+Rights-/Lizenzentscheidung und kein Release werden in dieser Abschluss-PR
+durchgeführt.

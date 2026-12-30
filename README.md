@@ -69,3 +69,15 @@ bleibt `BLOCKED`. Legacy-Code wird in R0 nicht übernommen.
   vorbereitet; ihre aktuellen Ergebnisse sind nur anhand der konkreten
   PR-CI-Läufe als Evidenz zu bewerten. Hier gibt es weiterhin keinen
   ausführbaren Rust- oder Desktop-Produktcode.
+
+## R0-Abschlussprüfung
+
+Der aktuelle Audit bewertet **`R0 BLOCKED`**. Die vollständige G0-01–G0-12-
+Matrix, die tatsächlich geprüften Commits und CI-Läufe sowie die offenen
+Rechts-, Lizenz- und Sign-off-Nachweise stehen im
+[R0-Exit-Gate-Bericht](docs/roadmap/R0_EXIT_GATE_REPORT.md). Die priorisierten
+Blocker und nicht erstellten Issue-Entwürfe sind im
+[R0-Blocker-Backlog](docs/roadmap/R0_BLOCKER_BACKLOG.md) und in
+[`R0_ISSUE_DRAFTS.md`](docs/roadmap/R0_ISSUE_DRAFTS.md) dokumentiert. Der
+[R1-Ausführungsplan](docs/roadmap/R1_EXECUTION_PLAN.md) bestätigt, dass R1 noch
+nicht gestartet ist.
