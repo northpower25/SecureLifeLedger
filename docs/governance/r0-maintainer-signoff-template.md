@@ -82,4 +82,3 @@ Falls Bedingungen noch ausstehen, bleibt das Gate `PARTIAL` oder `BLOCKED`.
 eine neue akzeptierte Entscheidung setzt den bisherigen Archivstatus nach dem
 Prozess in [`GOVERNANCE.md`](../../GOVERNANCE.md) neu; Dateien werden nicht
 unauffindbar gelöscht oder stillschweigend überschrieben.
-

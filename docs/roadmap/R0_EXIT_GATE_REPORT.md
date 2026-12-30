@@ -25,7 +25,7 @@ Der aktuelle `main`-Stand `69548dad5410da01fbd56466934c18aa67930f5d`
 enthält den Abschluss von PR #18 und damit die Folge-PRs #11, #12, #13, #15
 und #16. Technische R0-Artefakte sind wesentlich weiter entwickelt als im
 ursprünglichen Audit-PR #6.
-G0-03, G0-04, G0-05, G0-08 und G0-12 bleiben jedoch unvollständig. Ein
+G0-03, G0-04, G0-05, G0-08, G0-09 und G0-12 bleiben jedoch unvollständig. Ein
 Verzeichnis geschlossener Issues oder bestandene CI ersetzen weder die noch
 fehlenden Nachweise noch den menschlichen Sign-off.
 
@@ -75,8 +75,8 @@ gewertet.
 | G0-06 | Architektur-, Modul- und Trust-Boundaries | `PASS` | [`system-overview.md`](../architecture/system-overview.md), [`trust-boundaries.md`](../architecture/trust-boundaries.md), [`module-boundaries.md`](../architecture/module-boundaries.md), [`data-flow.md`](../architecture/data-flow.md), ADRs 0005–0012 | Entwurf und Nichtimplementierung sind klar markiert. Vertrauensannahmen sind keine Sicherheitsgarantie. | Bei jeder späteren Architekturänderung betroffene Diagramme gemeinsam aktualisieren. |
 | G0-07 | Offene Sicherheitsentscheidungen sichtbar begrenzen | `PASS` | [`initial-threat-model.md`](../threat-model/initial-threat-model.md), ADR-Index, [`trust-boundaries.md`](../architecture/trust-boundaries.md), PR #11 | Kryptografie, Authentifizierung, Nostr/Marmot, Storage und Updates bleiben Proposed/offen; unabhängige Prüfung ist nicht erbracht. Das ist als R0-Risiko sichtbar, nicht als implementierter Schutz. | Betroffene R1-Kandidaten vor Übernahme einem eigenen Security-Review und Negativtests unterziehen. |
 | G0-08 | Reproduzierbarer Bootstrap und Legacy-Testumgebung | `BLOCKED` | [`BOOTSTRAP.md`](../development/BOOTSTRAP.md), [`TOOLCHAIN.md`](../development/TOOLCHAIN.md), [`LEGACY_TEST_ENVIRONMENT.md`](../testing/LEGACY_TEST_ENVIRONMENT.md), PR #16; `main`-Lauf #52641724995: Linux `success`, Windows `failure` | Windows erreicht kein lauffähiges SQLCipher-Binding (`DLL load failed`); kein Maintainer-Sign-off. Windows Hello und hardwaregebundene Passkeys bleiben zusätzlich manuell offen. | Issue-Entwurf `R0-G0-08-01`; Windows-Abhängigkeit beheben, Lauf wiederholen und anschließend Artefakte/Einschränkungen signieren. |
-| G0-09 | CI am tatsächlich geprüften Commit | `PASS` | Foundation-Lauf #52641724964 und Secret-Scan #52641724942 auf `a13775a` bestanden; Workflows [`validate-repo.yml`](../../.github/workflows/validate-repo.yml), [`secret-scan.yml`](../../.github/workflows/secret-scan.yml) | PR #18 besitzt im Eröffnungsstand nur `action_required`; historische PR-Läufe werden deshalb nicht als aktuelle Abschlussprüfung ausgegeben. | Nach dem nächsten Commit die neue PR-CI vollständig abwarten und erneut dokumentieren. |
-| G0-10 | Mermaid- und Dokumentationsvalidierung | `PASS` | `npm run test:mermaid-validation`: 12/12 im lokalen Audit; Foundation-CI-Lauf #52641724964 auf `a13775a` erfolgreich; [`validate-mermaid.mjs`](../../scripts/validate-mermaid.mjs) | Lokale Umgebung verwendete Node 24.22.1; diese lokale Ausführung ersetzt die Node-22-CI nicht. | Nach Dokumentänderungen Validator erneut ausführen und PR-CI auf dem konkreten Head dokumentieren. |
+| G0-09 | CI am tatsächlich geprüften Commit | `BLOCKED` | Foundation-Lauf #52641724964 und Secret-Scan #52641724942 auf `a13775a` bestanden; Workflows [`validate-repo.yml`](../../.github/workflows/validate-repo.yml), [`secret-scan.yml`](../../.github/workflows/secret-scan.yml) | Dies ist der letzte separat verifizierte Stand, nicht ein CI-Nachweis des späteren Merge-Commits `69548da`. PR #18 besitzt im Eröffnungsstand nur `action_required`. | Required Checks auf dem konkreten finalen G0-03-/R0-Referenz-Commit vollständig ausführen und dokumentieren. |
+| G0-10 | Mermaid- und Dokumentationsvalidierung | `PASS` | `npm run test:mermaid-validation`: 12/12 im aktuellen lokalen G0-03-Prüflauf; `npm run validate:mermaid`: 20 Diagramme in 51 Markdown-Dateien; Foundation-CI-Lauf #52641724964 auf `a13775a` erfolgreich; [`validate-mermaid.mjs`](../../scripts/validate-mermaid.mjs) | Die lokale G0-03-Umgebung verwendete Node 24.22.1; diese Ausführung ersetzt die Node-22-CI nicht. | PR-CI auf dem konkreten G0-03-Head dokumentieren. |
 | G0-11 | R1-Migrations- und Testbereitschaft | `PARTIAL` | Referenzcommit fixiert; [`R1_EXECUTION_PLAN.md`](R1_EXECUTION_PLAN.md); isolierter Linux-/Windows-Legacy-Lauf technisch vorbereitet | Nostr/Marmot-Lifecycle-Baseline, Identity-/Passkey-/TOTP-/DPAPI-Testplanung, Windows-Skeleton und unabhängige Reviews sind nicht als bearbeitbare offene Issues angelegt. | R1-Issue-Entwürfe abarbeiten; kein R1-Start vor R0- und Kandidatenfreigabe. |
 | G0-12 | Vollständiges Issue-Tracking aller R0-Blocker | `BLOCKED` | Issues #7–#10 bilden den historischen Eingang; aktuelle Abschlussarbeit #17/#18; alle offenen Punkte sind in [`R0_BLOCKER_BACKLOG.md`](R0_BLOCKER_BACKLOG.md) klassifiziert | Die vorhandenen Blocker-Issues #7–#10 wurden geschlossen, obwohl menschliche, rechtliche und Windows-Nachweise noch offen blieben. Die verfügbare GitHub-Integration bot in diesem Lauf keine schreibfähige Issue-Erstellung. | Die vollständigen, duplikatgeprüften Entwürfe in [`R0_ISSUE_DRAFTS.md`](R0_ISSUE_DRAFTS.md) mit `Issues: write` tatsächlich anlegen und Nummern/URLs im Backlog ersetzen. |
 
@@ -89,6 +89,7 @@ gewertet.
 | `R0_BLOCKER` | Lizenzartefakte und Notice-/SPDX-Umsetzung fehlen | G0-04 | Technische Folge kann erst nach der Rechtsentscheidung abgeschlossen werden. |
 | `R0_BLOCKER` | Legacy-Rechtekette und vollständige Notice-Evidenz fehlen | G0-05 | Die technische Inventur ist keine Migrationsfreigabe. |
 | `R0_BLOCKER` | Vollständiger Windows-/Sign-off-Nachweis für Bootstrap fehlt | G0-08 | Lauf und menschliche Gate-Entscheidung müssen an denselben Stand verknüpft sein. |
+| `R0_BLOCKER` | Erfolgreiche CI am konkreten finalen Referenz-Commit fehlt | G0-09 | Bestehende erfolgreiche Läufe betreffen `a13775a`, nicht den späteren `main`- bzw. G0-03-Prüfstand. |
 | `R0_BLOCKER` | Echte aktuelle Issues fehlen für die restlichen offenen Blocker | G0-12 | Geschlossene Vorläufer-Issues bilden die offenen Pflichten nicht ab. |
 | `R1_PREREQUISITE` | Nostr/Marmot-, Sync- und Lifecycle-Regressionstestplan | G0-11 | Vor Auswahl oder Übernahme des jeweiligen Kandidaten erforderlich. |
 | `R1_PREREQUISITE` | Identity-, Passkey-, TOTP- und Windows-DPAPI-Testplan | G0-11 | Plattform- und Hardwaregrenzen müssen vor R1 sichtbar sein. |
@@ -106,10 +107,11 @@ gewertet.
 | `main` Legacy CI #52641724995, Linux | `a13775a` | `success` | aktueller Linux-Nachweis; Details im Workflow-Artefakt |
 | `main` Legacy CI #52641724995, Windows | `a13775a` | `failure` | `DLL load failed` beim SQLCipher-Funktionsnachweis; G0-08 blockiert |
 | PR #18 Foundation/Secret-Scan #52643936832/#52643936858 | `fae86fd` | `action_required`, keine Jobs | keine PR-CI-Evidenz; nach Maintainer-Freigabe am aktuellen Head neu ausführen |
-| lokaler Mermaid-Validator | Arbeitsbaum vor dieser Audit-Änderung | 12/12 Tests bestanden | lokale Zusatzprüfung; Node 24 statt gepinntem Node 22, daher nicht als CI-Nachweis |
+| lokaler Mermaid-Validator | G0-03-Arbeitsstand `416363a` | 12/12 Tests bestanden; 20 Diagramme validiert | lokale Zusatzprüfung; Node 24 statt gepinntem Node 22, daher nicht als CI-Nachweis |
 | lokaler Bootstrap-Test | Arbeitsbaum vor dieser Audit-Änderung | 12/12 Tests bestanden | lokale Zusatzprüfung; Node-Abweichung sichtbar |
-| `python scripts/validate_repository.py` | Arbeitsbaum vor dieser Audit-Änderung | `REPOSITORY: PASS` | aktuelle lokale Strukturprüfung |
-| `git diff --check` | Arbeitsbaum vor dieser Audit-Änderung | ohne Ausgabe | am Ende erneut auszuführen |
+| `python scripts/validate_repository.py` | G0-03-Arbeitsstand `416363a` | `REPOSITORY: PASS` | lokale Strukturprüfung |
+| lokale relative Markdown-Linkprüfung | G0-03-Arbeitsstand `416363a` | `PASS` | alle relativen Markdown-Ziele vorhanden; externe Links nicht als erreichbar behauptet |
+| `git diff --check` | G0-03-Arbeitsstand `416363a` | ohne Ausgabe | Whitespace-Prüfung bestanden |
 
 Historische Läufe der PR #16, einschließlich der `c40b232`-Läufe, wurden nicht
 als Nachweis für `a13775a` oder den aktuellen Abschluss-PR-Head übernommen.
