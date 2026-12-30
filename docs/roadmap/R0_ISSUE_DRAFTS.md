@@ -2,16 +2,22 @@
 
 ## Status und Berechtigung
 
-**Alle hier aufgeführten neuen Entwürfe haben den Status `NOT_CREATED`.**
+**Die R0-Entwürfe sind realen GitHub-Issues zugeordnet. Die vier
+R1-Voraussetzungen bleiben `NOT_CREATED`.**
 Die vorhandenen offenen und geschlossenen Issues sowie die PRs #6, #11, #12,
-#13, #15, #16 und #18 wurden auf Duplikate geprüft. Historische Issues #7–#10
+#13, #15, #16, #18 und #23 wurden auf Duplikate geprüft. Historische Issues #7–#10
 decken die ursprünglichen Arbeitspakete ab, sind aber geschlossen, obwohl
 jeweils ein verbindlicher Nachweis oder Sign-off fehlt.
 
-Die in diesem Lauf verfügbare GitHub-Schnittstelle stellte nur Lesezugriff auf
-Issues bereit. Es wurde keine Berechtigung umgangen und keine Issue-Nummer
-erfunden. Zum tatsächlichen Anlegen sind Repository- oder Organisationsrechte
-mit **`Issues: write`** erforderlich. Nach dem Anlegen sind Nummer und URL im
+Die tatsächlichen Folge-Issues [#20](https://github.com/northpower25/SecureLifeLedger/issues/20),
+[#21](https://github.com/northpower25/SecureLifeLedger/issues/21) und
+[#22](https://github.com/northpower25/SecureLifeLedger/issues/22) wurden anhand
+von Titel, Scope und Evidenz gegengeprüft. Issue #20 ersetzt den Windows-Entwurf;
+#21 fasst die eng gekoppelten G0-04/G0-05-Entwürfe zusammen; #22 ersetzt den
+Governance-Entwurf. Für die R1-Entwürfe war in der verfügbaren GitHub-
+Schnittstelle keine Issue-Mutationsoperation vorhanden. Daher wurde keine
+Rechteprüfung umgangen und keine Nummer erfunden. Zum Anlegen ist
+**`Issues: write`** erforderlich. Nach erfolgreichem Anlegen sind Nummer und URL im
 [`R0_BLOCKER_BACKLOG.md`](R0_BLOCKER_BACKLOG.md) und
 [`R0_EXIT_GATE_REPORT.md`](R0_EXIT_GATE_REPORT.md) einzutragen.
 
@@ -19,7 +25,7 @@ mit **`Issues: write`** erforderlich. Nach dem Anlegen sind Nummer und URL im
 
 ## `R0-G0-03-01` — [R0][G0-03][P0] Governance-Sign-off und wirksame Repository-Regeln nachweisen
 
-**Status:** `NOT_CREATED`
+**Status:** `CREATED` als [#22](https://github.com/northpower25/SecureLifeLedger/issues/22)
 **Klassifikation:** `R0_BLOCKER`
 
 ### Problem und tatsächlicher Befund
@@ -75,7 +81,8 @@ R0-Gate-Bericht, Abschluss-PR #18, PR #11 und Issue #7.
 
 ## `R0-G0-04-01` — [R0][G0-04][P0] Bedingte Lizenzstrategie qualifiziert rechtlich prüfen
 
-**Status:** `NOT_CREATED`
+**Status:** `CREATED` im gemeinsamen Rechtsprüfungs-Issue
+[#21](https://github.com/northpower25/SecureLifeLedger/issues/21)
 **Klassifikation:** `R0_BLOCKER`
 
 ### Problem und tatsächlicher Befund
@@ -127,7 +134,8 @@ Gate G0-04, `G0-04-LIC-001-v1`, Abschluss-PR #18, PR #15 und Issue #9.
 
 ## `R0-G0-04-02` — [R0][G0-04][P0] Lizenz, SPDX und Notices nach Rechtsprüfung implementieren
 
-**Status:** `NOT_CREATED`
+**Status:** `CREATED` im gemeinsamen Rechtsprüfungs-Issue
+[#21](https://github.com/northpower25/SecureLifeLedger/issues/21)
 **Klassifikation:** `R0_BLOCKER`
 
 ### Problem und tatsächlicher Befund
@@ -178,7 +186,8 @@ bestätigt Scope und PR; die Rechtsprüfung übernimmt die Stelle aus
 
 ## `R0-G0-05-01` — [R0][G0-05][P0] Legacy-Rechtekette und Contributor-Provenienz abschließen
 
-**Status:** `NOT_CREATED`
+**Status:** `CREATED` im gemeinsamen Rechtsprüfungs-Issue
+[#21](https://github.com/northpower25/SecureLifeLedger/issues/21)
 **Klassifikation:** `R0_BLOCKER`
 
 ### Problem und tatsächlicher Befund
@@ -233,7 +242,7 @@ Gate G0-05, PR #12, Issue #8, Abschluss-PR #18 und `R0-G0-04-01`.
 
 ## `R0-G0-08-01` — [R0][G0-08][P0] Abgeschlossene Windows-Evidenz und Bootstrap-Sign-off dokumentieren
 
-**Status:** `NOT_CREATED`
+**Status:** `CREATED` als [#20](https://github.com/northpower25/SecureLifeLedger/issues/20)
 **Klassifikation:** `R0_BLOCKER`
 
 ### Problem und tatsächlicher Befund

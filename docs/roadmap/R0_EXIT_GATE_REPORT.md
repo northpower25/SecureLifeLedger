@@ -4,10 +4,11 @@
 
 **Empfehlung: `R0 BLOCKED`.**
 
-Der aktuelle `main`-Stand `a13775ac33b0f87b63d8aada4253b9747ffbf028`
+Der aktuelle `main`-Stand `69548dad5410da01fbd56466934c18aa67930f5d`
 beinhaltet die Folge-PRs #11, #12, #13, #15 und #16. Technische R0-Artefakte
 sind damit wesentlich weiter entwickelt als im ursprünglichen Audit-PR #6.
-G0-03, G0-04, G0-05, G0-08 und G0-12 bleiben jedoch unvollständig. Ein
+G0-03, G0-04, G0-05 und G0-08 bleiben jedoch unvollständig; G0-12 wartet
+auf Review der aktuellen Tracking-Zuordnung in #19/PR #23. Ein
 Verzeichnis geschlossener Issues oder bestandene CI ersetzen weder die noch
 fehlenden Nachweise noch den menschlichen Sign-off.
 
@@ -18,7 +19,7 @@ erteilt keine Rechts-, Lizenz- oder Sicherheitsfreigabe.
 
 - Repository: `northpower25/SecureLifeLedger`
 - aktueller gemergter `main`-Commit:
-  [`a13775ac33b0f87b63d8aada4253b9747ffbf028`](https://github.com/northpower25/SecureLifeLedger/commit/a13775ac33b0f87b63d8aada4253b9747ffbf028)
+  [`69548dad5410da01fbd56466934c18aa67930f5d`](https://github.com/northpower25/SecureLifeLedger/commit/69548dad5410da01fbd56466934c18aa67930f5d)
 - Ausgangsaudit:
   [PR #6](https://github.com/northpower25/SecureLifeLedger/pull/6)
 - Folge-PRs: [#11](https://github.com/northpower25/SecureLifeLedger/pull/11),
@@ -27,15 +28,21 @@ erteilt keine Rechts-, Lizenz- oder Sicherheitsfreigabe.
   [#15](https://github.com/northpower25/SecureLifeLedger/pull/15) und
   [#16](https://github.com/northpower25/SecureLifeLedger/pull/16)
 - Abschlussprüfung: [Issue #17](https://github.com/northpower25/SecureLifeLedger/issues/17)
-  und [PR #18](https://github.com/northpower25/SecureLifeLedger/pull/18)
+  und [PR #18](https://github.com/northpower25/SecureLifeLedger/pull/18);
+  Tracking-Folgeauftrag: [Issue #19](https://github.com/northpower25/SecureLifeLedger/issues/19)
+  und [PR #23](https://github.com/northpower25/SecureLifeLedger/pull/23)
 - Legacy-Referenz:
   `northpower25/LifeLedger@5b703d54cab68a9f6ce818089e83441fe1c48a2e`
 
-Die auf `main` vorhandenen Push-Läufe
+Am Legacy-Implementierungsstand `a13775a` waren die Push-Läufe
 [#52641724964](https://github.com/northpower25/SecureLifeLedger/actions/runs/52641724964)
 und
 [#52641724942](https://github.com/northpower25/SecureLifeLedger/actions/runs/52641724942)
-für `a13775a` endeten erfolgreich. Der Legacy-Lauf
+erfolgreich. PR #18 änderte danach nur die dokumentierte Audit-/Tracking-Basis;
+Foundation und Secret Scan auf dem aktuellen `main`-Commit
+[#52664125211](https://github.com/northpower25/SecureLifeLedger/actions/runs/52664125211)
+und [#52664125103](https://github.com/northpower25/SecureLifeLedger/actions/runs/52664125103)
+waren ebenfalls erfolgreich. Der Legacy-Lauf
 [#52641724995](https://github.com/northpower25/SecureLifeLedger/actions/runs/52641724995)
 endete mit `failure`: Linux war erfolgreich, der Windows-Job scheiterte beim
 Import des SQLCipher-Bindings mit `ImportError: DLL load failed while importing
@@ -49,16 +56,16 @@ gewertet.
 | --- | --- | --- | --- | --- | --- |
 | G0-01 | Vision und Produktumfang abgegrenzt | `PASS` | [`vision.md`](../vision/vision.md), [`product-scope.md`](../vision/product-scope.md), ADRs 0001–0004; Grundlage aus PR #6 | Keine verpflichtende R0-Lücke festgestellt. Spätere Aussagen bleiben bewusst nicht implementiert. | Daniel bestätigt den Scope bei der R0-Gesamtentscheidung. |
 | G0-02 | R0–R7, Abhängigkeiten und Nicht-Autostart | `PASS` | [`ROADMAP.md`](ROADMAP.md), [`R1_EXECUTION_PLAN.md`](R1_EXECUTION_PLAN.md), PRs #6 und #16 | Termine und spätere Liefergegenstände sind nicht zugesichert; dies ist für R0 zulässig. | Roadmap bei R0-Sign-off gegen die priorisierten Blocker lesen. |
-| G0-03 | Governance, RFC/ADR-Prozess und Freigaberollen | `BLOCKED` | [`GOVERNANCE.md`](../../GOVERNANCE.md), [`decision-signoff-template.md`](../governance/decision-signoff-template.md), ADR-/RFC-Indizes, PR #11 und geschlossenes Issue #7 | Kein dauerhafter menschlicher Sign-off; wirksame Rulesets und Pflichtprüfungen sind nicht verifiziert. `main protected: false` ist kein vollständiger Ruleset-Nachweis. | Issue-Entwurf `R0-G0-03-01`; Daniel prüft Governance, dokumentiert Sign-off und lässt die Regeln administrativ verifizieren. |
-| G0-04 | Projektlizenz, Rechtsprüfung und SPDX | `BLOCKED` | bedingte Entscheidung `G0-04-LIC-001-v1` in [`g0-04-license-decision.md`](../governance/g0-04-license-decision.md), PRs #13/#15, geschlossenes Issue #9 | Qualifizierte Rechtsprüfung `REQUIRED – PENDING`; Root-`LICENSE`, endgültige SPDX-/Notice-Regeln und CI-Lizenzprüfung fehlen. | Issue-Entwürfe `R0-G0-04-01` und `R0-G0-04-02`; zunächst externe qualifizierte Prüfung, danach technische Umsetzung und Maintainer-Sign-off. |
-| G0-05 | Legacy-Herkunft, Rechte, Contributor-Provenienz und Abhängigkeiten | `BLOCKED` | [`LEGACY_MIGRATION_MATRIX.md`](../migration/LEGACY_MIGRATION_MATRIX.md), Inventar, SBOM-Bericht, Wiederverwendungsmatrix, PR #12, geschlossenes Issue #8 | Contributor-Rechteketten, externe Rechtevereinbarungen, vollständige Notices/Binaries und Rechtsfreigabe fehlen. Die technische Inventur ist kein rechtlich freigegebener Migrationsumfang. Unabhängige Security-Prüfung bleibt `PENDING INDEPENDENT REVIEW`. | Issue-Entwurf `R0-G0-05-01`; qualifizierte Rechtsprüfung und dauerhafte Kandidatenentscheidung. Security-Review ist vor einer Migration erforderlich, nicht als R0-Ablehnung aller technischen Evidenz umzudeuten. |
+| G0-03 | Governance, RFC/ADR-Prozess und Freigaberollen | `BLOCKED` | Governance-Dokumente, PR #11, geschlossenes #7; aktuelles [#22](https://github.com/northpower25/SecureLifeLedger/issues/22) | Kein dauerhafter menschlicher Sign-off; wirksame Rulesets und Pflichtprüfungen sind nicht verifiziert. | #22 bearbeiten; Daniel signiert, Rules werden administrativ verifiziert. |
+| G0-04 | Projektlizenz, Rechtsprüfung und SPDX | `BLOCKED` | bedingte Entscheidung `G0-04-LIC-001-v1`, PRs #13/#15, geschlossenes #9; aktuelles [#21](https://github.com/northpower25/SecureLifeLedger/issues/21) | Qualifizierte Rechtsprüfung `REQUIRED – PENDING`; Root-`LICENSE`, endgültige SPDX-/Notice-Regeln und CI-Lizenzprüfung fehlen. | #21 umfasst Rechtsprüfung und spätere Artefaktumsetzung; zunächst qualifizierte Prüfung, danach technische Umsetzung und Sign-off. |
+| G0-05 | Legacy-Herkunft, Rechte, Contributor-Provenienz und Abhängigkeiten | `BLOCKED` | Migrationsinventar, SBOM, PR #12, geschlossenes #8; aktuelles [#21](https://github.com/northpower25/SecureLifeLedger/issues/21) | Rechteketten, Notices/Binaries und Rechtsfreigabe fehlen. Unabhängige Security-Prüfung bleibt `PENDING INDEPENDENT REVIEW`. | #21 bearbeitet die verbleibende Rechte- und Kandidatenentscheidung; Security-Review bleibt separat. |
 | G0-06 | Architektur-, Modul- und Trust-Boundaries | `PASS` | [`system-overview.md`](../architecture/system-overview.md), [`trust-boundaries.md`](../architecture/trust-boundaries.md), [`module-boundaries.md`](../architecture/module-boundaries.md), [`data-flow.md`](../architecture/data-flow.md), ADRs 0005–0012 | Entwurf und Nichtimplementierung sind klar markiert. Vertrauensannahmen sind keine Sicherheitsgarantie. | Bei jeder späteren Architekturänderung betroffene Diagramme gemeinsam aktualisieren. |
 | G0-07 | Offene Sicherheitsentscheidungen sichtbar begrenzen | `PASS` | [`initial-threat-model.md`](../threat-model/initial-threat-model.md), ADR-Index, [`trust-boundaries.md`](../architecture/trust-boundaries.md), PR #11 | Kryptografie, Authentifizierung, Nostr/Marmot, Storage und Updates bleiben Proposed/offen; unabhängige Prüfung ist nicht erbracht. Das ist als R0-Risiko sichtbar, nicht als implementierter Schutz. | Betroffene R1-Kandidaten vor Übernahme einem eigenen Security-Review und Negativtests unterziehen. |
-| G0-08 | Reproduzierbarer Bootstrap und Legacy-Testumgebung | `BLOCKED` | [`BOOTSTRAP.md`](../development/BOOTSTRAP.md), [`TOOLCHAIN.md`](../development/TOOLCHAIN.md), [`LEGACY_TEST_ENVIRONMENT.md`](../testing/LEGACY_TEST_ENVIRONMENT.md), PR #16; `main`-Lauf #52641724995: Linux `success`, Windows `failure` | Windows erreicht kein lauffähiges SQLCipher-Binding (`DLL load failed`); kein Maintainer-Sign-off. Windows Hello und hardwaregebundene Passkeys bleiben zusätzlich manuell offen. | Issue-Entwurf `R0-G0-08-01`; Windows-Abhängigkeit beheben, Lauf wiederholen und anschließend Artefakte/Einschränkungen signieren. |
-| G0-09 | CI am tatsächlich geprüften Commit | `PASS` | Foundation-Lauf #52641724964 und Secret-Scan #52641724942 auf `a13775a` bestanden; Workflows [`validate-repo.yml`](../../.github/workflows/validate-repo.yml), [`secret-scan.yml`](../../.github/workflows/secret-scan.yml) | PR #18 besitzt im Eröffnungsstand nur `action_required`; historische PR-Läufe werden deshalb nicht als aktuelle Abschlussprüfung ausgegeben. | Nach dem nächsten Commit die neue PR-CI vollständig abwarten und erneut dokumentieren. |
+| G0-08 | Reproduzierbarer Bootstrap und Legacy-Testumgebung | `BLOCKED` | Bootstrap-Dokumente, PR #16; Lauf #52641724995; aktuelles [#20](https://github.com/northpower25/SecureLifeLedger/issues/20) | Windows erreicht beim nativen Import kein lauffähiges SQLCipher-Binding; kein Maintainer-Sign-off. | #20 diagnostiziert DLL-Kette, Architektur, Binding und Runner und weist den korrigierten Windows-/Linux-Lauf nach. |
+| G0-09 | CI am tatsächlich geprüften Commit | `PASS` | Foundation #52664125211 und Secret Scan #52664125103 auf `69548da` bestanden | PR #23 besitzt am ursprünglichen Head nur `action_required` und keine Jobs; das ist keine aktuelle PR-Evidenz. | Nach dem finalen Dokumentationscommit neue PR-CI vollständig abwarten und dokumentieren. |
 | G0-10 | Mermaid- und Dokumentationsvalidierung | `PASS` | `npm run test:mermaid-validation`: 12/12 im lokalen Audit; Foundation-CI-Lauf #52641724964 auf `a13775a` erfolgreich; [`validate-mermaid.mjs`](../../scripts/validate-mermaid.mjs) | Lokale Umgebung verwendete Node 24.22.1; diese lokale Ausführung ersetzt die Node-22-CI nicht. | Nach Dokumentänderungen Validator erneut ausführen und PR-CI auf dem konkreten Head dokumentieren. |
-| G0-11 | R1-Migrations- und Testbereitschaft | `PARTIAL` | Referenzcommit fixiert; [`R1_EXECUTION_PLAN.md`](R1_EXECUTION_PLAN.md); isolierter Linux-/Windows-Legacy-Lauf technisch vorbereitet | Nostr/Marmot-Lifecycle-Baseline, Identity-/Passkey-/TOTP-/DPAPI-Testplanung, Windows-Skeleton und unabhängige Reviews sind nicht als bearbeitbare offene Issues angelegt. | R1-Issue-Entwürfe abarbeiten; kein R1-Start vor R0- und Kandidatenfreigabe. |
-| G0-12 | Vollständiges Issue-Tracking aller R0-Blocker | `BLOCKED` | Issues #7–#10 bilden den historischen Eingang; aktuelle Abschlussarbeit #17/#18; alle offenen Punkte sind in [`R0_BLOCKER_BACKLOG.md`](R0_BLOCKER_BACKLOG.md) klassifiziert | Die vorhandenen Blocker-Issues #7–#10 wurden geschlossen, obwohl menschliche, rechtliche und Windows-Nachweise noch offen blieben. Die verfügbare GitHub-Integration bot in diesem Lauf keine schreibfähige Issue-Erstellung. | Die vollständigen, duplikatgeprüften Entwürfe in [`R0_ISSUE_DRAFTS.md`](R0_ISSUE_DRAFTS.md) mit `Issues: write` tatsächlich anlegen und Nummern/URLs im Backlog ersetzen. |
+| G0-11 | R1-Migrations- und Testbereitschaft | `PARTIAL` | Referenzcommit fixiert; R1-Plan; isolierte Legacy-Infrastruktur | R1-01–R1-04 bleiben mangels Issue-Mutationsoperation `NOT_CREATED`; zu keiner Nummer wird eine Behauptung aufgestellt. | R1-Entwürfe mit `Issues: write` anlegen oder die Sperre bis zur Maintainer-Bearbeitung beibehalten. |
+| G0-12 | Vollständiges Issue-Tracking aller R0-Blocker | `PARTIAL` | alle R0-Befunde sind #20, #21 oder #22 zugeordnet; aktueller Audit-Folgeauftrag #19/PR #23 | Mapping und aktualisierter Backlog benötigen Review; die inhaltlichen Blocker bleiben offen. | PR #23 reviewen; danach G0-12 anhand des gemergten Stands neu bewerten, ohne G0-03/04/05/08 freizugeben. |
 
 ## Klassifizierte offene Befunde
 
@@ -69,7 +76,7 @@ gewertet.
 | `R0_BLOCKER` | Lizenzartefakte und Notice-/SPDX-Umsetzung fehlen | G0-04 | Technische Folge kann erst nach der Rechtsentscheidung abgeschlossen werden. |
 | `R0_BLOCKER` | Legacy-Rechtekette und vollständige Notice-Evidenz fehlen | G0-05 | Die technische Inventur ist keine Migrationsfreigabe. |
 | `R0_BLOCKER` | Vollständiger Windows-/Sign-off-Nachweis für Bootstrap fehlt | G0-08 | Lauf und menschliche Gate-Entscheidung müssen an denselben Stand verknüpft sein. |
-| `R0_BLOCKER` | Echte aktuelle Issues fehlen für die restlichen offenen Blocker | G0-12 | Geschlossene Vorläufer-Issues bilden die offenen Pflichten nicht ab. |
+| `R0_TRACKING_REVIEW` | Reale Issues sind zugeordnet, aber die Tracking-PR ist nicht gemergt | G0-12 | #20–#22 decken die offenen R0-Befunde; #19/#23 muss den Stand freigeben. |
 | `R1_PREREQUISITE` | Nostr/Marmot-, Sync- und Lifecycle-Regressionstestplan | G0-11 | Vor Auswahl oder Übernahme des jeweiligen Kandidaten erforderlich. |
 | `R1_PREREQUISITE` | Identity-, Passkey-, TOTP- und Windows-DPAPI-Testplan | G0-11 | Plattform- und Hardwaregrenzen müssen vor R1 sichtbar sein. |
 | `R1_PREREQUISITE` | Windows-Skeleton/Toolchain und Startnachweis | G0-11 | Ist R1-Arbeit, kein R0-Produktcode. |
@@ -83,6 +90,7 @@ gewertet.
 | --- | --- | --- | --- |
 | `main` Foundation CI #52641724964 | `a13775a` | `success` | aktueller Nachweis für Bootstrap, Mermaid, Struktur und Cargo-Metadaten |
 | `main` Secret Scan #52641724942 | `a13775a` | `success` | aktueller Secret-Scan-Nachweis |
+| `main` Foundation/Secret Scan #52664125211/#52664125103 | `69548da` | `success` | aktueller Dokumentationsstand von PR #18 |
 | `main` Legacy CI #52641724995, Linux | `a13775a` | `success` | aktueller Linux-Nachweis; Details im Workflow-Artefakt |
 | `main` Legacy CI #52641724995, Windows | `a13775a` | `failure` | `DLL load failed` beim SQLCipher-Funktionsnachweis; G0-08 blockiert |
 | PR #18 Foundation/Secret-Scan #52643936832/#52643936858 | `fae86fd` | `action_required`, keine Jobs | keine PR-CI-Evidenz; nach Maintainer-Freigabe am aktuellen Head neu ausführen |
@@ -108,6 +116,29 @@ bleiben aus produktiven Build- und Laufzeitpfaden ausgeschlossen, bis ihre
 Rechte, Artifaktnotices, Sicherheitsgrenzen und konkrete Maintainer-Auswahl
 separat freigegeben sind.
 
+## Separater Status des Windows-SQLite-Fehlers
+
+**`G0-08 BLOCKED` — eigenständiges Issue
+[#20](https://github.com/northpower25/SecureLifeLedger/issues/20).**
+
+Der abgeschlossene Windows-Job des Legacy-Laufs #52641724995 belegt den Fehler
+auf `windows-2022`, Python `3.12.3` x64: Ein `cp312-win_amd64`-Binding
+`sqlcipher3 0.6.3` wurde gebaut und installiert, die Inventardatei meldete
+`platform: win32/AMD64`, SQLCipher `4.17.0 community` und OpenSSL
+`3.0.13`. Der anschließende Import von `sqlcipher3._sqlite3` scheiterte jedoch
+mit `ImportError: DLL load failed ... The specified module could not be
+found.`. Die vorhandene Inventardatei listete keine nativen Abhängigkeiten,
+obwohl `_sqlite3` zur Laufzeit eine DLL nicht laden konnte. Damit ist die
+unmittelbare Ursache noch nicht bestimmt.
+
+Issue #20 muss insbesondere die PE-Importtabelle und transitive DLL-Kette des
+`_sqlite3.cp312-win_amd64.pyd`, OpenSSL- und VC++-Runtime, Python-/ABI- und
+x64-Architekturübereinstimmung, `PATH`-/Loader-Suchpfade sowie Konflikte mit
+Standard-SQLite oder einem anderen SQLCipher-Binding prüfen. Die vorhandene
+Python- und x64-Evidenz schließt diese Prüfungen nicht. Es dürfen keine
+ungeprüften DLLs kopiert, kein unverschlüsseltes SQLite als Fallback verwendet
+und keine Loader- oder Sicherheitstests umgangen werden.
+
 ## R1-Readiness
 
 Der vollständige Status steht in
@@ -119,11 +150,19 @@ Migration und jeder Windows-Skeleton-Aufbau sind `R1_BLOCKED` beziehungsweise
 ## Issue- und Blocker-Tracking
 
 [`R0_BLOCKER_BACKLOG.md`](R0_BLOCKER_BACKLOG.md) enthält Reihenfolge,
-Abhängigkeiten und parallele Bearbeitbarkeit. Da keine Mutation der GitHub-Issues
-durch die verfügbare Schnittstelle möglich war, besitzen neue Einträge den
-eindeutigen Status `NOT_CREATED`; vollständige duplikatgeprüfte Entwürfe stehen in
-[`R0_ISSUE_DRAFTS.md`](R0_ISSUE_DRAFTS.md). Zu keinem Entwurf wird eine
-Issue-Nummer oder URL behauptet.
+Abhängigkeiten und parallele Bearbeitbarkeit. Die R0-Zuordnung ist:
+[#22](https://github.com/northpower25/SecureLifeLedger/issues/22) für G0-03,
+[#21](https://github.com/northpower25/SecureLifeLedger/issues/21) für die
+gekoppelten G0-04/G0-05-Arbeiten und
+[#20](https://github.com/northpower25/SecureLifeLedger/issues/20) für G0-08.
+Die Titel, Körper, Gate-Scope und vorhandenen geschlossenen Issues #7–#10 wurden
+auf Duplikate geprüft. Keine alten Issues wurden wiederverwendet, weil die
+neuen Issues die noch offenen Restpflichten getrennt oder gekoppelt bearbeiten.
+
+Für `R1-01` bis `R1-04` stellte die verfügbare GitHub-Schnittstelle weiterhin
+keine Mutation oder Issue-Erstellung bereit. Diese Entwürfe bleiben
+`NOT_CREATED`; die Sperre wird weder durch angenommene Schreibrechte noch durch
+erfundene Nummern umgangen.
 
 ## Erforderlicher menschlicher Sign-off
 
