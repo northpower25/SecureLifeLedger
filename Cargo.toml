@@ -2,3 +2,6 @@
 resolver = "2"
 members = []
 
+[workspace.package]
+license = "AGPL-3.0-only"
+

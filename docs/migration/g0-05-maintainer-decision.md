@@ -28,10 +28,18 @@ Prüfgrundlage:
   versionierte Bericht am Referenzcommit `323 passed, 5 skipped, 0 failed`
   meldet. Diese abweichende Evidenz ist vor der Entscheidung zu klären und ist keine
   vollständige Sicherheitsprüfung.
-- Das Projekt erhält durch diesen Bogen keine `LICENSE` und keine ausgewählte
-  Projektlizenz. Issue #9 verwendet die Evidenz später separat.
+- ADR 0013 trennt R0-/R1-Isolation von späterer Legacy-Migration. Das Root-
+  `LICENSE` dieses Repositories gilt für eigenentwickelten Inhalt und ist keine
+  Umlizenzierung des Legacy- oder Drittanbieterbestands.
 
 ## Entscheidungen, die Daniel treffen muss
+
+ADR 0013 definiert den zulässigen R0-/R1-Scope: isolierte Regression mit
+synthetischen Daten ist für eine spätere R1-Freigabe vorbereitet; produktive
+Legacy-Übernahme oder öffentliche Distribution bleibt ohne qualifizierte
+Prüfung blockiert. ADR 0013 erteilt selbst weder R0- noch R1-Freigabe. Die
+folgenden Felder 2–10 bleiben für jede spätere Kandidaten- beziehungsweise
+Distributionsentscheidung verbindlich.
 
 | Nr. | Entscheidung | Mögliche Antwort / Nachweis |
 | --- | --- | --- |

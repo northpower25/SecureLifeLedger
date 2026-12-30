@@ -40,43 +40,43 @@ getrennt und erteilt keine Freigabe zur produktiven Codeübernahme.
 
 ## Lizenzstatus
 
-Die Lizenzstrategie für den selbst entwickelten Core ist mit Beschluss
-`G0-04-LIC-001-v1` bedingt auf `AGPL-3.0-only` festgelegt. Dies ist noch
-keine gewährte oder rechtlich abschließend freigegebene Repository-Lizenz;
-Details und Bedingungen stehen unter
+Der eigenentwickelte Software-, Konfigurations- und Automationsinhalt steht gemäß
+`G0-04-LIC-001-v1` und
+[ADR 0013](docs/adr/0013-r0-r1-lizenz-und-freigabephasen.md) unter
+`AGPL-3.0-only`; der Volltext liegt in `LICENSE`. Dies ist keine rechtliche
+Freigabe für Legacy- oder Drittanbieterinhalt. Details und Bedingungen stehen
+unter
 [Lizenzkonzept](docs/architecture/licensing.md) und der versionierten
 [G0-04-Entscheidung](docs/governance/g0-04-license-decision.md). `Apache-2.0`
 ist für ein unabhängig entwickeltes SDK bevorzugt, aber nicht freigegeben; die
 Dokumentationslizenz ist nicht entschieden. Die Rechtsprüfung ist
-`REQUIRED – PENDING`, die endgültige Lizenzfreigabe `NOT APPROVED` und G0-04
-bleibt `BLOCKED`. Legacy-Code wird in R0 nicht übernommen.
+für relevante Legacy-Übernahme oder öffentliche Distribution
+`REQUIRED – PENDING`; die endgültige Migrations- und Verteilungsfreigabe bleibt
+`NOT APPROVED`. Legacy-Code wird in R0/R1 nicht produktiv übernommen.
 
 ## Prüfstand R0
 
-- Lokal wurden 16 interne Links in README und Migrationsdokumenten geprüft:
-  keine fehlenden Ziele.
-- Während der Erstellung bestanden die YAML-Syntaxprüfung für sechs
-  GitHub-Konfigurationen und der eingebettete Strukturvalidator; danach
-  wurden noch Dokumente und Workflowdetails angepasst. Für Commit `8acd994`
-  bestanden anschließend die GitHub-Push-Jobs für Struktur und Secret-Scan.
-  Die Pull-Request-Läufe meldeten `action_required` ohne gestartete Jobs;
-  insbesondere ist die PR-Abhängigkeitsprüfung noch nicht nachgewiesen.
-- Der Secret-Scan der Dokumente fand keine Secrets. Die CI-Actions benötigen
-  GitHub-Zugriff; Dependency Review benötigt bei privaten Repositories
-  gegebenenfalls GitHub Advanced Security.
-- Der leere Rust-Workspace wurde mit Cargo validiert. Für G0-08 sind
-  reproduzierbarer R0-Bootstrap und isolierte Legacy-/Windows-Testjobs
-  vorbereitet; ihre aktuellen Ergebnisse sind nur anhand der konkreten
-  PR-CI-Läufe als Evidenz zu bewerten. Hier gibt es weiterhin keinen
+- Foundation-Workflow #52680058539 und Secret-Scan #52680058498 sind auf dem
+  gemergten `main`-Commit `39a03f2` erfolgreich.
+- Legacy-Regression #52675543171 ist auf Linux und Windows erfolgreich; der
+  relevante Legacy-Skript-, Toolchain- und Workflowstand wurde danach nicht
+  geändert.
+- Die in diesem Arbeitsstand ergänzten Lizenz- und Dokumentationsänderungen
+  benötigen eigene PR-/Merge-CI. Historische lokale oder `action_required`-
+  Läufe werden dafür nicht verwendet.
+- Der leere Rust-Workspace wurde mit Cargo validiert. Es gibt weiterhin keinen
   ausführbaren Rust- oder Desktop-Produktcode.
 
 ## R0-Abschlussprüfung
 
-Der aktuelle Audit bewertet **`R0 BLOCKED`**. Die vollständige G0-01–G0-12-
+Der aktuelle Audit bleibt bis zur Maintainer-Entscheidung über das bekannte
+Branchschutz-Restrisiko und die finale PR-CI **`R0_BLOCKED`**; bei positiver
+Entscheidung folgt `R0_READY_FOR_APPROVAL`. R0 ist dadurch noch nicht
+freigegeben. Die vollständige G0-01–G0-12-
 Matrix, die tatsächlich geprüften Commits und CI-Läufe sowie die offenen
 Rechts-, Lizenz- und Entscheidungsnachweise stehen im
 [R0-Exit-Gate-Bericht](docs/roadmap/R0_EXIT_GATE_REPORT.md). Die priorisierten
-Blocker, realen Folge-Issues und weiterhin nicht erstellten R1-Entwürfe sind im
+späteren Gates und realen Folge-Issues #21 sowie #29–#32 sind im
 [R0-Blocker-Backlog](docs/roadmap/R0_BLOCKER_BACKLOG.md) und in
 [`R0_ISSUE_DRAFTS.md`](docs/roadmap/R0_ISSUE_DRAFTS.md) dokumentiert. Der
 [R1-Ausführungsplan](docs/roadmap/R1_EXECUTION_PLAN.md) bestätigt, dass R1 noch

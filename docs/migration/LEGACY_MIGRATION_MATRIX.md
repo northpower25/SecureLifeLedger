@@ -28,9 +28,14 @@ Prüfung steht im
   erneut ausgeführt. Beide Angaben sind lediglich Regressionsevidenz, kein
   vollständiger Sicherheitsnachweis. Der Windows-DPAPI-Test bleibt gesondert
   offen.
-- **Gate:** `PARTIAL` / `BLOCKED`. Eine spätere G0-05-Entscheidung erfordert
-  den dokumentierten Maintainer-Stand; jede tatsächliche Übernahme bleibt
-  zusätzlich vom jeweils einschlägigen Rechts- und Security-Gate abhängig.
+- **R0-Isolationsassessment:** `PASS` im R1-Isolationsscope gemäß
+  [ADR 0013](../adr/0013-r0-r1-lizenz-und-freigabephasen.md). Herkunft,
+  Commit, Quarantäne und technische Kandidatengrenzen sind dokumentiert.
+- **Aggregiertes G0-05-Gate:** `PARTIAL`; die nachfolgenden Rechte-, Notice-,
+  Kandidaten- und Securityentscheidungen sind nicht erfüllt.
+- **Migrations-/Distributionsstatus:** `BLOCKED`. Eine tatsächliche Übernahme
+  erfordert je Kandidat Rechts-/Notice-, SBOM- und unabhängige
+  Security-Nachweise sowie Daniels Kandidatenentscheidung.
 
 ## Kandidatenmatrix
 
@@ -91,7 +96,8 @@ Die folgende Einordnung ist keine Rechtsauslegung und keine Lizenzempfehlung.
 
 ## Gate-Entscheidung
 
-G0-05 wird durch dieses Inventar **nicht** auf `PASS` gesetzt. Der
+Das R0-/R1-Isolationsassessment dieses Inventars ist `PASS`, das aggregierte
+G0-05-Gate bleibt jedoch `PARTIAL`. Das Inventar ist keine Migrationsfreigabe. Der
 Maintainerentscheidungsbogen steht in
 [`g0-05-maintainer-decision.md`](g0-05-maintainer-decision.md); die
 komponentenbezogenen Übergabe- und Ausschlussfragen stehen im
@@ -99,4 +105,5 @@ komponentenbezogenen Übergabe- und Ausschlussfragen stehen im
 auf Issue #21 für die qualifizierte Rechtsprüfung und die G0-04/G0-05-
 Kandidatenentscheidung sowie auf die historischen Issues #8/#9. Die G0-05-
 Bewertung wird in der einzigen R0-Phasenentscheidung berücksichtigt. Dieses
-Dokument wählt keine Projektlizenz und erstellt keine `LICENSE`.
+Dokument wählt keine Projektlizenz und beansprucht keine Rechte am Legacy-Code;
+die separate Repository-Lizenz steht in [`LICENSE`](../../LICENSE).

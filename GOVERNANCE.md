@@ -58,6 +58,12 @@ fehlende unabhängige Prüfungen bleiben sichtbar.
 Die Entwicklungsfreigabe erlaubt weder den Einsatz mit echten schützenswerten
 Daten noch eine Aussage über Produktions- oder Sicherheitsreife.
 
+Die phasenbezogenen Freigaben sind gemäß ADR 0013 getrennt: R0-Entwicklungs-,
+R1-Test-, Legacy-Migrations- und Produktiv-/Distributionsfreigabe. Eine
+einzelne Freigabe überträgt sich nicht auf die nächste Phase. Insbesondere
+bleiben ungeklärte Legacy-Rechte, unabhängige Sicherheitsprüfungen und
+Distribution bis zu ihren jeweils eigenen Gates blockiert.
+
 ### Stufe B: Spätere Community- und Produktivphase
 
 Der Übergang in Stufe B erfolgt ausschließlich durch eine ausdrückliche

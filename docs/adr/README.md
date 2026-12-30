@@ -23,6 +23,7 @@ zu verwenden.
 | 0010 | Wasmtime und WIT-Plugin-Sandbox | `Proposed` |
 | 0011 | Kryptografie und Post-Quanten-Schutz | `Proposed` |
 | 0012 | Backup, Recovery und Widerruf | `Proposed` |
+| 0013 | R0-/R1-Scope und phasenbezogene Lizenzfreigaben | `Accepted` |
 
 Vor Einführung des aktuellen Entscheidungsprozesses vorhandene
 `Accepted`-Einträge bleiben als dokumentierter Bestand erhalten. Eine

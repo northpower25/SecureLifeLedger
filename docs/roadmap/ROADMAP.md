@@ -9,7 +9,10 @@ Produktfunktionen zu verstehen. Jede Phase beginnt erst nach dokumentierter
 Maintainer-Entscheidung und endet nur, wenn ihr Exit-Gate erfüllt ist. Die
 Backlog-Einträge sind Vorschläge für Issues, nicht bereits angelegte Issues.
 
-Der Abschlussaudit zum aktuellen Stand bewertet R0 als `R0 BLOCKED`. Verbindliche
+Der Abschlussaudit bewertet den gemergten `main`-Stand als technisch
+vorbereitet, aber wegen der noch ausstehenden Entscheidung über das bekannte
+Branchschutz-Restrisiko als `R0_BLOCKED`. R0 bleibt zusätzlich bis zur
+ausdrücklichen Maintainer-Entscheidung nicht abgeschlossen. Verbindliche
 Gate-Evidenz und offene Nachweise stehen im
 [R0-Exit-Gate-Bericht](R0_EXIT_GATE_REPORT.md), die priorisierte Abarbeitung im
 [R0-Blocker-Backlog](R0_BLOCKER_BACKLOG.md) und die real zugeordneten sowie
@@ -91,8 +94,10 @@ Prüfung. R3 bleibt ohne funktionierenden externen Relay-Sync ausführbar.
 - **Ziel:** Legacy-Code kontrolliert isolieren, ein reproduzierbares
   Regressionstest-Harness für relevante Altverhalten schaffen und ein
   minimales, baubares Windows-Anwendungsskeleton bereitstellen.
-- **Abhängigkeit:** R0-Exit-Gates; freigegebene und ausreichend inventarisierte
-  Legacy-Bestandteile sowie festgelegte Bootstrap- und Architekturgrundlagen.
+- **Abhängigkeit:** R0-Exit-Gates und Daniels R1-Startentscheidung.
+  Isolierte Charakterisierung erfordert keine Legacy-Migrationsfreigabe;
+  produktive Übernahme bleibt durch Rechts-, Notice- und Security-Gates
+  blockiert.
 - **Liefergegenstände:** Abgegrenzter Legacy-Bereich ohne unbeabsichtigte
   Kopplung an die neue Anwendung; reproduzierbare Regressionstest-Harness und
   Baselines für (1) Nostr/Marmot-Synchronisation einschließlich

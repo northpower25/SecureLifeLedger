@@ -2,7 +2,7 @@
 
 ## Ergebnis und Prüfstand
 
-**Gesamtstatus: `BLOCKED`.**
+**Historischer Status am Stand `69548da`: `BLOCKED`.**
 
 Diese Verifikation prüft den gemergten `main`-Stand
 [`69548dad5410da01fbd56466934c18aa67930f5d`](https://github.com/northpower25/SecureLifeLedger/commit/69548dad5410da01fbd56466934c18aa67930f5d)
@@ -15,6 +15,20 @@ korrekt beschrieben: Daniel entscheidet als menschlicher Maintainer, Copilot
 bereitet Analyse und Evidenz vor. CODEOWNERS benennt ausschließlich
 [`@northpower25`](../../.github/CODEOWNERS). Copilot bleibt kein unabhängiger
 menschlicher Reviewer.
+
+## Folgebewertung vom 30.12.2026
+
+Der Prozessanteil von G0-03 ist im aktuellen Solo-Maintainer-Modell `PASS`.
+PR #26 und PR #28 wurden durch `@northpower25` in `main` gemergt; `GOVERNANCE.md`
+verlangt für normale
+Entwicklungs-PRs genau diesen menschlichen Merge. Ein zweiter menschlicher
+Reviewer ist weder vorhanden noch für diesen R0-Scope erforderlich.
+
+Die klassische Branch-Protection-Einstellung lautet weiterhin
+`protected: false`; Rulesets sind mit der verfügbaren Integration nicht
+verifizierbar. Dieser administrative Zustand bleibt ein R0-Restrisiko und eine
+spätere Härtungsaufgabe, ist aber nach der verbindlichen Governance nicht als
+vierter menschlicher Reviewer oder zusätzliche G0-03-Bedingung umzudeuten.
 
 ## Tatsächliche Nachweise
 
@@ -125,13 +139,13 @@ Regel-/Ruleset-Namen sowie Links oder Screenshots:
 
 ## Gate-Entscheidung für G0-03
 
-Die Dokumentationsanforderungen sind vorbereitet, aber der menschliche
-Entscheidungsnachweis und die administrative Schutzregelverifikation fehlen.
-G0-03 bleibt daher `BLOCKED`. Nach Durchführung der manuellen Prüfung kann
-Daniel die [R0-Maintainer-Sign-off-Vorlage](r0-maintainer-signoff-template.md)
-ausfüllen. Copilot darf die Entscheidung weder vorwegnehmen noch ausfüllen.
+Die Dokumentationsanforderungen und der menschliche Governance-Merge sind
+vorhanden. Der Prozessanteil ist im R0-Scope daher `PASS`; das aggregierte
+G0-03 bleibt wegen des unbestätigten Enforcement-Restrisikos `PARTIAL`. Die
+fehlende klassische Branch-Protection und nicht verifizierbare Rulesets bleiben sichtbar; sie
+ersetzen weder die Governance noch eine spätere R1-/Releaseentscheidung.
 
-Issue #22 ist der aktuelle deduplizierte Blocker. Weitere eigenständige
-Abweichungen dürfen erst nach einer Duplikatprüfung als eigene Issues angelegt
-werden und müssen im [`R0-Blocker-Backlog`](../roadmap/R0_BLOCKER_BACKLOG.md)
-verlinkt werden.
+Der Governance-Prozessanteil ist erledigt; Issue #22 bleibt ausschließlich
+für die Branchschutz-/Ruleset-Restentscheidung geöffnet. Weitere eigenständige
+Abweichungen benötigen eine Duplikatprüfung und einen Eintrag im
+[`R0-Blocker-Backlog`](../roadmap/R0_BLOCKER_BACKLOG.md).

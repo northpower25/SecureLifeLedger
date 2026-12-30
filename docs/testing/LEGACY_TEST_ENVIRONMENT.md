@@ -88,6 +88,14 @@ Provider, Plattform und Python-ABI nicht passen. Es wird weder eine DLL
 ungeprüft kopiert noch auf Standardsqlite als verschlüsselte Speicherung
 zurückgegriffen.
 
+Der korrigierte Lauf
+[#52675543171](https://github.com/northpower25/SecureLifeLedger/actions/runs/52675543171)
+belegte beide Jobs auf demselben Commit `0c4346b` erfolgreich. Linux- und
+Windows-Artefakte wurden erzeugt. Der relevante Skript-, Toolchain- und
+Workflowstand wurde bis `main` `39a03f2` nicht verändert. Damit ist G0-08
+technisch bestanden; reale Hello-/TPM-/DPAPI-Hardwarefälle bleiben getrennt
+`NOT_RUN`.
+
 Windows Hello und hardwaregebundene Passkeys sind nicht allein durch einen
 gehosteten Runner nachgewiesen. Unter Daniel verbleiben diese manuellen Fälle:
 
@@ -114,10 +122,6 @@ Legacy-Stands prüft zusätzlich die Hashes seiner drei nativen
 Quellarchive.
 
 `action_required` an einem GitHub-Workflow bedeutet ausstehende
-Maintainer-Freigabe. Es ist weder `PASS` noch `FAIL`. Für PR #16 blieben
-[Legacy-Regression](https://github.com/northpower25/SecureLifeLedger/actions/runs/52610287615),
-[R0-Validierung](https://github.com/northpower25/SecureLifeLedger/actions/runs/52610287173)
-und [Secret-Scan](https://github.com/northpower25/SecureLifeLedger/actions/runs/52610287279)
-am Commit `c40b232` aus diesem Grund ohne gestartete Jobs. Erforderliche
-Folgeaktion ist die Maintainer-Freigabe der Workflows; erst danach gestartete
-Windows- und Linux-Läufe können als CI-Evidenz gelten.
+Maintainer-Freigabe und ist weder `PASS` noch `FAIL`. Die oben genannte
+abgeschlossene Regression ist davon unabhängig und enthält tatsächlich
+ausgeführte Linux- und Windows-Jobs.
