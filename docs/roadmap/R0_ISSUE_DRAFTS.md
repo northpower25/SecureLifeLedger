@@ -233,7 +233,7 @@ Gate G0-05, PR #12, Issue #8, Abschluss-PR #18 und `R0-G0-04-01`.
 
 ## `R0-G0-08-01` — [R0][G0-08][P0] Abgeschlossene Windows-Evidenz und Bootstrap-Sign-off dokumentieren
 
-**Status:** `NOT_CREATED`
+**Status:** `IN_PROGRESS` — [Issue #20](https://github.com/northpower25/SecureLifeLedger/issues/20), [PR #24](https://github.com/northpower25/SecureLifeLedger/pull/24)
 **Klassifikation:** `R0_BLOCKER`
 
 ### Problem und tatsächlicher Befund
@@ -257,6 +257,17 @@ Evidenz für den gemergten Stand.
 
 G0-08 bleibt `PARTIAL`; ohne abgeschlossenes Windows-Ergebnis und Sign-off ist
 der Gate-Nachweis nicht vollständig.
+
+### Diagnose und aktueller Stand
+
+Der fehlgeschlagene Hauptlauf zeigt, dass Build, CPython-ABI, Binding-Hash,
+Inventar und gepinnte OpenSSL-DLL bereits erfolgreich geprüft wurden. Der
+anschließende Funktionsnachweis importierte `sqlcipher3.dbapi2` jedoch direkt
+und umging damit `lifeledger.sqlcipher_driver`, der unter Windows die genau
+konfigurierte DLL mit `os.add_dll_directory` registriert. PR #24 stellt den
+Smoke-Test auf diesen isolierten Loader um und ergänzt eine Falschschlüssel-
+sowie Standard-`sqlite3`-Prüfung. Windows- und Linux-CI sowie der
+Maintainer-Sign-off bleiben bis zum Abschluss-Commit offen.
 
 ### Lösungsschritte
 
