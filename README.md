@@ -22,10 +22,6 @@ Geheimnisse einbringen.
 - [Legacy-Inventar](docs/migration/legacy-inventory.md) und
   [Migrationsmatrix](docs/migration/reuse-matrix.md)
 - [Roadmap](docs/roadmap/ROADMAP.md) und [Backlog](docs/roadmap/backlog.md)
-- [R0-Exit-Gate-Bericht](docs/roadmap/R0_EXIT_GATE_REPORT.md),
-  [R0-Blocker-Backlog](docs/roadmap/R0_BLOCKER_BACKLOG.md) und
-  [R1-Ausführungsplan](docs/roadmap/R1_EXECUTION_PLAN.md)
-- [Legacy-Migrationsmatrix](docs/migration/LEGACY_MIGRATION_MATRIX.md)
 - [Mitwirken](CONTRIBUTING.md), [Governance](GOVERNANCE.md) und
   [Sicherheitsmeldungen](SECURITY.md)
 
@@ -57,27 +53,14 @@ bleibt `BLOCKED`. Legacy-Code wird in R0 nicht übernommen.
 
 ## Prüfstand R0
 
-- Für diesen R0-Audit wurden interne Links der geänderten und neu verknüpften
-  Dokumente geprüft: keine fehlenden Ziele.
+- Lokal wurden 16 interne Links in README und Migrationsdokumenten geprüft:
+  keine fehlenden Ziele.
 - Während der Erstellung bestanden die YAML-Syntaxprüfung für sechs
   GitHub-Konfigurationen und der eingebettete Strukturvalidator; danach
   wurden noch Dokumente und Workflowdetails angepasst. Für Commit `8acd994`
   bestanden anschließend die GitHub-Push-Jobs für Struktur und Secret-Scan.
   Die Pull-Request-Läufe meldeten `action_required` ohne gestartete Jobs;
   insbesondere ist die PR-Abhängigkeitsprüfung noch nicht nachgewiesen.
-<<<<<<< HEAD
-- Die in der R0-PR vorhandenen GitHub-Workflows endeten mit `action_required`
-  und ohne gestartete Jobs. Erforderliche Maintainer-/Umgebungsfreigaben werden
-  nicht umgangen; die lokalen Prüfergebnisse und frühere erfolgreiche
-  `main`-Läufe bleiben getrennte Evidenz.
-- Der leere Rust-Workspace wurde mit Cargo validiert. Für den Legacy-Stand
-  `northpower25/LifeLedger@5b703d54` liefen nach isolierter Installation des
-  gepinnten SQLCipher3-Wheels die priorisierten Identity-, Passkey-,
-  Windows-Login- und Nostr-Sync-Testdateien mit **90 bestanden und 1
-  übersprungen** (Windows-DPAPI auf Linux). Der Standard-Test-Extra fehlte
-  zunächst `sqlcipher3`; dies bleibt ein Bootstrap-Blocker. Rust-Marmot-Tests,
-  echte Windows-Hardware und reale Relays wurden nicht ausgeführt.
-=======
 - Der Secret-Scan der Dokumente fand keine Secrets. Die CI-Actions benötigen
   GitHub-Zugriff; Dependency Review benötigt bei privaten Repositories
   gegebenenfalls GitHub Advanced Security.
@@ -98,4 +81,3 @@ Blocker, realen Folge-Issues und weiterhin nicht erstellten R1-Entwürfe sind im
 [`R0_ISSUE_DRAFTS.md`](docs/roadmap/R0_ISSUE_DRAFTS.md) dokumentiert. Der
 [R1-Ausführungsplan](docs/roadmap/R1_EXECUTION_PLAN.md) bestätigt, dass R1 noch
 nicht gestartet ist.
->>>>>>> refs/remotes/origin/main
