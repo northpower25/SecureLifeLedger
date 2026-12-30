@@ -240,9 +240,10 @@ Gate G0-05, PR #12, Issue #8, Abschluss-PR #18 und `R0-G0-04-01`.
 
 PR #16 stellte Bootstrap, negative Tests und Linux/Windows-Workflows bereit.
 Auf dem gemergten `main`-Commit `a13775a` war der Linux-Job von
-Lauf #52641724995 erfolgreich, während Windows zum Audit-Zeitpunkt lief. Ein
-Maintainer-Sign-off für G0-08 fehlt; historische `action_required`-Läufe sind
-keine Evidenz für den gemergten Stand.
+Lauf #52641724995 erfolgreich, während Windows beim Funktionsnachweis scheiterte:
+`ImportError: DLL load failed while importing _sqlite3`. Ein Maintainer-
+Sign-off für G0-08 fehlt; historische `action_required`-Läufe sind keine
+Evidenz für den gemergten Stand.
 
 ### Betroffene Komponenten
 
@@ -259,9 +260,9 @@ der Gate-Nachweis nicht vollständig.
 
 ### Lösungsschritte
 
-1. Ergebnis, Artefakte, Tests, Skips und Dauer des abgeschlossenen
-   Windows-/Linux-Laufs auswerten.
-2. Bei Abweichung reproduzieren und Fehler als eigenen Befund behandeln.
+1. Die native DLL-Abhängigkeit des Windows-SQLCipher-Bindings bestimmen.
+2. Den Windows-Bootstrap korrigieren und Ergebnis, Artefakte, Skips sowie Dauer
+   reproduzierbar nachweisen.
 3. Prüfungen am konkreten Abschluss-Commit erneut ausführen.
 4. Windows-Hardware-/Hello-Grenzen separat belassen und G0-08 datiert
    unterschreiben oder blockieren.

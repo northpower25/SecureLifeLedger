@@ -37,8 +37,11 @@ und
 [#52641724942](https://github.com/northpower25/SecureLifeLedger/actions/runs/52641724942)
 für `a13775a` endeten erfolgreich. Der Legacy-Lauf
 [#52641724995](https://github.com/northpower25/SecureLifeLedger/actions/runs/52641724995)
-hatte zum Prüfzeitpunkt Linux erfolgreich abgeschlossen; Windows lief noch.
-Ein laufender Job wird nicht als PASS gewertet.
+endete mit `failure`: Linux war erfolgreich, der Windows-Job scheiterte beim
+Import des SQLCipher-Bindings mit `ImportError: DLL load failed while importing
+_sqlite3: The specified module could not be found.`. Das bestätigt den
+Windows-Blocker; der Build-Hinweis allein wird nicht als Funktionsnachweis
+gewertet.
 
 ## Gate-Matrix
 
@@ -51,7 +54,7 @@ Ein laufender Job wird nicht als PASS gewertet.
 | G0-05 | Legacy-Herkunft, Rechte, Contributor-Provenienz und Abhängigkeiten | `BLOCKED` | [`LEGACY_MIGRATION_MATRIX.md`](../migration/LEGACY_MIGRATION_MATRIX.md), Inventar, SBOM-Bericht, Wiederverwendungsmatrix, PR #12, geschlossenes Issue #8 | Contributor-Rechteketten, externe Rechtevereinbarungen, vollständige Notices/Binaries und Rechtsfreigabe fehlen. Die technische Inventur ist kein rechtlich freigegebener Migrationsumfang. Unabhängige Security-Prüfung bleibt `PENDING INDEPENDENT REVIEW`. | Issue-Entwurf `R0-G0-05-01`; qualifizierte Rechtsprüfung und dauerhafte Kandidatenentscheidung. Security-Review ist vor einer Migration erforderlich, nicht als R0-Ablehnung aller technischen Evidenz umzudeuten. |
 | G0-06 | Architektur-, Modul- und Trust-Boundaries | `PASS` | [`system-overview.md`](../architecture/system-overview.md), [`trust-boundaries.md`](../architecture/trust-boundaries.md), [`module-boundaries.md`](../architecture/module-boundaries.md), [`data-flow.md`](../architecture/data-flow.md), ADRs 0005–0012 | Entwurf und Nichtimplementierung sind klar markiert. Vertrauensannahmen sind keine Sicherheitsgarantie. | Bei jeder späteren Architekturänderung betroffene Diagramme gemeinsam aktualisieren. |
 | G0-07 | Offene Sicherheitsentscheidungen sichtbar begrenzen | `PASS` | [`initial-threat-model.md`](../threat-model/initial-threat-model.md), ADR-Index, [`trust-boundaries.md`](../architecture/trust-boundaries.md), PR #11 | Kryptografie, Authentifizierung, Nostr/Marmot, Storage und Updates bleiben Proposed/offen; unabhängige Prüfung ist nicht erbracht. Das ist als R0-Risiko sichtbar, nicht als implementierter Schutz. | Betroffene R1-Kandidaten vor Übernahme einem eigenen Security-Review und Negativtests unterziehen. |
-| G0-08 | Reproduzierbarer Bootstrap und Legacy-Testumgebung | `PARTIAL` | [`BOOTSTRAP.md`](../development/BOOTSTRAP.md), [`TOOLCHAIN.md`](../development/TOOLCHAIN.md), [`LEGACY_TEST_ENVIRONMENT.md`](../testing/LEGACY_TEST_ENVIRONMENT.md), PR #16; `main`-Lauf #52641724995: Linux erfolgreich, Windows zum Prüfzeitpunkt laufend | Kein vollständiges, abgeschlossenes Windows-Ergebnis im Snapshot; kein Maintainer-Sign-off. Windows Hello und hardwaregebundene Passkeys bleiben manuell offen. | Issue-Entwurf `R0-G0-08-01`; abgeschlossenen Windows-Lauf, Artefakte und Einschränkungen an den Sign-off heften. Bei Windows-FAIL bleibt das Gate `BLOCKED`. |
+| G0-08 | Reproduzierbarer Bootstrap und Legacy-Testumgebung | `BLOCKED` | [`BOOTSTRAP.md`](../development/BOOTSTRAP.md), [`TOOLCHAIN.md`](../development/TOOLCHAIN.md), [`LEGACY_TEST_ENVIRONMENT.md`](../testing/LEGACY_TEST_ENVIRONMENT.md), PR #16; `main`-Lauf #52641724995: Linux `success`, Windows `failure` | Windows erreicht kein lauffähiges SQLCipher-Binding (`DLL load failed`); kein Maintainer-Sign-off. Windows Hello und hardwaregebundene Passkeys bleiben zusätzlich manuell offen. | Issue-Entwurf `R0-G0-08-01`; Windows-Abhängigkeit beheben, Lauf wiederholen und anschließend Artefakte/Einschränkungen signieren. |
 | G0-09 | CI am tatsächlich geprüften Commit | `PASS` | Foundation-Lauf #52641724964 und Secret-Scan #52641724942 auf `a13775a` bestanden; Workflows [`validate-repo.yml`](../../.github/workflows/validate-repo.yml), [`secret-scan.yml`](../../.github/workflows/secret-scan.yml) | PR #18 besitzt im Eröffnungsstand nur `action_required`; historische PR-Läufe werden deshalb nicht als aktuelle Abschlussprüfung ausgegeben. | Nach dem nächsten Commit die neue PR-CI vollständig abwarten und erneut dokumentieren. |
 | G0-10 | Mermaid- und Dokumentationsvalidierung | `PASS` | `npm run test:mermaid-validation`: 12/12 im lokalen Audit; Foundation-CI-Lauf #52641724964 auf `a13775a` erfolgreich; [`validate-mermaid.mjs`](../../scripts/validate-mermaid.mjs) | Lokale Umgebung verwendete Node 24.22.1; diese lokale Ausführung ersetzt die Node-22-CI nicht. | Nach Dokumentänderungen Validator erneut ausführen und PR-CI auf dem konkreten Head dokumentieren. |
 | G0-11 | R1-Migrations- und Testbereitschaft | `PARTIAL` | Referenzcommit fixiert; [`R1_EXECUTION_PLAN.md`](R1_EXECUTION_PLAN.md); isolierter Linux-/Windows-Legacy-Lauf technisch vorbereitet | Nostr/Marmot-Lifecycle-Baseline, Identity-/Passkey-/TOTP-/DPAPI-Testplanung, Windows-Skeleton und unabhängige Reviews sind nicht als bearbeitbare offene Issues angelegt. | R1-Issue-Entwürfe abarbeiten; kein R1-Start vor R0- und Kandidatenfreigabe. |
@@ -81,8 +84,8 @@ Ein laufender Job wird nicht als PASS gewertet.
 | `main` Foundation CI #52641724964 | `a13775a` | `success` | aktueller Nachweis für Bootstrap, Mermaid, Struktur und Cargo-Metadaten |
 | `main` Secret Scan #52641724942 | `a13775a` | `success` | aktueller Secret-Scan-Nachweis |
 | `main` Legacy CI #52641724995, Linux | `a13775a` | `success` | aktueller Linux-Nachweis; Details im Workflow-Artefakt |
-| `main` Legacy CI #52641724995, Windows | `a13775a` | `in_progress` im Snapshot | nicht als PASS verwenden |
-| PR #18 Foundation/Secret-Scan | `f7fe98d` | `action_required`, keine Jobs | keine PR-CI-Evidenz; nach Commit/Approval neu ausführen |
+| `main` Legacy CI #52641724995, Windows | `a13775a` | `failure` | `DLL load failed` beim SQLCipher-Funktionsnachweis; G0-08 blockiert |
+| PR #18 Foundation/Secret-Scan #52643936832/#52643936858 | `fae86fd` | `action_required`, keine Jobs | keine PR-CI-Evidenz; nach Maintainer-Freigabe am aktuellen Head neu ausführen |
 | lokaler Mermaid-Validator | Arbeitsbaum vor dieser Audit-Änderung | 12/12 Tests bestanden | lokale Zusatzprüfung; Node 24 statt gepinntem Node 22, daher nicht als CI-Nachweis |
 | lokaler Bootstrap-Test | Arbeitsbaum vor dieser Audit-Änderung | 12/12 Tests bestanden | lokale Zusatzprüfung; Node-Abweichung sichtbar |
 | `python scripts/validate_repository.py` | Arbeitsbaum vor dieser Audit-Änderung | `REPOSITORY: PASS` | aktuelle lokale Strukturprüfung |

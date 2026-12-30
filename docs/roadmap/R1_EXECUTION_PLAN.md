@@ -16,7 +16,7 @@ R0-Referenz: [`R0_EXIT_GATE_REPORT.md`](R0_EXIT_GATE_REPORT.md) und
 | Voraussetzung | Status | Prüfnachweis und Grenze | Erforderliche Folgeaktion |
 | --- | --- | --- | --- |
 | Fixierter Legacy-Referenzcommit | `R1_READY` | `northpower25/LifeLedger@5b703d54cab68a9f6ce818089e83441fe1c48a2e` in Inventar, Toolchain und Bootstrap gepinnt | Bei Änderung neuen Commit und Hash vollständig neu bewerten |
-| Isolierte Legacy-Testumgebung | `R1_READY` | [`LEGACY_TEST_ENVIRONMENT.md`](../testing/LEGACY_TEST_ENVIRONMENT.md), PR #16, Linux-CI auf `a13775a` erfolgreich; keine produktive Übernahme | Windows-Lauf und Artefakte des konkreten R0-Stands abschließen |
+| Isolierte Legacy-Testumgebung | `R1_BLOCKED` | [`LEGACY_TEST_ENVIRONMENT.md`](../testing/LEGACY_TEST_ENVIRONMENT.md), PR #16; Linux-CI auf `a13775a` erfolgreich, Windows scheiterte mit `DLL load failed` beim SQLCipher-Import | Windows-Abhängigkeit beheben und die vollständige Isolation auf demselben Stand erneut nachweisen |
 | Reproduzierbarer R0-Bootstrap | `R1_READY` | Foundation-CI #52641724964 auf `a13775a` erfolgreich; Toolchains gepinnt; negative Tests vorhanden | Ergebnisse am konkreten Abschluss-PR-Head wiederholen |
 | Isolierte Nostr/Marmot- und echte Relay-Umgebung | `R1_PLANNED` | Nur isolierte Legacy-Tests und dokumentierte Grenzen vorhanden; echte Multi-Geräte-/Relay-Baseline fehlt | Issue-Entwurf `R1-01` mit kontrollierter Umgebung und Negativfällen |
 | Sync-, Geräte-Lifecycle- und Konfliktregression | `R1_PLANNED` | Legacy-Fälle sind inventarisiert, aber keine R1-Baseline in diesem Repository eingerichtet | Offline, Widerruf, Wiederkopplung, Replay, Konflikte und Neustart als dauerhafte Matrix planen |

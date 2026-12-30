@@ -64,9 +64,9 @@ wird ausdrücklich keine erfundene Issue-Nummer oder URL angegeben.
 ## 5. Windows- und Bootstrap-Gate-Sign-off
 
 - **Issue/Entwurf:** `R0-G0-08-01`
-- **nächster konkreter Schritt:** abgeschlossenen Lauf #52641724995 auf
-  `a13775a` einschließlich Windows-Artefakt und Skips auswerten; danach am
-  aktuellen PR-Head wiederholen.
+- **nächster konkreter Schritt:** die Windows-Abhängigkeit des SQLCipher-
+  Bindings aus Lauf #52641724995 diagnostizieren und beheben, den Lauf auf
+  demselben Toolchain-Stand wiederholen und das aktualisierte Artifact prüfen.
 - **parallel bearbeitbar:** Ja, vollständig unabhängig von Rechtsfragen.
 - **erforderlicher Maintainer-Sign-off:** Ja.
 - **fehlender Nachweis:** abgeschlossenes Windows-Ergebnis, Artefaktbezug und
