@@ -58,6 +58,12 @@ fehlende unabhängige Prüfungen bleiben sichtbar.
 Die Entwicklungsfreigabe erlaubt weder den Einsatz mit echten schützenswerten
 Daten noch eine Aussage über Produktions- oder Sicherheitsreife.
 
+Die phasenbezogenen Freigaben sind gemäß ADR 0013 getrennt: R0-Entwicklungs-,
+R1-Test-, Legacy-Migrations- und Produktiv-/Distributionsfreigabe. Eine
+einzelne Freigabe überträgt sich nicht auf die nächste Phase. Insbesondere
+bleiben ungeklärte Legacy-Rechte, unabhängige Sicherheitsprüfungen und
+Distribution bis zu ihren jeweils eigenen Gates blockiert.
+
 ### Stufe B: Spätere Community- und Produktivphase
 
 Der Übergang in Stufe B erfolgt ausschließlich durch eine ausdrückliche
@@ -236,13 +242,13 @@ automatisch.
 
 ## GitHub-Branch-Protection und Rulesets
 
-Die GitHub-Branchauflistung meldete am 2026-12-30 für `main` den Wert
-`protected: false`. Der lesende Workflow-Abruf bestätigte aktive Workflows für
-Repository-Validierung, Secret-Scan und isolierte Legacy-Regression; das
-belegt nicht, dass diese als Pflichtchecks in einem Ruleset oder einer
-Branch-Protection-Regel konfiguriert sind. Die detaillierten Rulesets,
-Pflichtprüfungen, Review-Anforderungen und Administratorausnahmen waren mit
-den verfügbaren lesenden Rechten nicht nachprüfbar und bleiben `UNKNOWN`.
+Vor Aktivierung des Rulesets meldete die Branchauflistung für `main`
+`protected: false`. Am 2026-12-30 aktivierte Daniel das Repository-Ruleset
+`30867350`. Der aktuelle API-Nachweis zeigt `protected: true`,
+`enforcement: active`, Ziel `refs/heads/main`, PR-Pflicht, null erforderliche
+menschliche Approvals, die Pflichtchecks `validate`, `gitleaks` und
+`dependency-review`, strikte Branch-Aktualität, Force-Push- und Löschschutz
+sowie `bypass_actors: []`.
 
 Vor einer Verschärfung prüft ein berechtigter Repository-Administrator manuell:
 
@@ -254,16 +260,16 @@ Vor einer Verschärfung prüft ein berechtigter Repository-Administrator manuell
 5. Schutz vor Force-Push und Löschung;
 6. bewusst gesetzte Administratorausnahmen und ihre Dokumentation.
 
-Das praktische Zielmodell für die Solo-Maintainer-Phase ist: Änderungen nach
-Möglichkeit über Pull Requests, erfolgreiche für den Gegenstand relevante
-Pflichtchecks und anschließend der menschliche Merge durch Daniel. Da Daniel
+Das aktive Zielmodell für die Solo-Maintainer-Phase ist: Änderungen über
+Pull Requests, erfolgreiche Pflichtchecks und anschließend der menschliche
+Merge durch Daniel. Da Daniel
 einziger menschlicher Maintainer ist, darf die Konfiguration nicht zusätzlich
 eine fremde Approval-Instanz verlangen. Das fordert nicht, vorhandene Regeln
 zu umgehen; bewusst unbekannte oder technisch nicht verifizierbare Regeln
 bleiben sichtbar `UNKNOWN`, bis ein Berechtigter sie geprüft hat.
 
-Bis zur manuellen Prüfung dürfen weder Branch-Protection noch Rulesets als
-wirksam behauptet werden. Contributors umgehen keine vorhandenen Regeln.
+Das aktive Ruleset ist durch den API-Detail- und Effective-Rules-Nachweis
+`ACTIVE_VERIFIED`. Contributors umgehen keine vorhandenen Regeln.
 Schutzregelbefunde verwenden ausschließlich `ACTIVE_VERIFIED`,
 `RECOMMENDED_NOT_CONFIGURED`, `NOT_VERIFIABLE` oder `BLOCKED`; ein erreichter
 Workflow oder eine Codeowners-Datei beweist keine Pflichtregel. Einfachheitshalber

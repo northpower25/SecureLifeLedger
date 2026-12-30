@@ -10,6 +10,7 @@ REQUIRED = (
     "CODE_OF_CONDUCT.md",
     "CONTRIBUTING.md",
     "GOVERNANCE.md",
+    "LICENSE",
     "README.md",
     "SECURITY.md",
     ".github/CODEOWNERS",
@@ -63,6 +64,11 @@ def validate(root: Path = ROOT) -> list[str]:
     codeowners = root / ".github" / "CODEOWNERS"
     if codeowners.is_file() and "@northpower25" not in codeowners.read_text():
         errors.append(".github/CODEOWNERS benennt @northpower25 nicht.")
+    license_file = root / "LICENSE"
+    if license_file.is_file():
+        text = license_file.read_text(encoding="utf-8")
+        if "GNU AFFERO GENERAL PUBLIC LICENSE" not in text:
+            errors.append("LICENSE ist nicht der erwartete AGPL-3.0-Text.")
     return errors
 
 

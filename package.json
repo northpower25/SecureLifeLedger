@@ -1,6 +1,7 @@
 {
   "name": "securelifeledger-documentation-tools",
   "private": true,
+  "license": "AGPL-3.0-only",
   "packageManager": "npm@10.9.2",
   "scripts": {
     "test:bootstrap": "node --test scripts/bootstrap.test.mjs",

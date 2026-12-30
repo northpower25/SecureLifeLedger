@@ -3,7 +3,13 @@
 ## Status und Berechtigung
 
 **Die R0-Entwürfe sind realen GitHub-Issues zugeordnet. Die vier
-R1-Voraussetzungen bleiben `NOT_CREATED`.**
+R1-Voraussetzungen sind als #29, #30, #31 und #32 angelegt.**
+
+Die nachfolgenden Auftragsentwürfe bleiben als historische Arbeitsgrundlage
+erhalten. Wo sie ältere Status wie `R0_BLOCKER` oder `BLOCKED` nennen, ist deren
+heutige Bedeutung nach [ADR 0013](../adr/0013-r0-r1-lizenz-und-freigabephasen.md)
+maßgeblich: G0-04/G0-05 sind im R0-/R1-Isolationsscope erledigt; #21 hält
+ausschließlich die spätere Legacy-/Distributionsfreigabe offen.
 Die vorhandenen offenen und geschlossenen Issues sowie die PRs #6, #11, #12,
 #13, #15, #16, #18, #23 und #24 wurden auf Duplikate geprüft. Historische Issues #7–#10
 decken die ursprünglichen Arbeitspakete ab, sind aber geschlossen, obwohl
@@ -14,10 +20,8 @@ Die tatsächlichen Folge-Issues [#20](https://github.com/northpower25/SecureLife
 [#22](https://github.com/northpower25/SecureLifeLedger/issues/22) wurden anhand
 von Titel, Scope und Evidenz gegengeprüft. Issue #20 ersetzt den Windows-Entwurf;
 #21 fasst die eng gekoppelten G0-04/G0-05-Entwürfe zusammen; #22 ersetzt den
-Governance-Entwurf. Für die R1-Entwürfe war in der verfügbaren GitHub-
-Schnittstelle keine Issue-Mutationsoperation vorhanden. Daher wurde keine
-Rechteprüfung umgangen und keine Nummer erfunden. Zum Anlegen ist
-**`Issues: write`** erforderlich. Nach erfolgreichem Anlegen sind Nummer und URL im
+Governance-Entwurf. Die R1-Entwürfe wurden nach der Maintainer-Phasenpräzisierung
+angelegt. Ihre Nummern und URL stehen nun im
 [`R0_BLOCKER_BACKLOG.md`](R0_BLOCKER_BACKLOG.md) und
 [`R0_EXIT_GATE_REPORT.md`](R0_EXIT_GATE_REPORT.md) einzutragen.
 
@@ -25,7 +29,8 @@ Rechteprüfung umgangen und keine Nummer erfunden. Zum Anlegen ist
 
 ## `R0-G0-03-01` — [R0][G0-03][P0] Governance-Review und wirksame Repository-Regeln nachweisen
 
-**Status:** [#22](https://github.com/northpower25/SecureLifeLedger/issues/22), `IN PROGRESS`
+**Status:** [#22](https://github.com/northpower25/SecureLifeLedger/issues/22),
+`OPEN` nur für Branchschutz-/Ruleset-Restentscheidung
 **Klassifikation:** `R0_BLOCKER`
 
 ### Problem und tatsächlicher Befund
@@ -83,8 +88,9 @@ R0-Gate-Bericht, Abschluss-PR #18, PR #11 und Issue #7.
 
 ## `R0-G0-04-01` — [R0][G0-04][P0] Bedingte Lizenzstrategie qualifiziert rechtlich prüfen
 
-**Status:** `CREATED` im gemeinsamen Rechtsprüfungs-Issue
-[#21](https://github.com/northpower25/SecureLifeLedger/issues/21)
+**Status:** `OPEN` im gemeinsamen Rechtsprüfungs-Issue
+[#21](https://github.com/northpower25/SecureLifeLedger/issues/21), jetzt
+späteres Legacy-/Distributionsgate
 **Klassifikation:** `R0_BLOCKER`
 
 ### Problem und tatsächlicher Befund
@@ -136,8 +142,9 @@ Gate G0-04, `G0-04-LIC-001-v1`, Abschluss-PR #18, PR #15 und Issue #9.
 
 ## `R0-G0-04-02` — [R0][G0-04][P0] Lizenz, SPDX und Notices nach Rechtsprüfung implementieren
 
-**Status:** `CREATED` im gemeinsamen Rechtsprüfungs-Issue
-[#21](https://github.com/northpower25/SecureLifeLedger/issues/21)
+**Status:** `OPEN` im gemeinsamen Rechtsprüfungs-Issue
+[#21](https://github.com/northpower25/SecureLifeLedger/issues/21), jetzt
+auf späteren SDK-/Artefakt-/Distributionsscope begrenzt
 **Klassifikation:** `R0_BLOCKER`
 
 ### Problem und tatsächlicher Befund
@@ -188,8 +195,9 @@ bestätigt Scope und PR; die Rechtsprüfung übernimmt die Stelle aus
 
 ## `R0-G0-05-01` — [R0][G0-05][P0] Legacy-Rechtekette und Contributor-Provenienz abschließen
 
-**Status:** `CREATED` im gemeinsamen Rechtsprüfungs-Issue
-[#21](https://github.com/northpower25/SecureLifeLedger/issues/21)
+**Status:** `OPEN` im gemeinsamen Rechtsprüfungs-Issue
+[#21](https://github.com/northpower25/SecureLifeLedger/issues/21), Rechte
+bleiben vor produktiver Legacy-Übernahme blockiert
 **Klassifikation:** `R0_BLOCKER`
 
 ### Problem und tatsächlicher Befund
@@ -244,7 +252,7 @@ Gate G0-05, PR #12, Issue #8, Abschluss-PR #18 und `R0-G0-04-01`.
 
 ## `R0-G0-08-01` — [R0][G0-08][P0] Abgeschlossene Windows-Evidenz und Bootstrap-Nachweise dokumentieren
 
-**Status:** `IN_PROGRESS` — [Issue #20](https://github.com/northpower25/SecureLifeLedger/issues/20), [PR #24](https://github.com/northpower25/SecureLifeLedger/pull/24)
+**Status:** `CLOSED` — [Issue #20](https://github.com/northpower25/SecureLifeLedger/issues/20), [PR #24](https://github.com/northpower25/SecureLifeLedger/pull/24), Lauf #52675543171
 **Klassifikation:** `R0_BLOCKER`
 
 ### Problem und tatsächlicher Befund
@@ -311,7 +319,7 @@ Gate G0-08, Lauf #52641724995, PR #16, Issue #10 und Abschluss-PR #18.
 
 ## `R1-01` — [R1][P0] Isolierte Nostr/Marmot- und Geräte-Lifecycle-Regressionsbasis erstellen
 
-**Status:** `NOT_CREATED`
+**Status:** [#32](https://github.com/northpower25/SecureLifeLedger/issues/32), `OPEN`
 **Klassifikation:** `R1_PREREQUISITE`
 
 ### Problem und tatsächlicher Befund
@@ -360,7 +368,7 @@ G0-05/G0-11, PR #12/#16, R1-Ausführungsplan, Abschluss-PR #18.
 
 ## `R1-02` — [R1][P0] Identity-, Passkey-, TOTP-, Windows-Hello- und DPAPI-Testplanung festlegen
 
-**Status:** `NOT_CREATED`
+**Status:** [#29](https://github.com/northpower25/SecureLifeLedger/issues/29), `OPEN`
 **Klassifikation:** `R1_PREREQUISITE`
 
 ### Problem und tatsächlicher Befund
@@ -408,7 +416,7 @@ G0-05/G0-08/G0-11, PR #12/#16, Issue #10 und Abschluss-PR #18.
 
 ## `R1-03` — [R1][P1] Baubares Windows-Skeleton und Toolchain abgrenzen
 
-**Status:** `NOT_CREATED`
+**Status:** [#31](https://github.com/northpower25/SecureLifeLedger/issues/31), `OPEN`
 **Klassifikation:** `R1_PREREQUISITE`
 
 ### Problem und tatsächlicher Befund
@@ -456,7 +464,7 @@ R1-Plan, ROADMAP, G0-08, PR #16 und Abschluss-PR #18.
 
 ## `R1-04` — [R1][P0] Unabhängigen Security-Review für Migrationskandidaten definieren
 
-**Status:** `NOT_CREATED`
+**Status:** [#30](https://github.com/northpower25/SecureLifeLedger/issues/30), `OPEN`
 **Klassifikation:** `R1_PREREQUISITE`
 
 ### Problem und tatsächlicher Befund

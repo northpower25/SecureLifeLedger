@@ -3,13 +3,17 @@
 ## Status
 
 Mit `G0-04-LIC-001-v1` ist die Produktstrategie für den eigenen
-SecureLifeLedger-Core bedingt auf `AGPL-3.0-only` festgelegt. Die
-Dokumentationslizenz, die endgültige SDK-Lizenz und die Lizenzfreigabe sind
-nicht entschieden oder nicht genehmigt. Dieses Dokument ist keine
-Rechtsberatung. Es ist keine `LICENSE`-Datei vorhanden oder durch dieses
-Dokument gemeint. Bis zur abschließenden Freigabe darf das Repository keine
-der genannten Lizenzen als tatsächlich umgesetzte Projektlizenz ausgeben oder
-einen projektweiten SPDX-Lizenzidentifikator festsetzen.
+SecureLifeLedger-Core bedingt auf `AGPL-3.0-only` festgelegt. ADR 0013 trennt
+heute die R0-Entwicklungs- und R1-Testfreigabe von späterer Legacy-, Migrations-
+und Distributionfreigabe. Die Root-`LICENSE` und Paket-/Workspace-SPDX gelten
+für eigenentwickelten Software-, Konfigurations- und Automationsinhalt, nicht
+für fremden oder Legacy-Code und nicht als vorweggenommene Dokumentlizenz.
+Die Dokumentationslizenz, die endgültige SDK-Lizenz und die öffentliche
+Lizenz-/Artefaktfreigabe sind weiter nicht genehmigt.
+
+Dieses Dokument ist keine Rechtsberatung. Eine qualifizierte Prüfung bleibt
+vor relevanter produktiver Legacy-Übernahme oder öffentlicher Distribution
+`REQUIRED – PENDING`.
 
 Maintainer sollen vor einer Entscheidung tatsächliche Verwendungs- und
 Verteilungsmodelle, Beiträge und vorhandene Rechte prüfen und bei Bedarf
@@ -22,8 +26,10 @@ Der versionierte Nachweis ist die
 [Lizenz- und Verteilungsentscheidung](../governance/g0-04-license-decision.md).
 Sie legt `AGPL-3.0-only` für den eigenen Core mit Status `CONDITIONAL` fest,
 führt `Apache-2.0` für ein unabhängig entwickeltes SDK als bevorzugte Strategie
-und hält die qualifizierte Rechtsprüfung auf `REQUIRED – PENDING`. G0-04 sowie
-ungeklärte Legacy-Übernahmen bleiben `BLOCKED`.
+und hält die qualifizierte Rechtsprüfung für Übernahme und Distribution auf
+`REQUIRED – PENDING`. Der abgegrenzte R0-Lizenzteil ist nach ADR 0013
+technisch erfüllt; das aggregierte G0-04 bleibt `PARTIAL`, weil ungeklärte
+Legacy-Übernahmen und Verteilungen `BLOCKED` sind.
 
 Die komponentenbezogenen Rechteketten, Verteilungsfragen, Prüferartefakte und
 die fail-closed-Freigabematrix sind im
@@ -62,10 +68,10 @@ Lizenztext und die konkreten Umstände.
   Herkunft, Hinweise und Kompatibilität mit einer späteren Projektlizenz zu
   erfassen. Keine Komponente allein aufgrund einer ähnlichen Bezeichnung oder
   einer automatischen Scanner-Meldung als freigegeben ansehen.
-- **Beiträge:** Bis zur Lizenzentscheidung dürfen Beiträge nicht mit einem
-  noch unbestätigten SPDX-Identifier oder einer erfundenen Lizenzfreigabe
-  versehen werden. Rechte an vorgeschlagenen Inhalten müssen nachvollziehbar
-  sein; bei Unsicherheit vor dem Einreichen mit Maintainer abstimmen.
+- **Beiträge:** Beiträge zum eigenentwickelten Repository-Inhalt verwenden
+  `AGPL-3.0-only`. Rechte an vorgeschlagenen Inhalten müssen nachvollziehbar
+  sein; fremder oder Legacy-Code darf nicht als eigenentwickelter Code markiert
+  werden. Bei Unsicherheit ist vor dem Einreichen der Maintainer einzubeziehen.
 
 ## Vorgehen zur Entscheidung
 

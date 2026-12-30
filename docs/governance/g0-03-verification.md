@@ -2,7 +2,7 @@
 
 ## Ergebnis und Prüfstand
 
-**Gesamtstatus: `BLOCKED`.**
+**Historischer Status am Stand `69548da`: `BLOCKED`.**
 
 Diese Verifikation prüft den gemergten `main`-Stand
 [`69548dad5410da01fbd56466934c18aa67930f5d`](https://github.com/northpower25/SecureLifeLedger/commit/69548dad5410da01fbd56466934c18aa67930f5d)
@@ -15,6 +15,21 @@ korrekt beschrieben: Daniel entscheidet als menschlicher Maintainer, Copilot
 bereitet Analyse und Evidenz vor. CODEOWNERS benennt ausschließlich
 [`@northpower25`](../../.github/CODEOWNERS). Copilot bleibt kein unabhängiger
 menschlicher Reviewer.
+
+## Folgebewertung vom 30.12.2026
+
+Der Prozessanteil von G0-03 ist im aktuellen Solo-Maintainer-Modell `PASS`.
+PR #26 und PR #28 wurden durch `@northpower25` in `main` gemergt; `GOVERNANCE.md`
+verlangt für normale
+Entwicklungs-PRs genau diesen menschlichen Merge. Ein zweiter menschlicher
+Reviewer ist weder vorhanden noch für diesen R0-Scope erforderlich.
+
+Vor Einrichtung des Rulesets lautete der klassische Branch-Status
+`protected: false`. Dieser Befund ist historisch. Daniel aktivierte danach
+Ruleset `30867350`; der aktuelle Branch meldet `protected: true`. Die
+klassische Branch-Protection-Konfiguration bleibt separat leer, wird aber durch
+das aktive Ruleset ersetzt. Ein zweiter menschlicher Reviewer ist weiterhin
+nicht vorgesehen.
 
 ## Tatsächliche Nachweise
 
@@ -88,20 +103,24 @@ flowchart LR
 
 ## GitHub-Schutzregeln
 
-Die lesbare Branch-Liste meldete am 30.12.2026 für `main` eindeutig
-`protected: false`. Rulesets und deren effektive Regeln sind über den
-verfügbaren lesenden API-Umfang nicht verifizierbar.
+Vor der manuellen Einrichtung meldete die Branch-Liste am 30.12.2026
+`protected: false`. Seit Ruleset `30867350` ist der aktuelle Branchschutz über
+den effektiven Rules-API-Endpunkt verifizierbar und `main protected: true`.
 
 | Prüfgegenstand | Klassifikation | Beleg und Folge |
 | --- | --- | --- |
-| Klassische Branch Protection von `main` | `RECOMMENDED_NOT_CONFIGURED` | API-Branch-Befund `protected: false`; klassischer PR-/Review-/Pushschutz ist nicht eingerichtet. |
-| Rulesets für `main` | `NOT_VERIFIABLE` | Keine mit den verfügbaren Rechten verifizierte Ruleset-Antwort. Daraus darf nicht auf „keine“ oder „aktive“ Rules geschlossen werden. |
-| Required Status Checks | `NOT_VERIFIABLE` | Workflowdateien belegen angebotene Checks, nicht deren Pflichtstatus. |
-| Required Reviews und Up-to-date-Branch-Regel | `NOT_VERIFIABLE` | Kein belastbarer administrativer Nachweis über den lesenden API-Umfang. |
-| Force-Push-/Löschschutz und Bypass-Ausnahmen | `NOT_VERIFIABLE` | Wirksame Regeln und Ausnahmen sind nicht sichtbar belegt. |
-| Wirksame G0-03-Schutzwirkung insgesamt | `BLOCKED` | Ohne administrative Bestätigung darf keine Durchsetzung als aktiv behauptet werden. |
+| Klassische Branch Protection von `main` | `RECOMMENDED_NOT_CONFIGURED` | Die klassische Konfiguration bleibt leer; der Schutz wird durch das aktive Repository-Ruleset umgesetzt. |
+| Ruleset für `main` | `ACTIVE_VERIFIED` | Ruleset `30867350`, `enforcement: active`, Ziel `refs/heads/main`. |
+| Required Status Checks | `ACTIVE_VERIFIED` | `validate`, `gitleaks`, `dependency-review`; strikte Branch-Aktualität. |
+| PR- und Reviewregeln | `ACTIVE_VERIFIED` | PR-Pflicht, null erforderliche Approvals, Thread-Auflösung. |
+| Force-Push-/Löschschutz und Bypass | `ACTIVE_VERIFIED` | `non_fast_forward`, `deletion`, `bypass_actors: []`. |
+| Wirksame G0-03-Schutzwirkung insgesamt | `ACTIVE_VERIFIED` | Aktiver effektiver Ruleset-Nachweis; post-Aktivierungs-PR-CI folgt als Wirksamkeitstest. |
 
 ### Manuelle Prüfliste für Daniel
+
+Die exakte, aktuelle Konfigurationsanleitung mit den Required-Check-Namen und
+den API-Verifikationsbefehlen steht in
+[`main-ruleset-solo-maintainer.md`](main-ruleset-solo-maintainer.md).
 
 Ein berechtigter Administrator dokumentiert Prüfdatum, Prüfer, Zielbranch,
 Regel-/Ruleset-Namen sowie Links oder Screenshots:
@@ -125,13 +144,14 @@ Regel-/Ruleset-Namen sowie Links oder Screenshots:
 
 ## Gate-Entscheidung für G0-03
 
-Die Dokumentationsanforderungen sind vorbereitet, aber der menschliche
-Entscheidungsnachweis und die administrative Schutzregelverifikation fehlen.
-G0-03 bleibt daher `BLOCKED`. Nach Durchführung der manuellen Prüfung kann
-Daniel die [R0-Maintainer-Sign-off-Vorlage](r0-maintainer-signoff-template.md)
-ausfüllen. Copilot darf die Entscheidung weder vorwegnehmen noch ausfüllen.
+Die Dokumentationsanforderungen und der menschliche Governance-Merge sind
+vorhanden. Daniel aktivierte außerdem das Repository-Ruleset `30867350`.
+Der API-Nachweis zeigt `enforcement: active`, nur Ziel `main`,
+Required Checks `validate`, `gitleaks`, `dependency-review`, strikte
+Branch-Aktualität, `non_fast_forward`, `deletion` und `bypass_actors: []`.
+`main` meldet seither `protected: true`. G0-03 ist damit im R0-Scope `PASS`.
 
-Issue #22 ist der aktuelle deduplizierte Blocker. Weitere eigenständige
-Abweichungen dürfen erst nach einer Duplikatprüfung als eigene Issues angelegt
-werden und müssen im [`R0-Blocker-Backlog`](../roadmap/R0_BLOCKER_BACKLOG.md)
-verlinkt werden.
+Der Governance-Prozessanteil ist erledigt; Issue #22 bleibt ausschließlich
+für die Branchschutz-/Ruleset-Restentscheidung geöffnet. Weitere eigenständige
+Abweichungen benötigen eine Duplikatprüfung und einen Eintrag im
+[`R0-Blocker-Backlog`](../roadmap/R0_BLOCKER_BACKLOG.md).
