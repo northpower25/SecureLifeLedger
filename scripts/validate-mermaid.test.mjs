@@ -1,10 +1,15 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { extractMermaidBlocks, formatFailure, validateFile } from "./validate-mermaid.mjs";
+import {
+  extractMermaidBlocks,
+  formatFailure,
+  resolveMarkdownFiles,
+  validateFile,
+} from "./validate-mermaid.mjs";
 
 const projectRoot = new URL("..", import.meta.url).pathname;
 
@@ -27,6 +32,18 @@ function requireValidRendering(source) {
     return result;
   });
 }
+
+test("ignoriert lokale Bootstrap-Artefakte bei der Dokumentensuche", () => {
+  const directory = mkdtempSync(join(tmpdir(), "securelifeledger-mermaid-ignore-"));
+  try {
+    mkdirSync(join(directory, ".bootstrap"));
+    writeFileSync(join(directory, "project.md"), "");
+    writeFileSync(join(directory, ".bootstrap", "legacy.md"), "");
+    assert.deepEqual(resolveMarkdownFiles([], directory), [join(directory, "project.md")]);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
 
 test("validiert ein gültiges Flowchart", () => {
   const result = requireValidRendering("```mermaid\nflowchart LR\n  A --> B\n```\n");

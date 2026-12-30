@@ -13,11 +13,33 @@ concurrency:
 
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12.3"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22.13.0"
+          cache: npm
+
+      - name: Set up Rust
+        shell: bash
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal
+          rustup default 1.100.1
+
+      - name: Run reproducible R0 bootstrap
+        run: python scripts/bootstrap.py
 
       - name: Validate YAML, Markdown, structure, and action pins
         run: |
@@ -61,7 +83,10 @@ jobs:
           yaml_files = (Dir.glob(".github/**/*.{yml,yaml}") + [".github/dependabot.yml"]).uniq
           yaml_files.each { |path| YAML.parse_file(path) }
 
-          markdown_files = (Dir.glob("**/*.md") + Dir.glob(".github/**/*.md")).uniq
+          ignored_roots = %w[node_modules/ target/ dist/ .bootstrap/]
+          markdown_files = (Dir.glob("**/*.md") + Dir.glob(".github/**/*.md"))
+            .uniq
+            .reject { |path| ignored_roots.any? { |root| path.start_with?(root) } }
           markdown_files.each do |path|
             text = File.read(path)
             abort "#{path} is empty" if text.strip.empty?
@@ -89,7 +114,6 @@ jobs:
     permissions:
       contents: read
     steps:
-      # Requires the GitHub dependency graph; R0 has no application manifests or lockfiles yet.
       # Private repositories need GitHub Advanced Security for this API-backed review.
       - name: Review dependency changes
         uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec

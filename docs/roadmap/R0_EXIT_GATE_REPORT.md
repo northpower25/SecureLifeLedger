@@ -87,6 +87,58 @@ in einer separaten kleinen PR.
 R0 bleibt blockiert, bis alle Exit-Gates erfüllt und durch den menschlichen
 Maintainer ausdrücklich freigegeben sind.
 
+## G0-08: Reproduzierbarer Bootstrap und Legacy-Testumgebung
+
+**Technischer Zwischenstand:** `READY FOR MAINTAINER REVIEW` ist nur nach
+nachgewiesenen erfolgreichen Linux- und Windows-CI-Läufen des konkreten
+PR-Stands zulässig. Bis dahin bleibt der technische Gate-Status
+`BLOCKED – WINDOWS/CI EVIDENCE PENDING`.
+
+Der neue R0-Pfad pinnt Node, npm, Python und Rust, führt `npm ci`, negative
+Bootstrap-Tests, Mermaid- und Repository-Prüfungen sowie Cargo-Metadaten aus.
+Der Legacy-Pfad lädt ausschließlich den festgelegten Referenzcommit, prüft den
+Quellarchiv-Hash, baut in einer lokalen venv und führt die priorisierten Tests
+aus. Ein Import reicht nicht: Version, OpenSSL-Provider, Native-Binding-Hash
+und ein tatsächlich verschlüsselter Datei-Roundtrip werden geprüft.
+
+Nachweise und Grenzen:
+
+- [Bootstrap-Anleitung](../development/BOOTSTRAP.md)
+- [Toolchain-Pins](../development/TOOLCHAIN.md)
+- [isolierte Legacy-Testumgebung](../testing/LEGACY_TEST_ENVIRONMENT.md)
+- [R1-Übergang](R1_EXECUTION_PLAN.md)
+
+Die historischen 90 bzw. 323 erfolgreichen Tests sind keine aktuelle Aussage
+über diesen neuen Testumfang. Skips, Hardwaregrenzen und alle Fehlschläge
+müssen aus den JUnit-CI-Artefakten übernommen werden. Windows Hello und
+hardwaregebundene Passkeys bleiben manuell `NOT_RUN`.
+
+Der lokale Linux-Clean-Run vom 2026-12-29 bestand mit Node 22.13.0, npm 10.9.2,
+Python 3.12.3 und Rust 1.100.1. Elf negative Bootstrap-Tests, zwölf
+Mermaid-Validator-Tests und 19 Diagramme in 47 Markdown-Dateien bestanden;
+`package-lock.json` blieb bei Wiederholung unverändert. Der leere Cargo-
+Workspace lieferte gültige Metadaten.
+
+Der isolierte Linux-Legacy-Lauf erreichte **90 PASS, 0 FAIL, 1 SKIP** in
+177,893 Sekunden. Der einzige Skip ist der Windows-DPAPI-Test
+`test_identity_state_uses_windows_user_protection`. SQLCipher 4.17.0,
+`sqlcipher3 0.6.3` und OpenSSL 3.0.13 bestanden den Binding-, Provider-,
+Inventar- und Datei-Verschlüsselungsnachweis. PEP 668 trat nicht auf, da alle
+Python-Installation in der lokalen venv stattfand.
+
+Die PR-Workflows
+[`52610287615`](https://github.com/northpower25/SecureLifeLedger/actions/runs/52610287615),
+[`52610287173`](https://github.com/northpower25/SecureLifeLedger/actions/runs/52610287173)
+und
+[`52610287279`](https://github.com/northpower25/SecureLifeLedger/actions/runs/52610287279)
+endeten für Commit `c40b232` ohne gestartete Jobs mit `action_required`.
+Das ist ausstehende Maintainer-Freigabe und weder PASS noch FAIL. Windows-CI
+und aktuelle PR-CI bleiben daher als Folgeschritt offen.
+
+G0-08 darf auf `PASS` nur durch Daniels Sign-off gesetzt werden. Bestandene
+CI, Copilot-Prüfungen oder dieser Bericht sind weder Gate-, Sicherheits- noch
+Lizenzfreigabe.
+
 ## Erforderlicher menschlicher Sign-off
 
 - **Name / GitHub-Kennung:**

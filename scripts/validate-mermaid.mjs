@@ -7,7 +7,7 @@ import { basename, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import MarkdownIt from "markdown-it";
 
-const ignoredDirectories = new Set([".git", "node_modules"]);
+const ignoredDirectories = new Set([".git", ".bootstrap", "node_modules", "dist", "target"]);
 const exampleMarkers = new Set(["beispiel", "example", "sample", "skip-validation"]);
 
 function isExampleFence(info, precedingLines) {

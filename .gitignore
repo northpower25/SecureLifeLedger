@@ -11,3 +11,8 @@ Thumbs.db
 target/
 node_modules/
 dist/
+
+# Reproduzierbare, isolierte Bootstrap-Arbeitsstände.
+.bootstrap/
+__pycache__/
+*.pyc
