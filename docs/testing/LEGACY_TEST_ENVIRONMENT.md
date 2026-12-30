@@ -58,7 +58,9 @@ Bewertung und Zustandsdefinition steht in
 JUnit-Nachweise liegen lokal unter
 `.bootstrap/legacy/legacy-tests.xml`; der technische und plattformbezogene
 Verlauf steht in `legacy-summary.json`, die je Test-ID bewertete Evidenz in
-`identity-regression.json`. Nur tatsächlich ausgeführte Tests sind
+`identity-regression.json` und `nostr-lifecycle-regression.json`. Die
+SYNC-/DEV-Zuordnung steht in
+[`NOSTR_LIFECYCLE_TEST_MATRIX.md`](NOSTR_LIFECYCLE_TEST_MATRIX.md). Nur tatsächlich ausgeführte Tests sind
 `PASS` oder `FAIL`. `SKIP` braucht den von pytest gemeldeten Plattformgrund.
 Fehlende Pflichtabhängigkeiten oder fehlendes SQLCipher sind `BLOCKED`, niemals
 `SKIP` und niemals ein Ersatz durch unverschlüsseltes SQLite.

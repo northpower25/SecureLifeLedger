@@ -207,6 +207,48 @@ assert by_id["HELLO-001"]["status"] == "NOT_RUN"
   assert.equal(result.status, 0, result.stderr);
 });
 
+test("Nostr-/Lifecycle-Matrix bindet alle SYNC- und DEV-Fälle", () => {
+  const script = `
+import sys
+sys.path.insert(0, ${JSON.stringify(join(repository, "scripts"))})
+import legacy_bootstrap as legacy
+manifest = legacy.load_nostr_manifest()
+ids = {case["id"] for case in manifest["cases"]}
+assert ids == {*(f"SYNC-{number:03d}" for number in range(1, 9)),
+               *(f"DEV-{number:03d}" for number in range(1, 9))}
+assert manifest["pytest_selections"] == ["backend/tests/test_nostr_sync.py"]
+`;
+  const result = spawnSync(python, ["-c", script], { encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr);
+});
+
+test("Nostr-Report kennzeichnet unsichere Altsemantik als FAIL", () => {
+  const script = `
+import sys
+import tempfile
+from pathlib import Path
+sys.path.insert(0, ${JSON.stringify(join(repository, "scripts"))})
+import legacy_bootstrap as legacy
+manifest = legacy.load_nostr_manifest()
+with tempfile.TemporaryDirectory() as directory:
+    junit = Path(directory) / "tests.xml"
+    junit.write_text("""
+<testsuites><testsuite>
+  <testcase classname="tests.test_nostr_sync"
+    name="test_unknown_lifeledger_transport_kind_is_ignored_not_rejected"/>
+</testsuite></testsuites>
+""", encoding="utf-8")
+    report = legacy.nostr_matrix_report(
+        manifest, junit, "linux", manifest["legacy_commit"]
+    )
+by_id = {case["id"]: case for case in report["cases"]}
+assert by_id["SYNC-008"]["status"] == "FAIL"
+assert by_id["SYNC-006"]["status"] == "NOT_RUN"
+`;
+  const result = spawnSync(python, ["-c", script], { encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr);
+});
+
 test("fehlender Windows-DLL-Ladepfad beendet den Funktionsnachweis", () => {
   const script = `
 import subprocess
