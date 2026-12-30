@@ -332,6 +332,24 @@ bootstrapTest("fehlendes SQLCipher-Binding wird nicht übersprungen", (t) => {
   assert.match(result.stderr, /sqlcipher3|No module named/);
 });
 
+test("Windows-Only-Preflight registriert die gepinnte Crypto-DLL", () => {
+  const script = `
+import sys
+from unittest.mock import patch
+sys.path.insert(0, ${JSON.stringify(join(repository, "scripts"))})
+import legacy_bootstrap as legacy
+with patch.object(legacy.sys, "executable", "python"), \\
+     patch.object(legacy, "load_toolchain", return_value={"legacy": {"archive_sha256": "0" * 64}}), \\
+     patch.object(legacy.subprocess, "run") as run:
+    assert legacy.main(["--toolchain-file", "toolchain.json", "--verify-sqlcipher-only"]) == 0
+probe = run.call_args.args[0][-1]
+assert "os.add_dll_directory" in probe
+assert 'LIFELEDGER_SQLCIPHER_CRYPTO_DLL' in probe
+`;
+  const result = spawnSync(python, ["-c", script], { encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr);
+});
+
 bootstrapTest("fehlgeschlagene Dependency-Installation beendet den Bootstrap sichtbar", (t) => {
   const context = fixture();
   t.after(context.cleanup);

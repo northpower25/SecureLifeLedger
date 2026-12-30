@@ -337,6 +337,19 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.verify_sqlcipher_only:
             probe = r"""
+import os
+import sys
+from pathlib import Path
+
+if sys.platform == "win32":
+    runtime = os.environ.get("LIFELEDGER_SQLCIPHER_CRYPTO_DLL")
+    if not runtime:
+        raise SystemExit("LIFELEDGER_SQLCIPHER_CRYPTO_DLL fehlt.")
+    runtime_path = Path(runtime).resolve()
+    if not runtime_path.is_file():
+        raise SystemExit("Die konfigurierte SQLCipher-Crypto-DLL fehlt.")
+    os.add_dll_directory(str(runtime_path.parent))
+
 from sqlcipher3 import dbapi2
 connection = dbapi2.connect(":memory:")
 try:
