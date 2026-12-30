@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "legacy_commit": "5b703d54cab68a9f6ce818089e83441fe1c48a2e",
+  "pytest_selections": [
+    "backend/tests/test_nostr_sync.py"
+  ],
+  "cases": [
+    {
+      "id": "SYNC-001",
+      "title": "Zwei-Geräte-Synchronisation",
+      "test_patterns": ["test_patient_changes_sync_between_two_devices", "test_encrypted_document_syncs_between_approved_causal_devices"],
+      "expected": "Autorisierte synthetische Änderungen erreichen das freigegebene Zweitgerät."
+    },
+    {
+      "id": "SYNC-002",
+      "title": "Offline-Betrieb und Wiederverbindung",
+      "test_patterns": ["test_unpublished_patient_event_is_reported_and_retried", "test_local_patient_change_is_rolled_back_if_sync_outbox_fails"],
+      "expected": "Fehler bleiben sichtbar und ausstehende Outbox-Ereignisse werden kontrolliert wiederaufgenommen."
+    },
+    {
+      "id": "SYNC-003",
+      "title": "Doppelte Events",
+      "test_patterns": ["test_duplicate_import_event_does_not_remain_rejected", "test_synthetic_chat_is_queued_and_received_once"],
+      "expected": "Erneute Zustellung erzeugt keine doppelte fachliche Änderung."
+    },
+    {
+      "id": "SYNC-004",
+      "title": "Replay alter Events",
+      "test_patterns": ["test_historical_self_revocation_does_not_override_recent_reapproval", "test_pairing_reinvites_existing_epoch_reapproves_and_replays"],
+      "expected": "Alte Zustände überschreiben keine neueren Freigaben."
+    },
+    {
+      "id": "SYNC-005",
+      "title": "Manipulierte Events",
+      "test_patterns": ["test_invalid_or_non_synthetic_events_are_rejected", "test_pairing_invite_rejects_tampered_or_stale_signed_offer"],
+      "expected": "Ungültige oder manipulierte synthetische Ereignisse werden nicht angewendet."
+    },
+    {
+      "id": "SYNC-006",
+      "title": "Konkurrierende Änderungen",
+      "test_patterns": [],
+      "expected": "Das beobachtete Konfliktverhalten wird aus dem Legacy-Testlauf berichtet; kein neues Konfliktmodell wird eingeführt.",
+      "notes": "Ein eigenständiger deterministischer Konfliktvektor ist im Referenztest nicht belegt."
+    },
+    {
+      "id": "SYNC-007",
+      "title": "Neustart während der Synchronisation",
+      "test_patterns": ["test_pairing_resumes_when_marmot_already_has_member", "test_rotated_epoch_exposes_resumed_invite_without_new_marmot_leaf"],
+      "expected": "Wiederaufnahme vermeidet unkontrollierte Duplikate."
+    },
+    {
+      "id": "SYNC-008",
+      "title": "Unbekannte Protokoll- oder Eventversion",
+      "test_patterns": ["test_unrecognized_transport_container_is_ignored_not_rejected", "test_unknown_lifeledger_transport_kind_is_ignored_not_rejected"],
+      "expected": "Das tatsächliche Verhalten wird sichtbar berichtet.",
+      "observed_status": "FAIL",
+      "notes": "Der Referenzstand ignoriert unbekannte Transporttypen; dies erfüllt die gewünschte sichere Ablehnung nicht und bleibt ein offener Befund."
+    },
+    {
+      "id": "DEV-001",
+      "title": "Erstkopplung",
+      "test_patterns": ["test_pairing_offer_invite_accept_bootstraps_only_pending_authority", "test_pairing_offer_creates_both_local_identities_in_one_reauthentication"],
+      "expected": "Eine neue Geräteidentität erhält Autorität erst nach expliziter Kopplungsfreigabe."
+    },
+    {
+      "id": "DEV-002",
+      "title": "Entkopplung",
+      "test_patterns": ["test_removing_device_requires_fresh_mfa", "test_revoked_causal_device_cannot_apply_patient_event"],
+      "expected": "Entkoppelte Geräte verlieren die vorgesehenen Vertrauensrechte."
+    },
+    {
+      "id": "DEV-003",
+      "title": "Wiederkopplung",
+      "test_patterns": ["test_revoked_device_can_issue_fresh_pairing_epoch_after_explicit_rotation", "test_pairing_reinvites_existing_epoch_reapproves_and_replays"],
+      "expected": "Wiederkopplung benötigt eine neue explizite Vertrauensentscheidung."
+    },
+    {
+      "id": "DEV-004",
+      "title": "Gerätewiderruf",
+      "test_patterns": ["test_revocation_replicates_and_incompatible_capability_fails_closed", "test_revoked_patient_capability_stops_outgoing_sync"],
+      "expected": "Ein wirksamer Widerruf verhindert weitere autorisierte Änderungen."
+    },
+    {
+      "id": "DEV-005",
+      "title": "Offline-Gerät während Widerruf",
+      "test_patterns": ["test_received_revocation_persists_marker_and_only_then_allows_wipe", "test_revocation_between_publications_stops_the_remaining_outbox"],
+      "expected": "Der Zustand vor und nach Wiederverbindung bleibt im Testbericht unterscheidbar."
+    },
+    {
+      "id": "DEV-006",
+      "title": "Schlüssel- und Epochenwechsel",
+      "test_patterns": ["test_active_device_rotation_publishes_revocation_before_archiving_epoch", "test_rotated_epoch_exposes_resumed_invite_without_new_marmot_leaf"],
+      "expected": "Alte und neue Berechtigungsstände werden getrennt behandelt."
+    },
+    {
+      "id": "DEV-007",
+      "title": "Geräte- oder Datenlöschung",
+      "test_patterns": ["test_local_client_reset_publishes_revocation_before_wipe", "test_local_client_reset_keeps_data_when_revocation_cannot_publish"],
+      "expected": "Löschung wird nicht ausgeführt, wenn der erforderliche Widerruf nicht veröffentlicht werden kann."
+    },
+    {
+      "id": "DEV-008",
+      "title": "Verlorenes oder kompromittiertes Gerät",
+      "test_patterns": ["test_pairing_invite_rejects_tampered_or_stale_signed_offer", "test_pending_device_can_be_promoted_without_reenrollment"],
+      "expected": "Recovery-Grenzen, Re-Pairing und manipulierte Einladungen werden sichtbar geprüft.",
+      "notes": "Ein real verlorenes Gerät und exportierter Klartext sind nicht rückwirkend löschbar."
+    }
+  ]
+}

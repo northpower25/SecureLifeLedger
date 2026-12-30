@@ -20,6 +20,7 @@ from preflight import PreflightError, load_toolchain
 
 ROOT = Path(__file__).resolve().parents[1]
 IDENTITY_MANIFEST = ROOT / "docs/testing/identity-regression-manifest.json"
+NOSTR_MANIFEST = ROOT / "docs/testing/nostr-lifecycle-regression-manifest.json"
 
 SQLCIPHER_SMOKE = r"""
 import sqlite3
@@ -164,6 +165,82 @@ def load_identity_manifest(path: Path = IDENTITY_MANIFEST) -> dict:
             "Identity-Matrix enthält nicht genau die verbindlichen Test-IDs.", 11
         )
     return manifest
+
+
+def load_nostr_manifest(path: Path = NOSTR_MANIFEST) -> dict:
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    cases = manifest.get("cases", [])
+    expected = {
+        *(f"SYNC-{number:03d}" for number in range(1, 9)),
+        *(f"DEV-{number:03d}" for number in range(1, 9)),
+    }
+    ids = [case.get("id") for case in cases]
+    if set(ids) != expected or len(ids) != len(expected):
+        raise PreflightError(
+            "Nostr-/Lifecycle-Matrix enthält nicht genau die verbindlichen Test-IDs.",
+            11,
+        )
+    return manifest
+
+
+def nostr_matrix_report(
+    manifest: dict, junit_path: Path, platform: str, legacy_commit: str
+) -> dict:
+    root = ElementTree.parse(junit_path).getroot()
+    testcases = list(root.iter("testcase"))
+    cases = []
+    for definition in manifest["cases"]:
+        matches = [
+            testcase
+            for testcase in testcases
+            if any(
+                re.search(
+                    pattern,
+                    f"{testcase.attrib.get('classname', '')}."
+                    f"{testcase.attrib.get('name', '')}",
+                )
+                for pattern in definition.get("test_patterns", [])
+            )
+        ]
+        failed = sum(
+            testcase.find("failure") is not None
+            or testcase.find("error") is not None
+            for testcase in matches
+        )
+        skipped = sum(testcase.find("skipped") is not None for testcase in matches)
+        if failed:
+            status = "FAIL"
+        elif skipped:
+            status = "SKIP"
+        elif matches:
+            status = definition.get("observed_status", "PASS")
+        else:
+            status = "NOT_RUN"
+        cases.append(
+            {
+                **{key: value for key, value in definition.items() if key != "test_patterns"},
+                "status": status,
+                "platform": platform,
+                "matched_tests": len(matches),
+                "failed_tests": failed,
+                "skipped_tests": skipped,
+            }
+        )
+    repository = os.environ.get("GITHUB_REPOSITORY")
+    run_id = os.environ.get("GITHUB_RUN_ID")
+    run_url = None
+    if repository and run_id:
+        server = os.environ.get("GITHUB_SERVER_URL", "https://github.com")
+        run_url = f"{server}/{repository}/actions/runs/{run_id}"
+    return {
+        "schema_version": 1,
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "legacy_commit": legacy_commit,
+        "repository_commit": os.environ.get("GITHUB_SHA", "LOCAL"),
+        "platform": platform,
+        "workflow_run_url": run_url,
+        "cases": cases,
+    }
 
 
 def identity_matrix_report(
@@ -410,6 +487,7 @@ def main(argv: list[str] | None = None) -> int:
             for obsolete in (
                 work / "legacy-summary.json",
                 work / "identity-regression.json",
+                work / "nostr-lifecycle-regression.json",
                 work / "legacy-tests.xml",
                 work / "source",
             ):
@@ -464,9 +542,15 @@ print("SQLCIPHER-BINDING: PASS")
         install_locked_environment(python, legacy, venv, env)
         verify_sqlcipher(python, legacy, env)
         manifest = load_identity_manifest()
+        nostr_manifest = load_nostr_manifest()
         if manifest["legacy_commit"] != legacy_config["commit"]:
             raise PreflightError(
                 "Identity-Matrix ist nicht auf den gepinnten Legacy-Commit gebunden.", 11
+            )
+        if nostr_manifest["legacy_commit"] != legacy_config["commit"]:
+            raise PreflightError(
+                "Nostr-/Lifecycle-Matrix ist nicht auf den gepinnten Legacy-Commit gebunden.",
+                11,
             )
         command = [
             str(python),
@@ -480,8 +564,15 @@ print("SQLCIPHER-BINDING: PASS")
         identity_report = identity_matrix_report(
             manifest, work / "legacy-tests.xml", sys.platform, legacy_config["commit"]
         )
+        nostr_report = nostr_matrix_report(
+            nostr_manifest, work / "legacy-tests.xml", sys.platform, legacy_config["commit"]
+        )
         (work / "identity-regression.json").write_text(
             json.dumps(identity_report, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+        (work / "nostr-lifecycle-regression.json").write_text(
+            json.dumps(nostr_report, indent=2, ensure_ascii=False) + "\n",
             encoding="utf-8",
         )
         summary = {
@@ -494,6 +585,7 @@ print("SQLCIPHER-BINDING: PASS")
             "openssl": legacy_config["openssl"],
             "junit": str(work / "legacy-tests.xml"),
             "identity_matrix": str(work / "identity-regression.json"),
+            "nostr_lifecycle_matrix": str(work / "nostr-lifecycle-regression.json"),
             **junit_summary(work / "legacy-tests.xml"),
         }
         (work / "legacy-summary.json").write_text(

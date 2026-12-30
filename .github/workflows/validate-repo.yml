@@ -75,6 +75,8 @@ jobs:
             docs/roadmap/ROADMAP.md
             docs/roadmap/backlog.md
             docs/threat-model/initial-threat-model.md
+            docs/testing/NOSTR_LIFECYCLE_TEST_MATRIX.md
+            docs/testing/nostr-lifecycle-regression-manifest.json
             docs/vision/product-scope.md
             docs/vision/vision.md
           ]
