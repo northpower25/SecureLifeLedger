@@ -68,7 +68,7 @@ gewertet.
 | `R0_BLOCKER` | Qualifizierte Rechtsprüfung der Lizenzstrategie fehlt | G0-04 | Der Beschluss ist ausdrücklich `CONDITIONAL`; `LICENSE` und SPDX bleiben gesperrt. |
 | `R0_BLOCKER` | Lizenzartefakte und Notice-/SPDX-Umsetzung fehlen | G0-04 | Technische Folge kann erst nach der Rechtsentscheidung abgeschlossen werden. |
 | `R0_BLOCKER` | Legacy-Rechtekette und vollständige Notice-Evidenz fehlen | G0-05 | Die technische Inventur ist keine Migrationsfreigabe. |
-| `R0_BLOCKER` | Vollständiger Windows-/Sign-off-Nachweis für Bootstrap fehlt | G0-08 | Lauf und menschliche Gate-Entscheidung müssen an denselben Stand verknüpft sein. |
+| `R0_BLOCKER` | Vollständiger Windows-Nachweis für Bootstrap fehlt | G0-08 | Lauf und relevanter Plattformnachweis müssen an denselben Stand verknüpft sein. |
 | `R0_BLOCKER` | Echte aktuelle Issues fehlen für die restlichen offenen Blocker | G0-12 | Geschlossene Vorläufer-Issues bilden die offenen Pflichten nicht ab. |
 | `R1_PREREQUISITE` | Nostr/Marmot-, Sync- und Lifecycle-Regressionstestplan | G0-11 | Vor Auswahl oder Übernahme des jeweiligen Kandidaten erforderlich. |
 | `R1_PREREQUISITE` | Identity-, Passkey-, TOTP- und Windows-DPAPI-Testplan | G0-11 | Plattform- und Hardwaregrenzen müssen vor R1 sichtbar sein. |

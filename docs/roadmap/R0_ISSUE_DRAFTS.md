@@ -6,7 +6,7 @@
 Die vorhandenen offenen und geschlossenen Issues sowie die PRs #6, #11, #12,
 #13, #15, #16 und #18 wurden auf Duplikate geprüft. Historische Issues #7–#10
 decken die ursprünglichen Arbeitspakete ab, sind aber geschlossen, obwohl
-jeweils ein verbindlicher Nachweis oder Sign-off fehlt.
+jeweils ein verbindlicher Nachweis oder eine menschliche Entscheidung fehlt.
 
 Die in diesem Lauf verfügbare GitHub-Schnittstelle stellte nur Lesezugriff auf
 Issues bereit. Es wurde keine Berechtigung umgangen und keine Issue-Nummer
@@ -24,7 +24,7 @@ mit **`Issues: write`** erforderlich. Nach dem Anlegen sind Nummer und URL im
 
 ### Problem und tatsächlicher Befund
 
-Governance, RFC-/ADR-Lebenszyklus, Freigabegrenzen und Sign-off-Vorlage sind
+Governance, RFC-/ADR-Lebenszyklus, Freigabegrenzen und Entscheidungsvorlage sind
 durch PR #11 dokumentiert. Das damalige Issue #7 wurde geschlossen, aber die
 dauerhafte G0-03-Entscheidung sowie die tatsächliche Wirksamkeit der Rulesets,
 Pflichtprüfungen und Review-Regeln sind nicht nachgewiesen.
@@ -58,8 +58,8 @@ als abgeschlossen bewertet werden.
 ### Verantwortung
 
 Copilot bereitet Evidenz und Dokumentation vor. Daniel trifft die
-Governance-Entscheidung und Sign-off; ein berechtigter Administrator prüft die
-wirksamen Repository-Regeln.
+Governance-Entscheidung durch Review und Merge; ein berechtigter Administrator
+prüft die wirksamen Repository-Regeln.
 
 ### Akzeptanzkriterien
 
@@ -233,7 +233,7 @@ Gate G0-05, PR #12, Issue #8, Abschluss-PR #18 und `R0-G0-04-01`.
 
 ---
 
-## `R0-G0-08-01` — [R0][G0-08][P0] Abgeschlossene Windows-Evidenz und Bootstrap-Sign-off dokumentieren
+## `R0-G0-08-01` — [R0][G0-08][P0] Abgeschlossene Windows-Evidenz und Bootstrap-Nachweise dokumentieren
 
 **Status:** `NOT_CREATED`
 **Klassifikation:** `R0_BLOCKER`
@@ -243,9 +243,9 @@ Gate G0-05, PR #12, Issue #8, Abschluss-PR #18 und `R0-G0-04-01`.
 PR #16 stellte Bootstrap, negative Tests und Linux/Windows-Workflows bereit.
 Auf dem gemergten `main`-Commit `a13775a` war der Linux-Job von
 Lauf #52641724995 erfolgreich, während Windows beim Funktionsnachweis scheiterte:
-`ImportError: DLL load failed while importing _sqlite3`. Ein Maintainer-
-Sign-off für G0-08 fehlt; historische `action_required`-Läufe sind keine
-Evidenz für den gemergten Stand.
+`ImportError: DLL load failed while importing _sqlite3`. Der relevante
+Mensch-/Windows-Nachweis für die spätere R0-Entscheidung fehlt; historische
+`action_required`-Läufe sind keine Evidenz für den gemergten Stand.
 
 ### Betroffene Komponenten
 
@@ -257,8 +257,8 @@ Evidenz für den gemergten Stand.
 
 ### Auswirkung
 
-G0-08 bleibt `PARTIAL`; ohne abgeschlossenes Windows-Ergebnis und Sign-off ist
-der Gate-Nachweis nicht vollständig.
+G0-08 bleibt `PARTIAL`; ohne abgeschlossenes Windows-Ergebnis ist der
+Gate-Nachweis nicht vollständig.
 
 ### Lösungsschritte
 
@@ -266,13 +266,14 @@ der Gate-Nachweis nicht vollständig.
 2. Den Windows-Bootstrap korrigieren und Ergebnis, Artefakte, Skips sowie Dauer
    reproduzierbar nachweisen.
 3. Prüfungen am konkreten Abschluss-Commit erneut ausführen.
-4. Windows-Hardware-/Hello-Grenzen separat belassen und G0-08 datiert
-   unterschreiben oder blockieren.
+4. Windows-Hardware-/Hello-Grenzen separat belassen und G0-08 als Nachweis
+   für die einzige R0-Phasenentscheidung schließen oder blockieren.
 
 ### Verantwortung
 
 Copilot führt automatisierbare Prüfungen aus und dokumentiert Artefakte. Daniel
-unterstützt Hardwaretests und trifft den G0-08-Sign-off.
+unterstützt Hardwaretests und berücksichtigt die Evidenz in der einen
+R0-Phasenentscheidung.
 
 ### Akzeptanzkriterien
 
@@ -408,7 +409,8 @@ verletzen.
 
 ### Lösungsschritte
 
-1. Minimale Architektur- und Buildentscheidung nach R0-Sign-off treffen.
+1. Minimale Architektur- und Buildentscheidung nach der R0-Phasenentscheidung
+   treffen.
 2. Anwendungsskelett ohne Tresor, Sync, Plugins oder Authentifizierung anlegen.
 3. Frischen Windows-Build und Start reproduzierbar prüfen.
 4. Unterstützte Windows-Version und bekannte Grenzen dokumentieren.

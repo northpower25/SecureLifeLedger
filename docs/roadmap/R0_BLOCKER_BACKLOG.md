@@ -25,7 +25,7 @@ wird ausdrücklich keine erfundene Issue-Nummer oder URL angegeben.
   vollständige Name/Commit/Umfang der Prüfung wird dauerhaft eingetragen.
 - **parallel bearbeitbar:** Ja, parallel zur Rechts- und Bootstrap-Prüfung.
 - **separater Sign-off:** Nein; menschlicher Review/Merge, danach in die eine R0-Phasenentscheidung übernehmen.
-- **fehlender Nachweis:** datierter Sign-off; effektive Ruleset-/Branch-Regeln,
+- **fehlender Nachweis:** menschlicher Review/Merge; effektive Ruleset-/Branch-Regeln,
   Pflichtprüfungen und Review-Anforderungen des geprüften Stands.
 
 ## 2. Qualifizierte Rechtsprüfung der Lizenzstrategie
@@ -61,7 +61,7 @@ wird ausdrücklich keine erfundene Issue-Nummer oder URL angegeben.
 - **fehlender Nachweis:** geprüfte Lizenzartefakte und erfolgreiche CI der
   konkreten Lizenz-PR.
 
-## 5. Windows- und Bootstrap-Gate-Sign-off
+## 5. Windows- und Bootstrap-Nachweis
 
 - **Issue/Entwurf:** `R0-G0-08-01`
 - **nächster konkreter Schritt:** die Windows-Abhängigkeit des SQLCipher-
@@ -81,7 +81,7 @@ wird ausdrücklich keine erfundene Issue-Nummer oder URL angegeben.
   G0-03/G0-04/G0-05/G0-08-Nachweisen oder ihrer expliziten Blockade.
 - **separater Sign-off:** Nein; Abschluss erfolgt nur durch die eine R0-Phasenentscheidung.
 - **fehlender Nachweis:** reale Issues für alle offenen Pflichtblocker, neue
-  Head-CI und finaler R0-Sign-off.
+  Head-CI und die einzige R0-Phasenentscheidung.
 
 ## R1-Voraussetzungen außerhalb des R0-Blockers
 
