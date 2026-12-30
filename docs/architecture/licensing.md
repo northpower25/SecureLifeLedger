@@ -25,6 +25,11 @@ führt `Apache-2.0` für ein unabhängig entwickeltes SDK als bevorzugte Strateg
 und hält die qualifizierte Rechtsprüfung auf `REQUIRED – PENDING`. G0-04 sowie
 ungeklärte Legacy-Übernahmen bleiben `BLOCKED`.
 
+Die komponentenbezogenen Rechteketten, Verteilungsfragen, Prüferartefakte und
+die fail-closed-Freigabematrix sind im
+[Rechtsprüfungsdossier](../migration/legal-review-dossier.md) zusammengeführt.
+Es verändert den bedingten Beschluss nicht und ist keine Rechtsprüfung.
+
 ## Grober Vergleich
 
 | Lizenz | Allgemeiner Ansatz | Für die Entscheidung zu untersuchen |
