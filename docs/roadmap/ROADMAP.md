@@ -21,29 +21,40 @@ Details stehen im
 
 ### Diagramm: Phasen und Freigabe-Gates
 
-Die Roadmap ist **geplant**; Pfeile bezeichnen Abhängigkeiten, nicht Termine
-oder bereits erfüllte Phasen.
+Die Roadmap ist **geplant**; durchgezogene Pfeile bezeichnen verpflichtende
+Abhängigkeiten. Gestrichelte Pfeile kennzeichnen parallel vorbereitbare Arbeit,
+nicht die Freigabe der Zielphase.
 
 ```mermaid
 flowchart LR
-  R0["R0<br/>Audit, Governance, Architektur"] --> G0{"Exit-Gate:<br/>Inventar, Rechte, Review"}
-  G0 --> R1["R1<br/>Isolation, Regression, Windows-Skeleton"]
-  R1 --> G1{"Exit-Gate:<br/>Baseline, Build, Start"}
-  G1 --> R2["R2<br/>Migration und Sicherheitsverträge"]
-  R2 --> G2{"Exit-Gate:<br/>Kompatibilitätsnachweise"}
-  G2 --> R3["R3<br/>Offline-Dokumententresor"]
-  R3 --> G3{"Exit-Gate:<br/>Windows-, Fehler- und Migrationstests"}
-  G3 --> R4["R4<br/>Nostr/Marmot und Geräte-Lifecycle"]
-  R4 --> G4{"Exit-Gate:<br/>Protokoll- und Lifecycle-Verträge"}
-  G4 --> R5["R5<br/>Plugin-SDK und Sandbox"]
-  R5 --> G5{"Exit-Gate:<br/>Security- und Lizenzreview"}
-  G5 --> R6["R6<br/>einzeln freigegebene Module"]
-  R6 --> G6{"Exit-Gate:<br/>modulspezifische Reviews"}
-  G6 --> R7["R7<br/>Community-Release"]
+  R0["R0<br/>Audit, Rechte, Governance"]
+  G0{"G0: alle Pflichtgates +<br/>Maintainer-Freigabe"}
+  R1["R1<br/>Legacy-Regression + Windows-Skeleton"]
+  G1{"G1: reproduzierbare Baselines"}
+  R2["R2<br/>Migration + Sicherheitsverträge"]
+  G2{"G2: Verträge geprüft"}
+  R3["R3<br/>Windows-Offline-Tresor"]
+  G3{"G3: Offline- und Migrationstests"}
+  R4["R4<br/>Nostr/Marmot + Geräte-Lifecycle"]
+  G4{"G4: Lifecycle- und Sync-Nachweise"}
+  Prep["parallel vorbereitbar<br/>Plugin-SDK-Design"]
+  R5["R5<br/>isoliertes Plugin-SDK"]
+  G5{"G5: Isolation nachgewiesen"}
+  R6["R6<br/>Module mit eigenen Gates"]
+  G6{"G6: Scope je Modul"}
+  R7["R7<br/>begrenzter Community-Release"]
+
+  R0 --> G0 --> R1 --> G1 --> R2 --> G2
+  G2 --> R3 --> G3 --> R4 --> G4 --> R5 --> G5 --> R6 --> G6 --> R7
+  R1 -. "Design allein, keine Ausführung" .-> Prep
+  R2 -. "Schnittstellenvertrag vorbereiten" .-> Prep
+  Prep -. "ohne Nostr-Abhängigkeit" .-> R5
 ```
 
-Ein nicht erfülltes Gate blockiert die nächste Phase. R6 ist keine pauschale
-Freigabe aller dort genannten Module; jedes Modul benötigt eigene Prüfung.
+Ein nicht erfülltes Pflicht-Gate blockiert die nächste Implementierungsphase.
+Das Phasendiagramm ist keine Aussage, dass R0 freigegeben wurde. R6 ist keine
+pauschale Freigabe aller dort genannten Module; jedes Modul benötigt eigene
+Prüfung. R3 bleibt ohne funktionierenden externen Relay-Sync ausführbar.
 
 ## R0 – Legacy-Audit, Governance, Architektur und Bootstrap
 
@@ -56,18 +67,24 @@ Freigabe aller dort genannten Module; jedes Modul benötigt eigene Prüfung.
 - **Liefergegenstände:** Legacy-Inventar mit Herkunft, Lizenzhinweisen,
   Zustand und offenen Punkten; Governance- und Beitragsregeln;
   Architekturübersicht und dokumentierte Grundentscheidungen; reproduzierbare
-  Repository-/Toolchain-Einrichtung und dokumentierte Basisprüfungen.
+  Repository-/Toolchain-Einrichtung; dokumentierte Basisprüfungen; der
+  evidenzbasierte `R0_EXIT_GATE_REPORT`; GitHub-Issues für bestätigte offene
+  Pflichtblocker; und eine priorisierte Abarbeitungsfolge.
 - **Risiken:** Unbekannte Herkunft oder Rechte am Legacy-Code, Verlust
   relevanter Altinformationen, unbelegte Annahmen in Architektur oder
   Toolchain, Checks ohne belastbare Ergebnisse.
 - **Akzeptanz:** Der bekannte Legacy-Bestand ist erfasst oder als ungeklärt
   markiert; Quellen und Lizenzangaben werden nicht geraten. Architektur,
   Governance und Bootstrap-Anweisungen sind nachvollziehbar und auf einem
-  frischen Checkout prüfbar.
-- **Exit-Gates:** Maintainer bestätigen Inventar und offene Rechtsfragen,
-  Governance und Architekturentscheidungen; ein sauberer Checkout folgt dem
-  dokumentierten Bootstrap-Ablauf. Ungeklärte Rechte blockieren die Nutzung
-  der betreffenden Legacy-Bestandteile.
+  frischen Checkout prüfbar. Dokumentationsreife wird ausdrücklich von
+  Implementierungs-, Sicherheits- und Release-Reife getrennt.
+- **Exit-Gates:** Der `R0_EXIT_GATE_REPORT` enthält für jedes G0-Gate
+  überprüfbare Evidenz; jeder offene Pflichtblocker verweist auf ein
+  GitHub-Issue; ein sauberer Checkout folgt dem dokumentierten Bootstrap-
+  Ablauf; die Maintainer dokumentieren die Freigabe ausdrücklich. Ungeklärte
+  Rechte blockieren die Nutzung der betreffenden Legacy-Bestandteile. Die
+  Erstellung oder Dokumentation von Issues ist noch keine Freigabe, und
+  PARTIAL oder BLOCKED zählt nicht als bestanden.
 
 ## R1 – Legacy-Isolation, Regressionstest-Harness und Windows-Skeleton
 
@@ -77,14 +94,17 @@ Freigabe aller dort genannten Module; jedes Modul benötigt eigene Prüfung.
 - **Abhängigkeit:** R0-Exit-Gates; freigegebene und ausreichend inventarisierte
   Legacy-Bestandteile sowie festgelegte Bootstrap- und Architekturgrundlagen.
 - **Liefergegenstände:** Abgegrenzter Legacy-Bereich ohne unbeabsichtigte
-  Kopplung an die neue Anwendung; Regressionstest-Harness samt ausgewählten,
-  dokumentierten Baselines; startbares Windows-Skeleton ohne vorgetäuschte
-  Tresor- oder Modulfunktionen.
+  Kopplung an die neue Anwendung; reproduzierbare Regressionstest-Harness und
+  Baselines für (1) Nostr/Marmot-Synchronisation einschließlich
+  Geräte-Lifecycle sowie (2) Identity & Authentication; startbares
+  Windows-Skeleton ohne vorgetäuschte Tresor-, Sync- oder Authentifizierungs-
+  Produktfunktionen.
 - **Risiken:** Verdeckte Abhängigkeiten vom Legacy-Code, unzuverlässige oder
   lückenhafte Baselines, Plattform- und Toolchain-Probleme, Vermischung des
   Skeletons mit nicht freigegebenen Funktionen.
-- **Akzeptanz:** Die Isolationsgrenzen sind sichtbar und überprüfbar; Harness
-  und Baselines laufen reproduzierbar und melden Abweichungen; das
+- **Akzeptanz:** Die Isolationsgrenzen sind sichtbar und überprüfbar; die
+  vollständigen Positiv-, Negativ- und Missbrauchsbaselines für die beiden
+  priorisierten Bereiche laufen reproduzierbar und melden Abweichungen; das
   Windows-Skeleton lässt sich gemäß dokumentiertem Ablauf bauen und starten.
 - **Exit-Gates:** Maintainer akzeptieren Isolationsgrenzen und Baseline-
   Abdeckung; automatisierte Regressionstests sind im vorgesehenen Ablauf
@@ -102,7 +122,13 @@ Freigabe aller dort genannten Module; jedes Modul benötigt eigene Prüfung.
 - **Liefergegenstände:** Begründete Migrationsentscheidungen und
   Rückfall-/Abbruchgrenzen; versionierte Sicherheitsverträge und
   Vertrauensgrenzen; Kompatibilitätsmatrix mit reproduzierbaren Nachweisen
-  und ausgewiesenen Lücken.
+  und ausgewiesenen Lücken. Vor R3 müssen die Verträge mindestens abdecken:
+  Root-, Device-, Vault- und Recovery-Key-Hierarchie; Nostr-Transport versus
+  LifeLedger-Identitätsautorität; Gerätevertrauen und Autorisierung; lokale
+  Verschlüsselung und Backup/Restore; Session-, Capability- und Consent-Prüfung;
+  Widerruf und Löschung; sowie Migration, Versionierung und Kompatibilität.
+  Konkrete kryptografische Primitive bleiben Gegenstand separater, geprüfter
+  RFC-/ADR-Entscheidungen; diese Roadmap entwirft keine eigene Kryptografie.
 - **Risiken:** Implizite Datenkonvertierung, unvollständige Sicherheitsverträge,
   Kompatibilitätsversprechen ohne Abdeckung oder Verlust von Legacy-
   Informationen.
@@ -110,9 +136,9 @@ Freigabe aller dort genannten Module; jedes Modul benötigt eigene Prüfung.
   Grenzen und Validierung. Sicherheitsverträge sind prüfbar formuliert;
   Kompatibilitätsaussagen verweisen auf konkrete Tests und benennen nicht
   unterstützte Fälle.
-- **Exit-Gates:** Maintainer genehmigen Migrationsregeln, Sicherheitsverträge
-  und Kompatibilitätsumfang; relevante Nachweise laufen reproduzierbar und
-  verbleibende Lücken sind mit Entscheidung und Zuständigkeit dokumentiert.
+- **Exit-Gates:** Maintainer genehmigen Migrationsregeln und jeden der oben
+  genannten Sicherheitsverträge; relevante Nachweise laufen reproduzierbar
+  und verbleibende Lücken sind mit Entscheidung und Zuständigkeit dokumentiert.
 
 ## R3 – Integrierter Windows-Offline-Dokumententresor
 
@@ -120,6 +146,7 @@ Freigabe aller dort genannten Module; jedes Modul benötigt eigene Prüfung.
   definierter Arbeitsablauf ohne Netzwerkverbindung nutzbar ist.
 - **Abhängigkeit:** R2-Exit-Gates; freigegebene Migrationsregeln,
   Sicherheitsverträge, Kompatibilitätsnachweise und R1-Windows-Skeleton.
+  Externer Relay-Sync ist keine Voraussetzung für lokale Tresorfunktionen.
 - **Liefergegenstände:** Integrierter Tresor für den dokumentierten
   Dokumentumfang; Offline-Arbeitsablauf; Migration gemäß freigegebenen Regeln;
   Tests und Nutzungs-/Wiederherstellungsdokumentation im vereinbarten Umfang.
@@ -129,9 +156,11 @@ Freigabe aller dort genannten Module; jedes Modul benötigt eigene Prüfung.
   Migration und Fehlerfälle sind mit Tests abgedeckt; Sicherheits- und
   Wiederherstellungsgrenzen sind dokumentiert, ohne Schutz zu behaupten, der
   nicht nachgewiesen wurde.
-- **Exit-Gates:** Kritische Akzeptanz- und Regressionstests bestehen auf der
-  unterstützten Windows-Basis; Migrations- und Fehlerfallnachweise sind
-  überprüft; bekannte Restrisiken sind von Maintainerseite bewertet.
+- **Exit-Gates:** Kritische Offline-, Akzeptanz- und Regressionstests bestehen
+  auf der unterstützten Windows-Basis; Migrations- und Fehlerfallnachweise sind
+  überprüft; bekannte Restrisiken sind von Maintainerseite bewertet. Ein
+  funktionierender externer Relay-Sync darf nicht für den R3-Abschluss
+  vorausgesetzt werden.
 
 ## R4 – Nostr/Marmot-Migration und Geräte-Lifecycle-Validierung
 
@@ -141,8 +170,10 @@ Freigabe aller dort genannten Module; jedes Modul benötigt eigene Prüfung.
   und Geräte-Lifecycle-Verträge. Erforderliche externe Protokoll- und
   Lizenzprüfungen müssen vor Integration abgeschlossen sein.
 - **Liefergegenstände:** Dokumentierte Nostr/Marmot-Migrationspfade und
-  Grenzen; Geräte-Lifecycle-Zustandsmodell; Offline-, Wiederverbindungs-,
-  Gerätewechsel- und Fehlerfalltests im genehmigten Umfang.
+  Grenzen; vollständige Integration des in R1 begonnenen Regressionstestumfangs;
+  Geräte-Lifecycle-Zustandsmodell; Offline-, Wiederverbindungs-, Gerätewechsel-
+  und Fehlerfalltests im genehmigten Umfang. R4 integriert den vollständigen
+  Transport; Charakterisierungstests beginnen bereits in R1.
 - **Risiken:** Protokoll- oder Implementierungsänderungen, unerwartete
   Synchronisationskonflikte, Geräteverlust oder unklare Schlüssel-/Vertrauens-
   Übergänge.
@@ -157,9 +188,10 @@ Freigabe aller dort genannten Module; jedes Modul benötigt eigene Prüfung.
 
 - **Ziel:** Eine kontrollierte Erweiterungsarchitektur mit Plugin-SDK,
   Sandbox-Grenzen und einem repräsentativen Beispielmodul bereitstellen.
-- **Abhängigkeit:** R4-Exit-Gates; geklärte Lizenz- und Architekturfragen für
-  Erweiterungen, Bedrohungsmodell und explizite Sicherheitsverträge für
-  Plugins.
+- **Abhängigkeit:** R4-Exit-Gates für die vollständige Produktintegration.
+  SDK-Schnittstellen, Capabilities, ABI-/WIT-Entwürfe und Lizenzanalysen dürfen
+  ab R1 parallel vorbereitet werden, ohne Nostr-Transport vorauszusetzen.
+  Die tatsächliche Plugin-Ausführung erfordert jedoch nachgewiesene Isolation.
 - **Liefergegenstände:** Versioniertes SDK und Schnittstellenbeschreibung;
   dokumentierte und getestete Sandbox-Grenzen; Beispielmodul, das nur
   freigegebene Schnittstellen verwendet.
@@ -189,7 +221,9 @@ Freigabe aller dort genannten Module; jedes Modul benötigt eigene Prüfung.
   Restrisiken sind offengelegt.
 - **Exit-Gates:** Für jedes freizugebende Modul liegen Maintainer-Entscheidung,
   Security-/Privacy-Review und bestandene modulbezogene Prüfungen vor.
-  Nicht freigegebene Module bleiben getrennt und deaktiviert.
+  Nicht freigegebene Module bleiben getrennt und deaktiviert. Die Gates gelten
+  je Modul; ein benachbartes, nicht fertiggestelltes Modul blockiert den
+  Abschluss eines geprüften Modulumfangs nicht.
 
 ## R7 – Community Release, Sicherheitsreview und öffentliche Freigabe
 
@@ -209,7 +243,9 @@ Freigabe aller dort genannten Module; jedes Modul benötigt eigene Prüfung.
   Lizenz und Abhängigkeiten sind geklärt; Sicherheitsbefunde sind bewertet,
   und Installation, Prüfungen, bekannte Grenzen sowie Meldeweg sind
   nachvollziehbar dokumentiert.
-- **Exit-Gates:** Sicherheitsreview und Release-Prüfungen sind abgeschlossen;
-  blockierende Befunde sind behoben oder die Freigabe ist gestoppt;
-  Maintainer treffen eine explizite, dokumentierte öffentliche
-  Freigabeentscheidung.
+- **Exit-Gates:** Sicherheitsreview und Release-Prüfungen sind für einen
+  ausdrücklich abgegrenzten Release-Scope abgeschlossen; blockierende Befunde
+  sind behoben oder die Freigabe ist gestoppt; Maintainer treffen eine
+  explizite, dokumentierte öffentliche Freigabeentscheidung. Nicht enthaltene
+  oder nicht fertiggestellte R6-Module blockieren den geprüften Kernumfang
+  nicht, müssen aber in Release-Notizen und Begrenzungen sichtbar sein.
