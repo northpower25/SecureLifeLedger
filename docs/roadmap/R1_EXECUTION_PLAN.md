@@ -6,7 +6,8 @@
 einen R1-Start noch eine produktive Legacy-Übernahme. Die Gesamtentscheidung
 lautet `R1_BLOCKED`, bis R0 durch Daniel abgeschlossen ist und alle
 Auswahl-, Rechts- und Sicherheitsvoraussetzungen für den jeweiligen Kandidaten
-vorliegen.
+vorliegen. Der spätere Start erfordert zusätzlich genau eine ausdrückliche
+menschliche R1-Phasenentscheidung; Teil-Merges ersetzen sie nicht.
 
 R0-Referenz: [`R0_EXIT_GATE_REPORT.md`](R0_EXIT_GATE_REPORT.md) und
 [`R0_BLOCKER_BACKLOG.md`](R0_BLOCKER_BACKLOG.md).
@@ -24,11 +25,12 @@ R0-Referenz: [`R0_EXIT_GATE_REPORT.md`](R0_EXIT_GATE_REPORT.md) und
 | Windows-Skeleton und Toolchain | `R1_PLANNED` | Rust/Node/Python-Toolchain und Windows-Legacy-Job vorhanden, aber kein baubares Anwendungsskeleton | Issue-Entwurf `R1-03`; separater R1-PR ohne Produktfunktionen |
 | Kandidatenrechte und Notices | `R1_BLOCKED` | G0-05 ist `BLOCKED`; technische Eignung ist keine Rechtefreigabe | Qualifizierte Rechtsprüfung und Kandidatenentscheidung aus G0-05 |
 | Unabhängiger Security-Review | `R1_BLOCKED` | Alle sicherheitskritischen Legacy-Kandidaten stehen auf `PENDING INDEPENDENT REVIEW` | Issue-Entwurf `R1-04`; Scope, Prüfer und Befundbehandlung vor Migration festlegen |
-| R0-Maintainer-Sign-off | `R1_BLOCKED` | Sign-off-Felder im Gate-Bericht sind leer | Kein impliziter Übergang; Daniel entscheidet auf konkretem Commit |
+| R0-Phasenentscheidung | `R1_BLOCKED` | Die einmalige R0-Entscheidung im Gate-Bericht ist leer | Kein impliziter Übergang; Daniel entscheidet auf konkretem Commit |
 
 ## Abhängigkeiten vor R1
 
-1. Daniel schließt alle verpflichtenden R0-Gates mit dauerhaften Nachweisen.
+1. Daniel schließt alle verpflichtenden R0-Gates mit dauerhaften Nachweisen
+   und trifft danach genau eine R0-Phasenentscheidung.
 2. Rechte, Lizenzen, Notices und Contributor-Herkunft der tatsächlich
    ausgewählten Komponenten sind je Kandidat entschieden.
 3. Der unabhängige Security-Review ist für den jeweiligen sicherheitskritischen
@@ -42,14 +44,14 @@ R0-Referenz: [`R0_EXIT_GATE_REPORT.md`](R0_EXIT_GATE_REPORT.md) und
 
 | Reihenfolge | Schritt | Status | Abgrenzung / Abhängigkeit |
 | --- | --- | --- | --- |
-| 1 | R0-Gate, Blocker-Issues und Maintainer-Sign-off abschließen | `R1_BLOCKED` | kein automatischer Übergang |
+| 1 | R0-Gate, Blocker-Issues und einmalige R0-Phasenentscheidung abschließen | `R1_BLOCKED` | kein automatischer Übergang |
 | 2 | Legacy-Kandidaten, Rechte, Notices und Ausschlüsse auswählen | `R1_BLOCKED` | kein ungeprüfter Code im Build |
 | 3 | Nostr/Marmot-, Sync- und Lifecycle-Baseline errichten | `R1_PLANNED` | isoliert, synthetische Daten, kontrollierte Relays |
 | 4 | Identity/Passkey/TOTP/DPAPI-Automation und manuelle Matrix erstellen | `R1_PLANNED` | Windows Hello nicht ohne echtes unterstütztes Gerät als PASS |
 | 5 | Quarantäne- und Abhängigkeitsrichtung implementieren | `R1_PLANNED` | nur nach Rechts-/Security-Entscheidung |
 | 6 | Minimales Windows-Skeleton bauen und starten | `R1_PLANNED` | ohne Tresor, Sync, Plugins oder vorgetäuschte Sicherheit |
 | 7 | R1-CI und dauerhafte Baseline integrieren | `R1_PLANNED` | getrennte Linux-, Windows-, Hardware- und manuelle Ergebnisse |
-| 8 | Unabhängige Reviews und R1-Maintainer-Entscheid prüfen | `R1_BLOCKED` | Copilot ersetzt keine unabhängige Prüfung |
+| 8 | Einschlägige unabhängige Reviews und eine R1-Phasenentscheidung prüfen | `R1_BLOCKED` | Copilot ersetzt keine unabhängige Prüfung |
 
 Schritte 3 und 4 können parallel geplant werden. Schritt 5 beginnt erst nach
 Kandidatenauswahl. Das Windows-Skeleton aus Schritt 6 ist davon technisch

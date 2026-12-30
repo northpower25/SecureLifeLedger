@@ -28,8 +28,9 @@ Prüfung steht im
   erneut ausgeführt. Beide Angaben sind lediglich Regressionsevidenz, kein
   vollständiger Sicherheitsnachweis. Der Windows-DPAPI-Test bleibt gesondert
   offen.
-- **Gate:** `PARTIAL` / `BLOCKED`. Eine spätere G0-05-Entscheidung und jegliche
-  Übernahme erfordern einen menschlichen Maintainer-Sign-off.
+- **Gate:** `PARTIAL` / `BLOCKED`. Eine spätere G0-05-Entscheidung erfordert
+  den dokumentierten Maintainer-Stand; jede tatsächliche Übernahme bleibt
+  zusätzlich vom jeweils einschlägigen Rechts- und Security-Gate abhängig.
 
 ## Kandidatenmatrix
 
@@ -92,8 +93,16 @@ Die folgende Einordnung ist keine Rechtsauslegung und keine Lizenzempfehlung.
 
 G0-05 wird durch dieses Inventar **nicht** auf `PASS` gesetzt. Der
 Maintainerentscheidungsbogen steht in
+<<<<<<< HEAD
+[`g0-05-maintainer-decision.md`](g0-05-maintainer-decision.md). Verwiesen wird
+auf Issue #21 für die qualifizierte Rechtsprüfung und #9 für die spätere
+Projektlizenz; die G0-05-Bewertung wird in der einzigen R0-Phasenentscheidung
+berücksichtigt. Dieses Dokument wählt keine Projektlizenz und erstellt keine
+`LICENSE`.
+=======
 [`g0-05-maintainer-decision.md`](g0-05-maintainer-decision.md); die
 komponentenbezogenen Übergabe- und Ausschlussfragen stehen im
 [`legal-review-dossier.md`](legal-review-dossier.md). Verwiesen wird
 auf Issue #7 für den formalen Sign-off und #9 für die spätere Projektlizenz;
 dieses Dokument wählt keine Projektlizenz und erstellt keine `LICENSE`.
+>>>>>>> origin/main

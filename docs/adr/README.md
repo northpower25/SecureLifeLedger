@@ -2,9 +2,9 @@
 
 ADRs halten konkrete Architektur- und Produktentscheidungen nachvollziehbar
 fest. RFCs untersuchen vor einer Entscheidung breitere Alternativen. Status,
-Übergänge, Freigaberollen und Widerruf sind zentral in
+Übergänge, Entscheidungsrollen und Widerruf sind zentral in
 [`../../GOVERNANCE.md`](../../GOVERNANCE.md) geregelt. Für neue Einträge ist die
-[`Entscheidungs- und Sign-off-Vorlage`](../governance/decision-signoff-template.md)
+[`Entscheidungsvorlage`](../governance/decision-signoff-template.md)
 zu verwenden.
 
 ## Bestand
@@ -24,9 +24,9 @@ zu verwenden.
 | 0011 | Kryptografie und Post-Quanten-Schutz | `Proposed` |
 | 0012 | Backup, Recovery und Widerruf | `Proposed` |
 
-Vor Einführung des verbindlichen Sign-off-Prozesses vorhandene
-`Accepted`-Einträge bleiben als dokumentierter Bestand erhalten. Ihr bisheriger
-Status beweist nicht allein die für eine neue Umsetzung oder Freigabe
-erforderliche Ratifizierung; diese wird nach der aktuellen Governance
-nachvollziehbar ergänzt. Ein neuer oder geänderter ADR erhält die nächste
-eindeutige Nummer.
+Vor Einführung des aktuellen Entscheidungsprozesses vorhandene
+`Accepted`-Einträge bleiben als dokumentierter Bestand erhalten. Eine
+wesentliche neue Architekturentscheidung erhält eine versionierte ADR und
+einen dauerhaften menschlichen Entscheidungsnachweis; normale Entwicklungs-PRs
+benötigen kein zusätzliches Sign-off-Formular. Ein neuer oder geänderter ADR
+erhält die nächste eindeutige Nummer.

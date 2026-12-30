@@ -8,7 +8,7 @@ der [`GOVERNANCE.md`](../../GOVERNANCE.md).
 ## Vorlage und Benennung
 
 Neue RFCs verwenden die
-[`Entscheidungs- und Sign-off-Vorlage`](../governance/decision-signoff-template.md).
+[`Entscheidungsvorlage`](../governance/decision-signoff-template.md).
 Dateinamen folgen `NNNN-kurztitel.md`; Nummern werden nicht wiederverwendet.
 Der RFC verlinkt bei Annahme die entstehende ADR oder die konkrete Umsetzung
 als Folgeentscheidung.

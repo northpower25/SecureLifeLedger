@@ -27,11 +27,14 @@ warum?
 ## Vor dem Merge
 
 - [ ] Passende Dokumentation wurde aktualisiert.
-- [ ] Erforderliche Prüfungen sind erfolgreich oder es ist klar dokumentiert,
-      dass sie noch nicht eingerichtet sind.
-- [ ] RFC-/ADR-, Produkt-, Security- oder Gate-Entscheidungen verlinken den
-      erforderlichen menschlichen Sign-off aus `GOVERNANCE.md`.
-- [ ] Fehlende unabhängige Reviews sind als `BLOCKED` oder
-      `PENDING INDEPENDENT REVIEW` ausgewiesen; Copilot wurde nicht als
-      unabhängiger Reviewer gezählt.
+- [ ] Die für diesen PR relevanten Prüfungen sind erfolgreich; unbekannte
+      oder nicht eingerichtete Checks sind klar benannt.
+- [ ] Wesentliche Architekturentscheidungen verlinken eine versionierte ADR
+      und eine ausdrückliche menschliche Entscheidung.
+- [ ] Tatsächlich erforderliche unabhängige Sicherheits-, Release- oder
+      Rechtsreviews sind vorhanden oder als `BLOCKED`/`PENDING INDEPENDENT
+      REVIEW` ausgewiesen. Copilot wurde nicht als unabhängiger Reviewer
+      gezählt.
+- [ ] Für einen normalen Dokumentations- oder Entwicklungs-PR ist kein
+      zusätzliches Sign-off-Dokument erforderlich.
 - [ ] Review-Unterhaltungen sind geklärt.

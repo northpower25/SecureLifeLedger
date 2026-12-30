@@ -65,4 +65,5 @@ Artefakte, Ausschlüsse und Sign-off-Felder sind im
 
 Die Antworten werden im
 [Maintainer-Entscheidungsbogen](g0-05-maintainer-decision.md) festgehalten.
-G0-05 bleibt bis zum expliziten Sign-off `PARTIAL` / `BLOCKED`.
+G0-05 bleibt bis zu den erforderlichen Rechts-/Security-Nachweisen und der
+einmaligen R0-Phasenentscheidung `PARTIAL` / `BLOCKED`.
