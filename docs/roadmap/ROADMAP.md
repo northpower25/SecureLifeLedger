@@ -10,9 +10,10 @@ Maintainer-Entscheidung und endet nur, wenn ihr Exit-Gate erfüllt ist. Die
 Backlog-Einträge sind Vorschläge für Issues, nicht bereits angelegte Issues.
 
 Der Abschlussaudit bewertet den gemergten `main`-Stand als technisch
-vorbereitet, aber wegen der noch ausstehenden Entscheidung über das bekannte
-Branchschutz-Restrisiko als `R0_BLOCKED`. R0 bleibt zusätzlich bis zur
-ausdrücklichen Maintainer-Entscheidung nicht abgeschlossen. Verbindliche
+vorbereitet. Das aktive Ruleset `30867350` belegt PR-, Check-, Force-Push- und
+Delete-Schutz; die Empfehlung wechselt nach erfolgreicher post-Ruleset-PR-CI
+auf `R0_READY_FOR_APPROVAL`. R0 bleibt bis zur ausdrücklichen
+Maintainer-Entscheidung nicht abgeschlossen. Verbindliche
 Gate-Evidenz und offene Nachweise stehen im
 [R0-Exit-Gate-Bericht](R0_EXIT_GATE_REPORT.md), die priorisierte Abarbeitung im
 [R0-Blocker-Backlog](R0_BLOCKER_BACKLOG.md) und die real zugeordneten sowie

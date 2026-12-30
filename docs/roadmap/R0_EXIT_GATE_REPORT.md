@@ -14,9 +14,7 @@
 
 ## Ergebnis
 
-**Aktuelle Empfehlung: `R0_BLOCKED` bis Daniels explizite Entscheidung zum
-bekannten Branchschutz-Restrisiko und anschließender PR-CI. Nach positiver
-Entscheidung: `R0_READY_FOR_APPROVAL`.**
+**Empfehlung nach erfolgreicher post-Ruleset-PR-CI: `R0_READY_FOR_APPROVAL`.**
 
 Dies ist weder eine R0-Freigabe noch ein R1-Start. Daniel muss nach Prüfung des
 gemergten, konkreten Commits eine separate R0-Entscheidung und danach eine
@@ -33,7 +31,7 @@ Security- und Verteilungsgates.
 | --- | --- | --- | --- | --- | --- |
 | G0-01 | Vision und Produktumfang abgegrenzt | `PASS` | Vision, Product Scope, ADR 0001–0004 | Scope bei der R0-Entscheidung bestätigen | keine; R1-Scope sichtbar |
 | G0-02 | R0–R7, Abhängigkeiten, kein Autostart | `PASS` | ROADMAP, R1-Plan, ADR 0013 | Jede Phase benötigt eine separate Entscheidung | keine; R1 bleibt ungestartet |
-| G0-03 | Governance, RFC/ADR und Freigaberollen | `PARTIAL` | Solo-Maintainer-Prozess, Governance, CODEOWNERS, ADR 0001–0013 und menschliche Merges sind belegt | Klassischer `main`-Schutz ist `false`; Rulesets sind nicht verifiziert. Daniel muss das Restrisiko akzeptieren oder Regeln härten | #22 offen für Restentscheidung |
+| G0-03 | Governance, RFC/ADR und Freigaberollen | `PASS` | Solo-Maintainer-Prozess, Governance, CODEOWNERS und Ruleset `30867350`: aktiv, PR-/Checks-/Force-Push-/Delete-Schutz, keine Bypass-Akteure | 0 menschliche Approvals; unzugeordnete Commits sind zu korrigieren | #22 nach finaler post-Ruleset-CI schließbar |
 | G0-04 | Projektlizenz, Rechtsprüfung und SPDX | `PARTIAL` | R0-Scope: ADR 0013, `LICENSE`, `NOTICE.md`, Paket-/Workspace-SPDX und Validierungscheck | Monolithischer G0-04-Rest bleibt `BLOCKED`: Legacy-/Verteilungsrechtsprüfung und Artefaktnachweise | #21 offen als späteres Gate |
 | G0-05 | Legacy-Herkunft und Rechte | `PARTIAL` | R0-Isolationsscope: Legacy-Commit, Inventar, Migrationsmatrix, SBOM-Bericht und Quarantäne | Rechte-/Notice-/Kandidaten- und unabhängige Securityfreigabe bleiben `BLOCKED` | #21/#30; keine Übernahme |
 | G0-06 | Architektur-, Modul- und Trust-Boundaries | `PASS` | Architektur-Dokumente, ADR 0005–0012 | Entwürfe sind keine Implementierungsfreigabe | keine |
@@ -88,10 +86,9 @@ Migrations-/Release-Gates blockierend.
 
 ### A. R0-Pflichtblocker
 
-Kein technischer Pflichtblocker bleibt nach erfolgreicher Prüfung und Merge
-dieses PR. Ein einziger Governance-Entscheidungspunkt bleibt offen: Daniel
-muss das nachweislich ungeschützte klassische `main` und die nicht
-verifizierbaren Rulesets als R0-Restrisiko akzeptieren oder härten.
+Kein technischer Pflichtblocker bleibt nach erfolgreicher post-Ruleset-PR-CI.
+Das aktive Ruleset `30867350` ist belegt; nur der erfolgreiche Lauf am neuen
+Commit und Daniels separate R0-Entscheidung stehen aus.
 
 ### B. R1-Startvoraussetzungen
 
@@ -125,16 +122,17 @@ verifizierbaren Rulesets als R0-Restrisiko akzeptieren oder härten.
 
 - geprüfter `main`-Commit: `39a03f2...`
 - finaler PR-/Merge-Commit: nach erfolgreicher CI nachzutragen
-- Ergebnis der 12 Gates: G0-03/G0-04/G0-05 verbleiben `PARTIAL`; ihre
+- Ergebnis der 12 Gates: G0-04/G0-05 verbleiben `PARTIAL`; ihre
   angezeigten R0-Teilnachweise sind nach PR-CI erfüllt
 - abgeschlossene technische Blocker: G0-08, G0-09, G0-11-Tracking
 - verbleibende spätere Gates: #21 und #30
-- Restrisiken: `main protected: false`; Windows-Hardwarefälle; ungeklärte
-  Legacy-Rechte und -Sicherheit
-- Daniel muss dieses bekannte Branchschutz-Risiko im R0-Sign-off ausdrücklich
-  akzeptieren oder vor der Freigabe administrativ härten.
-- aktuelle Empfehlung: `R0_BLOCKED` bis zur Branchschutzentscheidung;
-  danach `R0_READY_FOR_APPROVAL`, niemals automatische `R0_APPROVED`-Entscheidung
+- Restrisiken: Windows-Hardwarefälle sowie ungeklärte Legacy-Rechte und
+  -Sicherheit
+- aktueller bekannter Restrisiko: Unattributierte Commits benötigen gemäß
+  Ruleset eine zusätzliche Prüfung/Freigabe und sind im normalen Workflow zu
+  korrigieren.
+- empfohlene Entscheidung nach finaler post-Ruleset-CI:
+  `R0_READY_FOR_APPROVAL`, niemals automatische `R0_APPROVED`-Entscheidung
 
 ## R1 Start Decision
 

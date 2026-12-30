@@ -69,10 +69,9 @@ für relevante Legacy-Übernahme oder öffentliche Distribution
 
 ## R0-Abschlussprüfung
 
-Der aktuelle Audit bleibt bis zur Maintainer-Entscheidung über das bekannte
-Branchschutz-Restrisiko und die finale PR-CI **`R0_BLOCKED`**; bei positiver
-Entscheidung folgt `R0_READY_FOR_APPROVAL`. R0 ist dadurch noch nicht
-freigegeben. Die vollständige G0-01–G0-12-
+Das aktive Ruleset `30867350` schützt `main`; der Audit empfiehlt nach
+erfolgreicher post-Ruleset-PR-CI **`R0_READY_FOR_APPROVAL`**. R0 ist dadurch
+noch nicht freigegeben. Die vollständige G0-01–G0-12-
 Matrix, die tatsächlich geprüften Commits und CI-Läufe sowie die offenen
 Rechts-, Lizenz- und Entscheidungsnachweise stehen im
 [R0-Exit-Gate-Bericht](docs/roadmap/R0_EXIT_GATE_REPORT.md). Die priorisierten

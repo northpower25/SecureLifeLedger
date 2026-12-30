@@ -13,7 +13,7 @@ automatisch: erst finaler PR-/Merge-CI und Daniels `R0`-Entscheidung.
 | 1 | ADR 0013, `LICENSE`, `NOTICE.md`, SPDX-Metadaten | G0-04 | `IN PR` | Foundation-CI und menschlicher Merge |
 | 2 | Gate-Report, Roadmap und R1-Plan aktualisiert | G0-11/G0-12 | `IN PR` | Links, Mermaid und Issue-Nummern prüfen |
 | 3 | Finale R0-Entscheidung | alle G0 | `PENDING MAINTAINER` | konkreter Commit, Restrisiken, expliziter Sign-off |
-| 4 | Branchschutz-Restrisiko akzeptieren oder härten | G0-03 | `PENDING MAINTAINER` | `main protected: false` und Ruleset-Status im Sign-off |
+| 4 | Ruleset-Wirksamkeit am post-Aktivierungs-PR nachweisen | G0-03 | `IN VERIFICATION` | aktives Ruleset `30867350`; alle Required Checks am neuen Head |
 
 Die App konnte das vorhandene Repository lesen, aber das Ruleset nicht
 administrativ schreiben. Die konkrete manuelle Konfiguration und
@@ -24,7 +24,7 @@ Verifikation steht in
 
 | Gegenstand | Evidenz und aktuelle Bedeutung |
 | --- | --- |
-| Governance | Prozessdokumente belegt; #22 bleibt für die Branchschutz-/Ruleset-Restentscheidung offen. `main protected: false` bleibt Restrisiko. |
+| Governance | Prozessdokumente und aktives Ruleset `30867350` belegt; #22 bleibt nur bis zum post-Aktivierungs-PR-CI offen. |
 | Windows/SQLCipher | #20 geschlossen; Lauf #52675543171 auf Linux und Windows erfolgreich. |
 | Foundation-CI | #52680058539 und #52680058498 auf `main` `39a03f2` erfolgreich. |
 | R1-Tracking | reale Issues #29–#32; keine erfundenen Nummern und keine `NOT_CREATED`-Entwürfe. |

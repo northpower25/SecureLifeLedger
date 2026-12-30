@@ -24,11 +24,12 @@ verlangt für normale
 Entwicklungs-PRs genau diesen menschlichen Merge. Ein zweiter menschlicher
 Reviewer ist weder vorhanden noch für diesen R0-Scope erforderlich.
 
-Die klassische Branch-Protection-Einstellung lautet weiterhin
-`protected: false`; Rulesets sind mit der verfügbaren Integration nicht
-verifizierbar. Dieser administrative Zustand bleibt ein R0-Restrisiko und eine
-spätere Härtungsaufgabe, ist aber nach der verbindlichen Governance nicht als
-vierter menschlicher Reviewer oder zusätzliche G0-03-Bedingung umzudeuten.
+Vor Einrichtung des Rulesets lautete der klassische Branch-Status
+`protected: false`. Dieser Befund ist historisch. Daniel aktivierte danach
+Ruleset `30867350`; der aktuelle Branch meldet `protected: true`. Die
+klassische Branch-Protection-Konfiguration bleibt separat leer, wird aber durch
+das aktive Ruleset ersetzt. Ein zweiter menschlicher Reviewer ist weiterhin
+nicht vorgesehen.
 
 ## Tatsächliche Nachweise
 
@@ -102,18 +103,18 @@ flowchart LR
 
 ## GitHub-Schutzregeln
 
-Die lesbare Branch-Liste meldete am 30.12.2026 für `main` eindeutig
-`protected: false`. Rulesets und deren effektive Regeln sind über den
-verfügbaren lesenden API-Umfang nicht verifizierbar.
+Vor der manuellen Einrichtung meldete die Branch-Liste am 30.12.2026
+`protected: false`. Seit Ruleset `30867350` ist der aktuelle Branchschutz über
+den effektiven Rules-API-Endpunkt verifizierbar und `main protected: true`.
 
 | Prüfgegenstand | Klassifikation | Beleg und Folge |
 | --- | --- | --- |
-| Klassische Branch Protection von `main` | `RECOMMENDED_NOT_CONFIGURED` | API-Branch-Befund `protected: false`; klassischer PR-/Review-/Pushschutz ist nicht eingerichtet. |
-| Rulesets für `main` | `NOT_VERIFIABLE` | Keine mit den verfügbaren Rechten verifizierte Ruleset-Antwort. Daraus darf nicht auf „keine“ oder „aktive“ Rules geschlossen werden. |
-| Required Status Checks | `NOT_VERIFIABLE` | Workflowdateien belegen angebotene Checks, nicht deren Pflichtstatus. |
-| Required Reviews und Up-to-date-Branch-Regel | `NOT_VERIFIABLE` | Kein belastbarer administrativer Nachweis über den lesenden API-Umfang. |
-| Force-Push-/Löschschutz und Bypass-Ausnahmen | `NOT_VERIFIABLE` | Wirksame Regeln und Ausnahmen sind nicht sichtbar belegt. |
-| Wirksame G0-03-Schutzwirkung insgesamt | `BLOCKED` | Ohne administrative Bestätigung darf keine Durchsetzung als aktiv behauptet werden. |
+| Klassische Branch Protection von `main` | `RECOMMENDED_NOT_CONFIGURED` | Die klassische Konfiguration bleibt leer; der Schutz wird durch das aktive Repository-Ruleset umgesetzt. |
+| Ruleset für `main` | `ACTIVE_VERIFIED` | Ruleset `30867350`, `enforcement: active`, Ziel `refs/heads/main`. |
+| Required Status Checks | `ACTIVE_VERIFIED` | `validate`, `gitleaks`, `dependency-review`; strikte Branch-Aktualität. |
+| PR- und Reviewregeln | `ACTIVE_VERIFIED` | PR-Pflicht, null erforderliche Approvals, Thread-Auflösung. |
+| Force-Push-/Löschschutz und Bypass | `ACTIVE_VERIFIED` | `non_fast_forward`, `deletion`, `bypass_actors: []`. |
+| Wirksame G0-03-Schutzwirkung insgesamt | `ACTIVE_VERIFIED` | Aktiver effektiver Ruleset-Nachweis; post-Aktivierungs-PR-CI folgt als Wirksamkeitstest. |
 
 ### Manuelle Prüfliste für Daniel
 
@@ -144,10 +145,11 @@ Regel-/Ruleset-Namen sowie Links oder Screenshots:
 ## Gate-Entscheidung für G0-03
 
 Die Dokumentationsanforderungen und der menschliche Governance-Merge sind
-vorhanden. Der Prozessanteil ist im R0-Scope daher `PASS`; das aggregierte
-G0-03 bleibt wegen des unbestätigten Enforcement-Restrisikos `PARTIAL`. Die
-fehlende klassische Branch-Protection und nicht verifizierbare Rulesets bleiben sichtbar; sie
-ersetzen weder die Governance noch eine spätere R1-/Releaseentscheidung.
+vorhanden. Daniel aktivierte außerdem das Repository-Ruleset `30867350`.
+Der API-Nachweis zeigt `enforcement: active`, nur Ziel `main`,
+Required Checks `validate`, `gitleaks`, `dependency-review`, strikte
+Branch-Aktualität, `non_fast_forward`, `deletion` und `bypass_actors: []`.
+`main` meldet seither `protected: true`. G0-03 ist damit im R0-Scope `PASS`.
 
 Der Governance-Prozessanteil ist erledigt; Issue #22 bleibt ausschließlich
 für die Branchschutz-/Ruleset-Restentscheidung geöffnet. Weitere eigenständige
