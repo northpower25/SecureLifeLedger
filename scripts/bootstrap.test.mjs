@@ -148,6 +148,50 @@ with tempfile.TemporaryDirectory() as directory:
   assert.ok(toolchain.platforms.windows.native_commands.includes("pwsh"));
 });
 
+test("SQLCipher-Smoke-Test verwendet den isolierten Loader und Falschschlüssel", () => {
+  const script = `
+import sys
+from pathlib import Path
+from unittest.mock import patch
+sys.path.insert(0, ${JSON.stringify(join(repository, "scripts"))})
+import legacy_bootstrap as legacy
+with patch.object(legacy, "run") as run:
+    legacy.verify_sqlcipher(Path("python"), Path("legacy"), {"PATH": "isolated"})
+commands = [call.args[0] for call in run.call_args_list]
+assert commands[0][-1] == "legacy/backend/scripts/sqlcipher_preflight.py"
+smoke = commands[1][-1]
+assert "import sqlite3" in smoke
+assert "from lifeledger.sqlcipher_driver import sqlite as dbapi2" in smoke
+assert "from sqlcipher3 import dbapi2" not in smoke
+assert "wrong_key" in smoke
+`;
+  const result = spawnSync(python, ["-c", script], { encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr);
+});
+
+test("fehlender Windows-DLL-Ladepfad beendet den Funktionsnachweis", () => {
+  const script = `
+import subprocess
+import sys
+from pathlib import Path
+from unittest.mock import patch
+sys.path.insert(0, ${JSON.stringify(join(repository, "scripts"))})
+import legacy_bootstrap as legacy
+def fail_on_smoke(command, cwd, label, env):
+    if label == "SQLCipher-Funktionsnachweis":
+        raise subprocess.CalledProcessError(1, command)
+with patch.object(legacy, "run", side_effect=fail_on_smoke):
+    try:
+        legacy.verify_sqlcipher(Path("python"), Path("legacy"), {})
+    except subprocess.CalledProcessError:
+        pass
+    else:
+        raise AssertionError("fehlender DLL-Ladepfad wurde nicht propagiert")
+`;
+  const result = spawnSync(python, ["-c", script], { encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr);
+});
+
 bootstrapTest("Preflight akzeptiert die exakt gepinnte Toolchain", (t) => {
   const context = fixture();
   t.after(context.cleanup);
