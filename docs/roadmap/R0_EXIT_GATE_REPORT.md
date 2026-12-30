@@ -1,149 +1,140 @@
-# R0 Exit-Gate-Bericht
+# R0 Exit-Gate-Abschlussbericht
 
-## Bewertungsstand
+## Ergebnis
 
-Dieser Bericht dokumentiert die vorbereiteten Nachweise für R0. Er ist keine
-Gate-Freigabe. G0-03 bleibt nach diesem Pull Request
-`PENDING MAINTAINER SIGN-OFF`, bis Daniel den konkreten Stand geprüft und
-unterschrieben hat.
+**Empfehlung: `R0 BLOCKED`.**
 
-## G0-03: Governance, RFC/ADR-Review und Freigabe
+Der aktuelle `main`-Stand `a13775ac33b0f87b63d8aada4253b9747ffbf028`
+beinhaltet die Folge-PRs #11, #12, #13, #15 und #16. Technische R0-Artefakte
+sind damit wesentlich weiter entwickelt als im ursprünglichen Audit-PR #6.
+G0-03, G0-04, G0-05, G0-08 und G0-12 bleiben jedoch unvollständig. Ein
+Verzeichnis geschlossener Issues oder bestandene CI ersetzen weder die noch
+fehlenden Nachweise noch den menschlichen Sign-off.
 
-**Vorläufige Empfehlung:** Nach menschlicher Prüfung und Sign-off als `PASS`
-bewerten.
+Dieser Bericht bewertet nur R0. Er startet weder R1 noch ein Release und
+erteilt keine Rechts-, Lizenz- oder Sicherheitsfreigabe.
 
-Die Governance dokumentiert:
+## Prüfstand und Quellen
 
-- die tatsächliche Zwei-Beteiligten-Struktur und getrennte menschliche/KI-Rollen;
-- Stufe A für die Ein-Maintainer-R&D-Phase und einen nicht automatischen
-  Übergang zu Stufe B;
-- den RFC-/ADR-Lebenszyklus einschließlich zulässiger Übergänge;
-- verpflichtenden menschlichen Sign-off für verbindliche Entscheidungen;
-- getrennte Entwicklungs-, unabhängige Security- und Produktivfreigabe;
-- Widerspruch, Widerruf, Superseding, Interessenkonflikte und
-  Sicherheitsekalation;
-- die Blockerkennzeichnung `BLOCKED` beziehungsweise
-  `PENDING INDEPENDENT REVIEW`.
+- Repository: `northpower25/SecureLifeLedger`
+- aktueller gemergter `main`-Commit:
+  [`a13775ac33b0f87b63d8aada4253b9747ffbf028`](https://github.com/northpower25/SecureLifeLedger/commit/a13775ac33b0f87b63d8aada4253b9747ffbf028)
+- Ausgangsaudit:
+  [PR #6](https://github.com/northpower25/SecureLifeLedger/pull/6)
+- Folge-PRs: [#11](https://github.com/northpower25/SecureLifeLedger/pull/11),
+  [#12](https://github.com/northpower25/SecureLifeLedger/pull/12),
+  [#13](https://github.com/northpower25/SecureLifeLedger/pull/13),
+  [#15](https://github.com/northpower25/SecureLifeLedger/pull/15) und
+  [#16](https://github.com/northpower25/SecureLifeLedger/pull/16)
+- Abschlussprüfung: [Issue #17](https://github.com/northpower25/SecureLifeLedger/issues/17)
+  und [PR #18](https://github.com/northpower25/SecureLifeLedger/pull/18)
+- Legacy-Referenz:
+  `northpower25/LifeLedger@5b703d54cab68a9f6ce818089e83441fe1c48a2e`
 
-Primärnachweise:
-
-- [`GOVERNANCE.md`](../../GOVERNANCE.md)
-- [`Entscheidungs- und Sign-off-Vorlage`](../governance/decision-signoff-template.md)
-- [`ADR-Index`](../adr/README.md)
-- [`RFC-Index`](../rfc/README.md)
-- [R0-PR-Review-Checkliste](../../.github/R0_PR_REVIEW_CHECKLIST.md)
-
-## Branch-Protection und Rulesets
-
-Die lesende Branchabfrage am 2026-12-29 meldete für `main`
-`protected: false`. Das ist ein belastbarer Teilergebnis für den klassischen
-Branch-Protection-Indikator dieses API-Abrufs, kein Nachweis über Rulesets und
-deren Regeln. Die Governance enthält deshalb eine manuelle Admin-Checkliste.
-Bis zur Prüfung durch einen berechtigten Administrator bleiben Rulesets und
-wirksame Schutzregeln als nicht vollständig verifiziert ausgewiesen.
-
-## Abhängigkeiten und R0-/R1-Auswirkung
-
-Der dokumentierte Prozess ist die Grundlage für die Issues #8 und #9. Der
-technische Bootstrap aus #10 darf parallel vorbereitet werden, seine Freigabe
-obliegt weiter dem menschlichen Maintainer. Der erfolgreiche PR, die CI oder
-das Schließen von #7 lösen weder R1 noch ein Release aus.
-
-## G0-05: Legacy-Herkunft, Rechte und Lizenz
-
-Die [Legacy-Migrationsmatrix](../migration/LEGACY_MIGRATION_MATRIX.md) und der
-[G0-05-Entscheidungsbogen](../migration/g0-05-maintainer-decision.md)
-dokumentieren den Referenzstand des ursprünglichen LifeLedger-Commits,
-Abhängigkeiten, Notices, technische Migrationsoptionen und getrennte
-Freigabestatus. Der Legacy-Root beansprucht `AGPL-3.0-only`; Rechtekette,
-vollständige Drittkomponenten-Inventur, qualifizierte Rechtsprüfung und
-unabhängige Security-Prüfung sind nicht abgeschlossen.
-
-G0-05 bleibt daher `PARTIAL` / `BLOCKED`. Kein Legacy-Kandidat ist in einen
-produktiven Build- oder Releasepfad aufgenommen worden. Issue #9 kann die
-Evidenz für seine spätere Projektlizenzentscheidung verwenden, erhält durch
-dieses Inventar aber keine Lizenzfreigabe.
-
-## G0-04: Projektlizenz und Verteilungsmodell
-
-Die versionierte
-[G0-04-Lizenz- und Verteilungsentscheidung](../governance/g0-04-license-decision.md)
-hält den bedingten Maintainer-Beschluss fest: `AGPL-3.0-only` als
-Produktstrategie für den eigenen Core, `Apache-2.0` als bevorzugte spätere
-Lizenz für ein unabhängig entwickeltes SDK und eigene kompatible Lizenzen für
-Community-Plugins.
-
-Der Beschluss dokumentiert Lizenzalternativen, Zielverteilungen, Plugin- und
-SDK-Abgrenzung sowie offene G0-05-Nachweise. Die qualifizierte Rechtsprüfung
-ist als `REQUIRED – PENDING` beschlossen. Es gibt keine Root-`LICENSE`, keine
-festgelegten projektweiten SPDX-Kennzeichnungen und keine Freigabe von
-Legacy-Bestand.
-
-Die endgültige Lizenzfreigabe ist `NOT APPROVED`. G0-04 bleibt bis zum Abschluss
-der qualifizierten Rechtsprüfung, zur Erfüllung aller Bedingungen und zu einem
-erneuten Maintainer-Sign-off `BLOCKED`. Die technische Umsetzung folgt danach
-in einer separaten kleinen PR.
-
-R0 bleibt blockiert, bis alle Exit-Gates erfüllt und durch den menschlichen
-Maintainer ausdrücklich freigegeben sind.
-
-## G0-08: Reproduzierbarer Bootstrap und Legacy-Testumgebung
-
-**Technischer Zwischenstand:** `READY FOR MAINTAINER REVIEW` ist nur nach
-nachgewiesenen erfolgreichen Linux- und Windows-CI-Läufen des konkreten
-PR-Stands zulässig. Bis dahin bleibt der technische Gate-Status
-`BLOCKED – WINDOWS/CI EVIDENCE PENDING`.
-
-Der neue R0-Pfad pinnt Node, npm, Python und Rust, führt `npm ci`, negative
-Bootstrap-Tests, Mermaid- und Repository-Prüfungen sowie Cargo-Metadaten aus.
-Der Legacy-Pfad lädt ausschließlich den festgelegten Referenzcommit, prüft den
-Quellarchiv-Hash, baut in einer lokalen venv und führt die priorisierten Tests
-aus. Ein Import reicht nicht: Version, OpenSSL-Provider, Native-Binding-Hash
-und ein tatsächlich verschlüsselter Datei-Roundtrip werden geprüft.
-
-Nachweise und Grenzen:
-
-- [Bootstrap-Anleitung](../development/BOOTSTRAP.md)
-- [Toolchain-Pins](../development/TOOLCHAIN.md)
-- [isolierte Legacy-Testumgebung](../testing/LEGACY_TEST_ENVIRONMENT.md)
-- [R1-Übergang](R1_EXECUTION_PLAN.md)
-
-Die historischen 90 bzw. 323 erfolgreichen Tests sind keine aktuelle Aussage
-über diesen neuen Testumfang. Skips, Hardwaregrenzen und alle Fehlschläge
-müssen aus den JUnit-CI-Artefakten übernommen werden. Windows Hello und
-hardwaregebundene Passkeys bleiben manuell `NOT_RUN`.
-
-Der lokale Linux-Clean-Run vom 2026-12-29 bestand mit Node 22.13.0, npm 10.9.2,
-Python 3.12.3 und Rust 1.100.1. Elf negative Bootstrap-Tests, zwölf
-Mermaid-Validator-Tests und 19 Diagramme in 47 Markdown-Dateien bestanden;
-`package-lock.json` blieb bei Wiederholung unverändert. Der leere Cargo-
-Workspace lieferte gültige Metadaten.
-
-Der isolierte Linux-Legacy-Lauf erreichte **90 PASS, 0 FAIL, 1 SKIP** in
-177,893 Sekunden. Der einzige Skip ist der Windows-DPAPI-Test
-`test_identity_state_uses_windows_user_protection`. SQLCipher 4.17.0,
-`sqlcipher3 0.6.3` und OpenSSL 3.0.13 bestanden den Binding-, Provider-,
-Inventar- und Datei-Verschlüsselungsnachweis. PEP 668 trat nicht auf, da alle
-Python-Installation in der lokalen venv stattfand.
-
-Die PR-Workflows
-[`52610287615`](https://github.com/northpower25/SecureLifeLedger/actions/runs/52610287615),
-[`52610287173`](https://github.com/northpower25/SecureLifeLedger/actions/runs/52610287173)
+Die auf `main` vorhandenen Push-Läufe
+[#52641724964](https://github.com/northpower25/SecureLifeLedger/actions/runs/52641724964)
 und
-[`52610287279`](https://github.com/northpower25/SecureLifeLedger/actions/runs/52610287279)
-endeten für Commit `c40b232` ohne gestartete Jobs mit `action_required`.
-Das ist ausstehende Maintainer-Freigabe und weder PASS noch FAIL. Windows-CI
-und aktuelle PR-CI bleiben daher als Folgeschritt offen.
+[#52641724942](https://github.com/northpower25/SecureLifeLedger/actions/runs/52641724942)
+für `a13775a` endeten erfolgreich. Der Legacy-Lauf
+[#52641724995](https://github.com/northpower25/SecureLifeLedger/actions/runs/52641724995)
+hatte zum Prüfzeitpunkt Linux erfolgreich abgeschlossen; Windows lief noch.
+Ein laufender Job wird nicht als PASS gewertet.
 
-G0-08 darf auf `PASS` nur durch Daniels Sign-off gesetzt werden. Bestandene
-CI, Copilot-Prüfungen oder dieser Bericht sind weder Gate-, Sicherheits- noch
-Lizenzfreigabe.
+## Gate-Matrix
+
+| Gate | Anforderung | Status | Evidenz | Fehlender Nachweis / Risiko | Nächster Schritt und Entscheidung |
+| --- | --- | --- | --- | --- | --- |
+| G0-01 | Vision und Produktumfang abgegrenzt | `PASS` | [`vision.md`](../vision/vision.md), [`product-scope.md`](../vision/product-scope.md), ADRs 0001–0004; Grundlage aus PR #6 | Keine verpflichtende R0-Lücke festgestellt. Spätere Aussagen bleiben bewusst nicht implementiert. | Daniel bestätigt den Scope bei der R0-Gesamtentscheidung. |
+| G0-02 | R0–R7, Abhängigkeiten und Nicht-Autostart | `PASS` | [`ROADMAP.md`](ROADMAP.md), [`R1_EXECUTION_PLAN.md`](R1_EXECUTION_PLAN.md), PRs #6 und #16 | Termine und spätere Liefergegenstände sind nicht zugesichert; dies ist für R0 zulässig. | Roadmap bei R0-Sign-off gegen die priorisierten Blocker lesen. |
+| G0-03 | Governance, RFC/ADR-Prozess und Freigaberollen | `BLOCKED` | [`GOVERNANCE.md`](../../GOVERNANCE.md), [`decision-signoff-template.md`](../governance/decision-signoff-template.md), ADR-/RFC-Indizes, PR #11 und geschlossenes Issue #7 | Kein dauerhafter menschlicher Sign-off; wirksame Rulesets und Pflichtprüfungen sind nicht verifiziert. `main protected: false` ist kein vollständiger Ruleset-Nachweis. | Issue-Entwurf `R0-G0-03-01`; Daniel prüft Governance, dokumentiert Sign-off und lässt die Regeln administrativ verifizieren. |
+| G0-04 | Projektlizenz, Rechtsprüfung und SPDX | `BLOCKED` | bedingte Entscheidung `G0-04-LIC-001-v1` in [`g0-04-license-decision.md`](../governance/g0-04-license-decision.md), PRs #13/#15, geschlossenes Issue #9 | Qualifizierte Rechtsprüfung `REQUIRED – PENDING`; Root-`LICENSE`, endgültige SPDX-/Notice-Regeln und CI-Lizenzprüfung fehlen. | Issue-Entwürfe `R0-G0-04-01` und `R0-G0-04-02`; zunächst externe qualifizierte Prüfung, danach technische Umsetzung und Maintainer-Sign-off. |
+| G0-05 | Legacy-Herkunft, Rechte, Contributor-Provenienz und Abhängigkeiten | `BLOCKED` | [`LEGACY_MIGRATION_MATRIX.md`](../migration/LEGACY_MIGRATION_MATRIX.md), Inventar, SBOM-Bericht, Wiederverwendungsmatrix, PR #12, geschlossenes Issue #8 | Contributor-Rechteketten, externe Rechtevereinbarungen, vollständige Notices/Binaries und Rechtsfreigabe fehlen. Die technische Inventur ist kein rechtlich freigegebener Migrationsumfang. Unabhängige Security-Prüfung bleibt `PENDING INDEPENDENT REVIEW`. | Issue-Entwurf `R0-G0-05-01`; qualifizierte Rechtsprüfung und dauerhafte Kandidatenentscheidung. Security-Review ist vor einer Migration erforderlich, nicht als R0-Ablehnung aller technischen Evidenz umzudeuten. |
+| G0-06 | Architektur-, Modul- und Trust-Boundaries | `PASS` | [`system-overview.md`](../architecture/system-overview.md), [`trust-boundaries.md`](../architecture/trust-boundaries.md), [`module-boundaries.md`](../architecture/module-boundaries.md), [`data-flow.md`](../architecture/data-flow.md), ADRs 0005–0012 | Entwurf und Nichtimplementierung sind klar markiert. Vertrauensannahmen sind keine Sicherheitsgarantie. | Bei jeder späteren Architekturänderung betroffene Diagramme gemeinsam aktualisieren. |
+| G0-07 | Offene Sicherheitsentscheidungen sichtbar begrenzen | `PASS` | [`initial-threat-model.md`](../threat-model/initial-threat-model.md), ADR-Index, [`trust-boundaries.md`](../architecture/trust-boundaries.md), PR #11 | Kryptografie, Authentifizierung, Nostr/Marmot, Storage und Updates bleiben Proposed/offen; unabhängige Prüfung ist nicht erbracht. Das ist als R0-Risiko sichtbar, nicht als implementierter Schutz. | Betroffene R1-Kandidaten vor Übernahme einem eigenen Security-Review und Negativtests unterziehen. |
+| G0-08 | Reproduzierbarer Bootstrap und Legacy-Testumgebung | `PARTIAL` | [`BOOTSTRAP.md`](../development/BOOTSTRAP.md), [`TOOLCHAIN.md`](../development/TOOLCHAIN.md), [`LEGACY_TEST_ENVIRONMENT.md`](../testing/LEGACY_TEST_ENVIRONMENT.md), PR #16; `main`-Lauf #52641724995: Linux erfolgreich, Windows zum Prüfzeitpunkt laufend | Kein vollständiges, abgeschlossenes Windows-Ergebnis im Snapshot; kein Maintainer-Sign-off. Windows Hello und hardwaregebundene Passkeys bleiben manuell offen. | Issue-Entwurf `R0-G0-08-01`; abgeschlossenen Windows-Lauf, Artefakte und Einschränkungen an den Sign-off heften. Bei Windows-FAIL bleibt das Gate `BLOCKED`. |
+| G0-09 | CI am tatsächlich geprüften Commit | `PASS` | Foundation-Lauf #52641724964 und Secret-Scan #52641724942 auf `a13775a` bestanden; Workflows [`validate-repo.yml`](../../.github/workflows/validate-repo.yml), [`secret-scan.yml`](../../.github/workflows/secret-scan.yml) | PR #18 besitzt im Eröffnungsstand nur `action_required`; historische PR-Läufe werden deshalb nicht als aktuelle Abschlussprüfung ausgegeben. | Nach dem nächsten Commit die neue PR-CI vollständig abwarten und erneut dokumentieren. |
+| G0-10 | Mermaid- und Dokumentationsvalidierung | `PASS` | `npm run test:mermaid-validation`: 12/12 im lokalen Audit; Foundation-CI-Lauf #52641724964 auf `a13775a` erfolgreich; [`validate-mermaid.mjs`](../../scripts/validate-mermaid.mjs) | Lokale Umgebung verwendete Node 24.22.1; diese lokale Ausführung ersetzt die Node-22-CI nicht. | Nach Dokumentänderungen Validator erneut ausführen und PR-CI auf dem konkreten Head dokumentieren. |
+| G0-11 | R1-Migrations- und Testbereitschaft | `PARTIAL` | Referenzcommit fixiert; [`R1_EXECUTION_PLAN.md`](R1_EXECUTION_PLAN.md); isolierter Linux-/Windows-Legacy-Lauf technisch vorbereitet | Nostr/Marmot-Lifecycle-Baseline, Identity-/Passkey-/TOTP-/DPAPI-Testplanung, Windows-Skeleton und unabhängige Reviews sind nicht als bearbeitbare offene Issues angelegt. | R1-Issue-Entwürfe abarbeiten; kein R1-Start vor R0- und Kandidatenfreigabe. |
+| G0-12 | Vollständiges Issue-Tracking aller R0-Blocker | `BLOCKED` | Issues #7–#10 bilden den historischen Eingang; aktuelle Abschlussarbeit #17/#18; alle offenen Punkte sind in [`R0_BLOCKER_BACKLOG.md`](R0_BLOCKER_BACKLOG.md) klassifiziert | Die vorhandenen Blocker-Issues #7–#10 wurden geschlossen, obwohl menschliche, rechtliche und Windows-Nachweise noch offen blieben. Die verfügbare GitHub-Integration bot in diesem Lauf keine schreibfähige Issue-Erstellung. | Die vollständigen, duplikatgeprüften Entwürfe in [`R0_ISSUE_DRAFTS.md`](R0_ISSUE_DRAFTS.md) mit `Issues: write` tatsächlich anlegen und Nummern/URLs im Backlog ersetzen. |
+
+## Klassifizierte offene Befunde
+
+| Einordnung | Befund | Gate | Begründung |
+| --- | --- | --- | --- |
+| `R0_BLOCKER` | Governance-/Ruleset-Sign-off und dauerhafter Nachweis fehlen | G0-03 | Verbindliche Freigabeprozesse sind vorhanden, aber nicht menschlich bestätigt. |
+| `R0_BLOCKER` | Qualifizierte Rechtsprüfung der Lizenzstrategie fehlt | G0-04 | Der Beschluss ist ausdrücklich `CONDITIONAL`; `LICENSE` und SPDX bleiben gesperrt. |
+| `R0_BLOCKER` | Lizenzartefakte und Notice-/SPDX-Umsetzung fehlen | G0-04 | Technische Folge kann erst nach der Rechtsentscheidung abgeschlossen werden. |
+| `R0_BLOCKER` | Legacy-Rechtekette und vollständige Notice-Evidenz fehlen | G0-05 | Die technische Inventur ist keine Migrationsfreigabe. |
+| `R0_BLOCKER` | Vollständiger Windows-/Sign-off-Nachweis für Bootstrap fehlt | G0-08 | Lauf und menschliche Gate-Entscheidung müssen an denselben Stand verknüpft sein. |
+| `R0_BLOCKER` | Echte aktuelle Issues fehlen für die restlichen offenen Blocker | G0-12 | Geschlossene Vorläufer-Issues bilden die offenen Pflichten nicht ab. |
+| `R1_PREREQUISITE` | Nostr/Marmot-, Sync- und Lifecycle-Regressionstestplan | G0-11 | Vor Auswahl oder Übernahme des jeweiligen Kandidaten erforderlich. |
+| `R1_PREREQUISITE` | Identity-, Passkey-, TOTP- und Windows-DPAPI-Testplan | G0-11 | Plattform- und Hardwaregrenzen müssen vor R1 sichtbar sein. |
+| `R1_PREREQUISITE` | Windows-Skeleton/Toolchain und Startnachweis | G0-11 | Ist R1-Arbeit, kein R0-Produktcode. |
+| `R1_PREREQUISITE` | Unabhängiger Security-Review ausgewählter Kandidaten | G0-05/G0-11 | Vor jeder sicherheitskritischen Übernahme erforderlich. |
+| `DEFERRED` | Produktive Storage-, Crypto-, Plugin-, Release- und R2–R7-Implementierung | — | Keine verpflichtenden R0-Gates. |
+| `INFORMATIONAL` | Historische 90/1- und 323/5-Testberichte stimmen nicht überein | G0-05/G0-08 | Beide bleiben historische Evidenz; der aktuelle `main`-Lauf ist maßgeblich für den neuen Testpfad. |
+
+## CI-, Test- und Prüfprotokoll
+
+| Prüfung | Stand | Ergebnis | Bewertung |
+| --- | --- | --- | --- |
+| `main` Foundation CI #52641724964 | `a13775a` | `success` | aktueller Nachweis für Bootstrap, Mermaid, Struktur und Cargo-Metadaten |
+| `main` Secret Scan #52641724942 | `a13775a` | `success` | aktueller Secret-Scan-Nachweis |
+| `main` Legacy CI #52641724995, Linux | `a13775a` | `success` | aktueller Linux-Nachweis; Details im Workflow-Artefakt |
+| `main` Legacy CI #52641724995, Windows | `a13775a` | `in_progress` im Snapshot | nicht als PASS verwenden |
+| PR #18 Foundation/Secret-Scan | `f7fe98d` | `action_required`, keine Jobs | keine PR-CI-Evidenz; nach Commit/Approval neu ausführen |
+| lokaler Mermaid-Validator | Arbeitsbaum vor dieser Audit-Änderung | 12/12 Tests bestanden | lokale Zusatzprüfung; Node 24 statt gepinntem Node 22, daher nicht als CI-Nachweis |
+| lokaler Bootstrap-Test | Arbeitsbaum vor dieser Audit-Änderung | 12/12 Tests bestanden | lokale Zusatzprüfung; Node-Abweichung sichtbar |
+| `python scripts/validate_repository.py` | Arbeitsbaum vor dieser Audit-Änderung | `REPOSITORY: PASS` | aktuelle lokale Strukturprüfung |
+| `git diff --check` | Arbeitsbaum vor dieser Audit-Änderung | ohne Ausgabe | am Ende erneut auszuführen |
+
+Historische Läufe der PR #16, einschließlich der `c40b232`-Läufe, wurden nicht
+als Nachweis für `a13775a` oder den aktuellen Abschluss-PR-Head übernommen.
+
+## Lizenz- und Legacy-Grenzen
+
+`G0-04-LIC-001-v1` ist `CONDITIONAL`: Der eigene Core soll künftig unter
+`AGPL-3.0-only`, ein unabhängig entwickeltes SDK unter `Apache-2.0` und
+Community-Plugins unter eigenen kompatiblen Lizenzen stehen. Die qualifizierte
+Rechtsprüfung ist weiterhin erforderlich. Damit sind weder Root-`LICENSE` noch
+SPDX, Notices, Legacy-Code oder Drittkomponenten freigegeben.
+
+Der technische R0-Inventarabschluss darf ausdrücklich nicht mit einer
+rechtlich freigegebenen Migration gleichgesetzt werden. Alle Legacy-Kandidaten
+bleiben aus produktiven Build- und Laufzeitpfaden ausgeschlossen, bis ihre
+Rechte, Artifaktnotices, Sicherheitsgrenzen und konkrete Maintainer-Auswahl
+separat freigegeben sind.
+
+## R1-Readiness
+
+Der vollständige Status steht in
+[`R1_EXECUTION_PLAN.md`](R1_EXECUTION_PLAN.md). Zusammengefasst sind die
+fixierte Legacy-Referenz und die isolierte Testinfrastruktur `R1_READY`; alle
+Migration und jeder Windows-Skeleton-Aufbau sind `R1_BLOCKED` beziehungsweise
+`R1_PLANNED`. Es gibt keinen formalen R1-Start.
+
+## Issue- und Blocker-Tracking
+
+[`R0_BLOCKER_BACKLOG.md`](R0_BLOCKER_BACKLOG.md) enthält Reihenfolge,
+Abhängigkeiten und parallele Bearbeitbarkeit. Da keine Mutation der GitHub-Issues
+durch die verfügbare Schnittstelle möglich war, besitzen neue Einträge den
+eindeutigen Status `NOT_CREATED`; vollständige duplikatgeprüfte Entwürfe stehen in
+[`R0_ISSUE_DRAFTS.md`](R0_ISSUE_DRAFTS.md). Zu keinem Entwurf wird eine
+Issue-Nummer oder URL behauptet.
 
 ## Erforderlicher menschlicher Sign-off
 
-- **Name / GitHub-Kennung:**
+- **Reviewer / Maintainer:**
 - **Datum:**
 - **Geprüfter Commit / PR-Stand:**
-- **Ergebnis:** <!-- PASS, BLOCKED oder PENDING MAINTAINER SIGN-OFF -->
-- **Bewertung der Nachweise und Restrisiken:**
+- **G0-03-Ergebnis:**
+- **G0-04-/Rechtsprüfungsstatus:**
+- **G0-05-/Kandidatenentscheidung:**
+- **G0-08-/Windows-CI-Ergebnis:**
+- **G0-12-/Issue-Tracking:**
+- **R0-Gesamtentscheidung:**
+- **Akzeptierte Restrisiken:**
 - **Dauerhafter Nachweis:**
+
+Kein menschlicher Sign-off bedeutet keinen R0-Abschluss; kein R0-Abschluss
+bedeutet keinen formalen R1-Start.
