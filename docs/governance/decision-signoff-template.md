@@ -1,8 +1,9 @@
-# Vorlage für RFC-/ADR-Entscheidung und Sign-off
+# Vorlage für RFC-/ADR-, Phasen- und Releaseentscheidungen
 
 Diese Vorlage wird kopiert und in das zugehörige RFC bzw. die ADR übernommen.
-Platzhalter werden durch nachweisbare Angaben ersetzt. `Accepted` darf erst
-nach dem unten aufgeführten menschlichen Sign-off gesetzt werden.
+Platzhalter werden durch nachweisbare Angaben ersetzt. Normale Dokumentations-
+oder Entwicklungs-PRs verwenden diese Vorlage nicht. `Accepted` darf erst nach
+der unten aufgeführten menschlichen Entscheidung gesetzt werden.
 
 ## Metadaten
 
@@ -52,15 +53,17 @@ nach dem unten aufgeführten menschlichen Sign-off gesetzt werden.
 - **Bedingungen für Umsetzung oder Freigabe:**
 - **Gültiger Repositorystand oder Commit:**
 
-## Menschlicher Sign-off
+## Menschliche Entscheidung
 
 - **Name / GitHub-Kennung:**
 - **Datum (UTC oder Datum mit Zeitzone):**
 - **Bestätigung:** Ich habe den oben benannten Stand, die Evidenz, Risiken und
-  den erforderlichen unabhängigen Reviewumfang geprüft. Die Entscheidung
-  wird als oben angegeben verbindlich.
-- **Signaturform:** <!-- dokumentierter Review-Kommentar, Commit oder Freigabebeschluss -->
+  den tatsächlich erforderlichen unabhängigen Reviewumfang geprüft. Die
+  Entscheidung wird als oben angegeben verbindlich.
+- **Entscheidungsform:** <!-- dauerhafter PR-Kommentar, Commit, Merge oder Freigabebeschluss -->
 - **Dauerhafter Nachweis:**
 
 Copilot oder ein anderer KI-Agent darf diesen Abschnitt nicht für den
-menschlichen Maintainer ausfüllen oder unterzeichnen.
+menschlichen Maintainer ausfüllen. Für R0 und R1 wird jeweils genau eine
+ausdrückliche Phasenentscheidung erfasst, nicht je Teilnachweis eine weitere
+Unterschrift.
