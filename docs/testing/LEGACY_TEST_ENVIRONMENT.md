@@ -46,9 +46,19 @@ backend/tests/test_windows_login.py
 backend/tests/test_nostr_sync.py
 ```
 
+Für Issue #29 wird die Auswahl durch
+[`identity-regression-manifest.json`](identity-regression-manifest.json)
+getrieben. Sie erweitert die Baseline um die vorhandenen Passkey-/Hello-
+Challenge-, Windows-DPAPI-, Backup-/Recovery- und ausgewählten API-Tests.
+Damit bleiben Identity und Session-Negativfälle reproduzierbar, ohne neue
+Legacy-Implementierung in SecureLifeLedger zu übernehmen. Die verbindliche
+Bewertung und Zustandsdefinition steht in
+[`IDENTITY_TEST_MATRIX.md`](IDENTITY_TEST_MATRIX.md).
+
 JUnit-Nachweise liegen lokal unter
 `.bootstrap/legacy/legacy-tests.xml`; der technische und plattformbezogene
-Verlauf steht in `legacy-summary.json`. Nur tatsächlich ausgeführte Tests sind
+Verlauf steht in `legacy-summary.json`, die je Test-ID bewertete Evidenz in
+`identity-regression.json`. Nur tatsächlich ausgeführte Tests sind
 `PASS` oder `FAIL`. `SKIP` braucht den von pytest gemeldeten Plattformgrund.
 Fehlende Pflichtabhängigkeiten oder fehlendes SQLCipher sind `BLOCKED`, niemals
 `SKIP` und niemals ein Ersatz durch unverschlüsseltes SQLite.
@@ -109,8 +119,12 @@ gehosteten Runner nachgewiesen. Unter Daniel verbleiben diese manuellen Fälle:
 5. Hardwarewechsel oder verlorenen Gerätedatenträger als Recovery-Grenze
    dokumentieren.
 
-Die manuellen Fälle bleiben `NOT_RUN` bis Daniel sie mit Gerät, Windows-Version
-und Ergebnis protokolliert.
+Die manuellen Fälle bleiben `NOT_RUN` bis Daniel sie mit Gerät, Windows-Version,
+Datum und Prüfer anhand der
+[`IDENTITY_MANUAL_EVIDENCE_TEMPLATE.md`](IDENTITY_MANUAL_EVIDENCE_TEMPLATE.md)
+protokolliert. Der zusätzliche Test des authentifizierten Fallbacks bei
+wiederholten Fehlversuchen ist am Referenzcommit nicht belegt und wird nicht
+simuliert, sondern als `AUTH-004 = NOT_IMPLEMENTED` offen ausgewiesen.
 
 ## Fail-Closed-Negativfälle
 

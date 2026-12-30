@@ -2,9 +2,11 @@
 from __future__ import annotations
 
 import argparse
+from datetime import datetime, timezone
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -17,12 +19,7 @@ from preflight import PreflightError, load_toolchain
 
 
 ROOT = Path(__file__).resolve().parents[1]
-FOCUSED_TESTS = (
-    "backend/tests/test_identity_store.py",
-    "backend/tests/test_passkey_verification.py",
-    "backend/tests/test_windows_login.py",
-    "backend/tests/test_nostr_sync.py",
-)
+IDENTITY_MANIFEST = ROOT / "docs/testing/identity-regression-manifest.json"
 
 SQLCIPHER_SMOKE = r"""
 import sqlite3
@@ -148,6 +145,97 @@ def junit_summary(path: Path) -> dict[str, float | int]:
         "errors": int(total("errors")),
         "skipped": int(total("skipped")),
         "duration_seconds": round(total("time"), 3),
+    }
+
+
+def load_identity_manifest(path: Path = IDENTITY_MANIFEST) -> dict:
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    cases = manifest.get("cases", [])
+    ids = [case.get("id") for case in cases]
+    expected = {
+        "AUTH-001", "AUTH-002", "AUTH-003", "AUTH-004",
+        "PASSKEY-001", "PASSKEY-002", "PASSKEY-003",
+        "TOTP-001", "TOTP-002", "TOTP-003",
+        "DPAPI-001", "DPAPI-002", "DPAPI-003",
+        "HELLO-001", "HELLO-002", "REC-001", "REC-002",
+    }
+    if set(ids) != expected or len(ids) != len(expected):
+        raise PreflightError(
+            "Identity-Matrix enthält nicht genau die verbindlichen Test-IDs.", 11
+        )
+    return manifest
+
+
+def identity_matrix_report(
+    manifest: dict, junit_path: Path, platform: str, legacy_commit: str
+) -> dict:
+    root = ElementTree.parse(junit_path).getroot()
+    testcases = list(root.iter("testcase"))
+    cases = []
+    for definition in manifest["cases"]:
+        matches = [
+            testcase
+            for testcase in testcases
+            if any(
+                re.search(
+                    pattern,
+                    f"{testcase.attrib.get('classname', '')}."
+                    f"{testcase.attrib.get('name', '')}",
+                )
+                for pattern in definition.get("test_patterns", [])
+            )
+        ]
+        status = definition.get("forced_status")
+        passed = 0
+        skipped = 0
+        if status is None:
+            passed = sum(
+                testcase.find("skipped") is None
+                and testcase.find("failure") is None
+                and testcase.find("error") is None
+                for testcase in matches
+            )
+            failed = sum(
+                testcase.find("failure") is not None
+                or testcase.find("error") is not None
+                for testcase in matches
+            )
+            skipped = sum(testcase.find("skipped") is not None for testcase in matches)
+            if failed:
+                status = "FAIL"
+            elif skipped:
+                status = "SKIP"
+            elif passed:
+                status = "PASS"
+            else:
+                status = "NOT_RUN"
+        cases.append(
+            {
+                **{key: value for key, value in definition.items() if key not in {
+                    "test_patterns"
+                }},
+                "status": status,
+                "platform": platform,
+                "matched_tests": len(matches),
+                "passed_tests": passed,
+                "skipped_tests": skipped,
+            }
+        )
+
+    repository = os.environ.get("GITHUB_REPOSITORY")
+    run_id = os.environ.get("GITHUB_RUN_ID")
+    run_url = None
+    if repository and run_id:
+        server = os.environ.get("GITHUB_SERVER_URL", "https://github.com")
+        run_url = f"{server}/{repository}/actions/runs/{run_id}"
+    return {
+        "schema_version": 1,
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "legacy_commit": legacy_commit,
+        "repository_commit": os.environ.get("GITHUB_SHA", "LOCAL"),
+        "platform": platform,
+        "workflow_run_url": run_url,
+        "cases": cases,
     }
 
 
@@ -321,6 +409,7 @@ def main(argv: list[str] | None = None) -> int:
             work.mkdir(parents=True, exist_ok=True)
             for obsolete in (
                 work / "legacy-summary.json",
+                work / "identity-regression.json",
                 work / "legacy-tests.xml",
                 work / "source",
             ):
@@ -374,15 +463,27 @@ print("SQLCIPHER-BINDING: PASS")
         env = isolated_environment(python, venv)
         install_locked_environment(python, legacy, venv, env)
         verify_sqlcipher(python, legacy, env)
+        manifest = load_identity_manifest()
+        if manifest["legacy_commit"] != legacy_config["commit"]:
+            raise PreflightError(
+                "Identity-Matrix ist nicht auf den gepinnten Legacy-Commit gebunden.", 11
+            )
         command = [
             str(python),
             "-m",
             "pytest",
             "-q",
-            *FOCUSED_TESTS,
+            *manifest["pytest_selections"],
             f"--junitxml={work / 'legacy-tests.xml'}",
         ]
         run(command, legacy, "Priorisierte Legacy-Regressionstests", env)
+        identity_report = identity_matrix_report(
+            manifest, work / "legacy-tests.xml", sys.platform, legacy_config["commit"]
+        )
+        (work / "identity-regression.json").write_text(
+            json.dumps(identity_report, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
         summary = {
             "status": "PASS",
             "legacy_commit": legacy_config["commit"],
@@ -392,6 +493,7 @@ print("SQLCIPHER-BINDING: PASS")
             "sqlcipher3": legacy_config["sqlcipher3"],
             "openssl": legacy_config["openssl"],
             "junit": str(work / "legacy-tests.xml"),
+            "identity_matrix": str(work / "identity-regression.json"),
             **junit_summary(work / "legacy-tests.xml"),
         }
         (work / "legacy-summary.json").write_text(

@@ -1,0 +1,299 @@
+{
+  "schema_version": 1,
+  "legacy_commit": "5b703d54cab68a9f6ce818089e83441fe1c48a2e",
+  "pytest_selections": [
+    "backend/tests/test_identity_store.py",
+    "backend/tests/test_passkey_verification.py",
+    "backend/tests/test_passkey_challenge.py",
+    "backend/tests/test_hello_challenge.py",
+    "backend/tests/test_windows_login.py",
+    "backend/tests/test_windows_key_wrapper.py",
+    "backend/tests/test_streaming_backup.py",
+    "backend/tests/test_api.py::test_passkey_setup_and_password_login",
+    "backend/tests/test_api.py::test_recover_backup_into_empty_database_without_owner",
+    "backend/tests/test_api.py::test_recovery_refuses_existing_owner_without_changing_data",
+    "backend/tests/test_api.py::test_replace_other_owner_requires_fresh_factors_and_invalidates_session",
+    "backend/tests/test_api.py::test_same_owner_replacement_rejects_reuse_of_confirmation_totp",
+    "backend/tests/test_api.py::test_restore_and_replacement_check_identity_store_replay_state",
+    "backend/tests/test_api.py::test_passkey_policy_cannot_be_bypassed_by_totp_for_restore",
+    "backend/tests/test_api.py::test_backup_recovers_portable_passkey_identity",
+    "backend/tests/test_api.py::test_recovery_refuses_to_overwrite_an_existing_identity",
+    "backend/tests/test_api.py::test_session_touch_uses_inactivity_timeout_without_refresh_token",
+    "backend/tests/test_api.py::test_expired_session_is_rejected_and_removed_from_protected_routes",
+    "backend/tests/test_nostr_sync.py"
+  ],
+  "cases": [
+    {
+      "id": "AUTH-001",
+      "title": "Gültige Benutzeranmeldung",
+      "source_paths": [
+        "backend/lifeledger/app.py",
+        "backend/lifeledger/windows_login.py"
+      ],
+      "preconditions": "Temporäre SQLCipher-Datenbank; synthetischer Owner, Passwort, TOTP und simulierter Hello-Schlüssel.",
+      "fixtures": "pytest tmp_path; synthetische WebAuthn-/RSA-/TOTP-Daten aus den Legacy-Tests",
+      "command": "python scripts/legacy_bootstrap.py",
+      "expected": "Das tatsächlich implementierte Verfahren erzeugt eine gültige Session.",
+      "test_patterns": [
+        "tests\\.test_windows_login\\.test_windows_login_requires_hello_totp_and_wrapped_dek",
+        "tests\\.test_api\\.test_passkey_setup_and_password_login"
+      ]
+    },
+    {
+      "id": "AUTH-002",
+      "title": "Ungültiges Credential",
+      "source_paths": [
+        "backend/lifeledger/app.py",
+        "backend/lifeledger/windows_login.py"
+      ],
+      "preconditions": "Synthetischer Owner mit gültigen Vergleichsdaten.",
+      "fixtures": "Manipulierte Signatur, falscher TOTP-Code und falsches Passwort",
+      "command": "python scripts/legacy_bootstrap.py",
+      "expected": "Zugriff wird verweigert; es entsteht keine Session.",
+      "test_patterns": [
+        "tests\\.test_windows_login\\.test_wrong_hello_or_totp_never_issue_session",
+        "tests\\.test_windows_login\\.test_windows_api_registration_login_and_logout_end_to_end"
+      ]
+    },
+    {
+      "id": "AUTH-003",
+      "title": "Sessionablauf und Sperre",
+      "source_paths": [
+        "backend/lifeledger/app.py"
+      ],
+      "preconditions": "Synthetische Session mit kontrollierter Ablaufzeit.",
+      "fixtures": "pytest tmp_path und Session-Objekt im Testprozess",
+      "command": "python scripts/legacy_bootstrap.py",
+      "expected": "Abgelaufene oder gesperrte Session wird bei geschützten Routen abgewiesen.",
+      "test_patterns": [
+        "tests\\.test_api\\.test_expired_session_is_rejected_and_removed_from_protected_routes",
+        "tests\\.test_api\\.test_session_touch_uses_inactivity_timeout_without_refresh_token",
+        "tests\\.test_windows_login\\.test_internal_windows_login_can_access_same_owner_data_and_logout"
+      ]
+    },
+    {
+      "id": "AUTH-004",
+      "title": "Wiederholte Fehlversuche",
+      "source_paths": [
+        "backend/lifeledger/app.py",
+        "backend/lifeledger/identity_store.py"
+      ],
+      "preconditions": "Bestandsprüfung am gepinnten Commit.",
+      "fixtures": "Keine künstliche Implementierung; keine realen Credentials.",
+      "command": "python scripts/legacy_bootstrap.py",
+      "expected": "Lockout oder Rate Limit ist implementiert und nachgewiesen; andernfalls ist die Lücke offen auszuweisen.",
+      "test_patterns": [],
+      "forced_status": "NOT_IMPLEMENTED",
+      "notes": "Kein wiederholungsbasiertes Lockout- oder Rate-Limit-Verhalten und kein zugehöriger Legacy-Test sind am Referenzcommit belegt. Offen als Security-Befund, nicht simuliert."
+    },
+    {
+      "id": "PASSKEY-001",
+      "title": "Registrierung und Anmeldung",
+      "source_paths": [
+        "backend/lifeledger/passkey_verification.py",
+        "backend/lifeledger/passkey_challenge.py"
+      ],
+      "preconditions": "Kontrollierte RP-ID, Origin und synthetischer ES256-Schlüssel.",
+      "fixtures": "In-memory RegistrationResponse und AuthenticationResponse",
+      "command": "python scripts/legacy_bootstrap.py",
+      "expected": "Gültige WebAuthn-Assertion wird akzeptiert.",
+      "test_patterns": [
+        "tests\\.test_passkey_verification\\.test_registration_and_assertion_require_challenge_signature_and_user_verification",
+        "tests\\.test_api\\.test_passkey_setup_and_password_login"
+      ]
+    },
+    {
+      "id": "PASSKEY-002",
+      "title": "Manipulierte Signatur, Challenge oder Origin",
+      "source_paths": [
+        "backend/lifeledger/passkey_verification.py",
+        "backend/lifeledger/passkey_challenge.py"
+      ],
+      "preconditions": "Synthetische Assertion und kontrollierte erwartete Origin.",
+      "fixtures": "Falscher Schlüssel, Challenge, Origin, Zweck, Binding und User-Verification-Flags",
+      "command": "python scripts/legacy_bootstrap.py",
+      "expected": "Manipulierte Assertion wird abgelehnt.",
+      "test_patterns": [
+        "tests\\.test_passkey_verification\\.test_registration_and_assertion_require_challenge_signature_and_user_verification",
+        "tests\\.test_passkey_verification\\.test_registration_rejects_bad_origin_id_and_missing_user_verification",
+        "tests\\.test_passkey_challenge\\.test_wrong_context_consumes_challenge"
+      ]
+    },
+    {
+      "id": "PASSKEY-003",
+      "title": "Replay einer Assertion",
+      "source_paths": [
+        "backend/lifeledger/passkey_challenge.py",
+        "backend/lifeledger/identity_store.py"
+      ],
+      "preconditions": "Gültige synthetische Assertion und persistierter Signaturzähler.",
+      "fixtures": "Wiederholte oder parallele Assertion mit identischer Challenge",
+      "command": "python scripts/legacy_bootstrap.py",
+      "expected": "Wiederverwendung wird abgelehnt.",
+      "test_patterns": [
+        "tests\\.test_passkey_verification\\.test_signature_counter_and_synced_zero_counter",
+        "tests\\.test_passkey_verification\\.test_ceremony_requires_single_use_challenge_even_after_failed_verification",
+        "tests\\.test_passkey_challenge\\.test_challenge_is_consumed_once_even_with_concurrent_requests"
+      ]
+    },
+    {
+      "id": "TOTP-001",
+      "title": "Gültiger Code",
+      "source_paths": [
+        "backend/lifeledger/identity_store.py",
+        "backend/lifeledger/totp.py"
+      ],
+      "preconditions": "Synthetischer TOTP-Seed und kontrollierte Zeit.",
+      "fixtures": "pyotp mit festem Zeitpunkt; lokaler AES-GCM-Schutzhook",
+      "command": "python scripts/legacy_bootstrap.py",
+      "expected": "Ein gültiger Code im definierten Fenster wird akzeptiert.",
+      "test_patterns": [
+        "tests\\.test_identity_store\\.test_totp_state_is_independent_and_replay_protected"
+      ]
+    },
+    {
+      "id": "TOTP-002",
+      "title": "Falscher oder abgelaufener Code",
+      "source_paths": [
+        "backend/lifeledger/identity_store.py",
+        "backend/lifeledger/totp.py"
+      ],
+      "preconditions": "Synthetischer TOTP-Seed; kontrollierter falscher oder alter Code.",
+      "fixtures": "Fester Zeitpunkt außerhalb des gültigen TOTP-Fensters",
+      "command": "python scripts/legacy_bootstrap.py",
+      "expected": "Falscher oder abgelaufener Code wird abgelehnt.",
+      "test_patterns": [
+        "tests\\.test_identity_store\\.test_totp_state_is_independent_and_replay_protected",
+        "tests\\.test_windows_login\\.test_wrong_hello_or_totp_never_issue_session"
+      ]
+    },
+    {
+      "id": "TOTP-003",
+      "title": "Wiederverwendung",
+      "source_paths": [
+        "backend/lifeledger/identity_store.py"
+      ],
+      "preconditions": "Ein zuvor verbrauchter synthetischer TOTP-Code.",
+      "fixtures": "Wiederholter und konkurrierender Verbrauch mit persistiertem Zustand",
+      "command": "python scripts/legacy_bootstrap.py",
+      "expected": "Derselbe TOTP-Schritt wird nur einmal akzeptiert.",
+      "test_patterns": [
+        "tests\\.test_identity_store\\.test_totp_state_is_independent_and_replay_protected",
+        "tests\\.test_identity_store\\.test_concurrent_totp_consumption_and_write_failure",
+        "tests\\.test_api\\.test_same_owner_replacement_rejects_reuse_of_confirmation_totp"
+      ]
+    },
+    {
+      "id": "DPAPI-001",
+      "title": "Verschlüsselung und Entschlüsselung",
+      "source_paths": [
+        "backend/lifeledger/windows_key_wrapper.py"
+      ],
+      "preconditions": "Windows-Runner oder dokumentierter Windows-Benutzer; echter DPAPI-Kontext.",
+      "fixtures": "Zufälliger synthetischer 256-Bit-Schlüssel",
+      "command": "python scripts/legacy_bootstrap.py",
+      "expected": "Roundtrip im gleichen Windows-Benutzerkontext gelingt.",
+      "test_patterns": [
+        "tests\\.test_windows_key_wrapper\\.test_windows_wrapper_roundtrip_and_context_integrity"
+      ]
+    },
+    {
+      "id": "DPAPI-002",
+      "title": "Falscher Benutzerkontext",
+      "source_paths": [
+        "backend/lifeledger/windows_key_wrapper.py"
+      ],
+      "preconditions": "Windows und DPAPI; derselbe Ciphertext unter kontrolliert anderem Owner-/Credential-Kontext.",
+      "fixtures": "Fremde synthetische UUIDs im DPAPI-Entropie-Kontext",
+      "command": "python scripts/legacy_bootstrap.py",
+      "expected": "Entschlüsselung wird verweigert.",
+      "test_patterns": [
+        "tests\\.test_windows_key_wrapper\\.test_windows_wrapper_roundtrip_and_context_integrity"
+      ],
+      "notes": "Ein anderes Windows-Konto ist nicht vollständig durch einen gehosteten Runner beweisbar; dafür ist die manuelle Evidenzvorlage zu verwenden."
+    },
+    {
+      "id": "DPAPI-003",
+      "title": "Beschädigter Ciphertext",
+      "source_paths": [
+        "backend/lifeledger/windows_key_wrapper.py"
+      ],
+      "preconditions": "Windows für echten DPAPI-Pfad; kontrolliert manipuliertes synthetisches Blob.",
+      "fixtures": "Ein geändertes Byte im DPAPI-Wrapper",
+      "command": "python scripts/legacy_bootstrap.py",
+      "expected": "Fehler ohne Klartext-Fallback.",
+      "test_patterns": [
+        "tests\\.test_windows_key_wrapper\\.test_windows_wrapper_roundtrip_and_context_integrity",
+        "tests\\.test_windows_key_wrapper\\.test_two_stage_envelope_binds_owner_and_credential"
+      ]
+    },
+    {
+      "id": "HELLO-001",
+      "title": "Erfolgreiche Windows-Hello-Authentifizierung",
+      "source_paths": [
+        "backend/lifeledger/hello_challenge.py",
+        "backend/lifeledger/windows_login.py"
+      ],
+      "preconditions": "Echte, geeignete Windows-Hardware mit TPM, konfigurierter Hello-Biometrie oder PIN sowie menschlichem Prüfer.",
+      "fixtures": "Keine persönlichen Daten; synthetischer Test-Owner",
+      "command": "Manuelle Windows-Evidenz nach docs/testing/IDENTITY_MANUAL_EVIDENCE_TEMPLATE.md",
+      "expected": "Reale Hello-Authentifizierung erzeugt eine Session.",
+      "test_patterns": [],
+      "forced_status": "NOT_RUN",
+      "notes": "Automatisierte RSA-Challenge-Tests sind nur Simulationen und belegen keine Hello-/TPM-Hardware."
+    },
+    {
+      "id": "HELLO-002",
+      "title": "Abbruch oder fehlende Hardware",
+      "source_paths": [
+        "backend/lifeledger/hello_challenge.py",
+        "backend/lifeledger/windows_login.py"
+      ],
+      "preconditions": "Echte Windows-Hardware, Fall PIN/Biometrie-Abbruch und Gerät ohne verfügbare Hello-Hardware.",
+      "fixtures": "Synthetischer Test-Owner; manipulierte Signatur und abgelaufene Challenge",
+      "command": "Manuelle Windows-Evidenz nach docs/testing/IDENTITY_MANUAL_EVIDENCE_TEMPLATE.md",
+      "expected": "Definierter Fehler ohne Session und ohne unzulässigen Fallback.",
+      "test_patterns": [],
+      "forced_status": "NOT_RUN",
+      "notes": "Die gehostete Simulation deckt Challenge-Negativfälle ab; Abbruch, Geräteverfügbarkeit und TPM bleiben manuelle Hardwarebefunde."
+    },
+    {
+      "id": "REC-001",
+      "title": "Gültige Wiederherstellung",
+      "source_paths": [
+        "backend/lifeledger/identity_store.py",
+        "backend/lifeledger/app.py",
+        "backend/lifeledger/streaming_backup.py"
+      ],
+      "preconditions": "Verschlüsseltes synthetisches Backup und leere Zieldatenbank.",
+      "fixtures": "Synthetischer Owner, temporäre Dateien, Backup-Passphrase und Recovery-Secret",
+      "command": "python scripts/legacy_bootstrap.py",
+      "expected": "Dokumentierter Backup-/Recovery-Ablauf stellt Identität und Daten wieder her.",
+      "test_patterns": [
+        "tests\\.test_api\\.test_recover_backup_into_empty_database_without_owner",
+        "tests\\.test_api\\.test_backup_recovers_portable_passkey_identity",
+        "tests\\.test_identity_store\\.test_identity_backup_is_authenticated_and_bound_to_owner"
+      ]
+    },
+    {
+      "id": "REC-002",
+      "title": "Ungültiges oder verlorenes Recovery-Material",
+      "source_paths": [
+        "backend/lifeledger/identity_store.py",
+        "backend/lifeledger/app.py",
+        "backend/lifeledger/streaming_backup.py"
+      ],
+      "preconditions": "Synthetisches Backup; falscher Schlüssel, beschädigter Wrapper, bestehende Identität oder verlorenes Faktor-Material.",
+      "fixtures": "Falsche Passphrase, fremder Owner, manipulierte Daten und fehlende Passkey-Identität",
+      "command": "python scripts/legacy_bootstrap.py",
+      "expected": "Kein unautorisierter Zugriff und keine partielle Veröffentlichung.",
+      "test_patterns": [
+        "tests\\.test_identity_store\\.test_portable_identity_backup_rejects_mismatched_owner_or_device_binding",
+        "tests\\.test_identity_store\\.test_identity_backup_is_authenticated_and_bound_to_owner",
+        "tests\\.test_streaming_backup\\.test_recovery_wrapper_opens_same_backup_independently_of_passphrase",
+        "tests\\.test_api\\.test_recovery_refuses_existing_owner_without_changing_data",
+        "tests\\.test_api\\.test_recovery_refuses_to_overwrite_an_existing_identity"
+      ]
+    }
+  ]
+}
