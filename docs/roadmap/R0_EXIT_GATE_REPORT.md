@@ -93,11 +93,11 @@ gewertet.
 | `main` Foundation/Secret Scan #52664125211/#52664125103 | `69548da` | `success` | aktueller Dokumentationsstand von PR #18 |
 | `main` Legacy CI #52641724995, Linux | `a13775a` | `success` | aktueller Linux-Nachweis; Details im Workflow-Artefakt |
 | `main` Legacy CI #52641724995, Windows | `a13775a` | `failure` | `DLL load failed` beim SQLCipher-Funktionsnachweis; G0-08 blockiert |
-| PR #18 Foundation/Secret-Scan #52643936832/#52643936858 | `fae86fd` | `action_required`, keine Jobs | keine PR-CI-Evidenz; nach Maintainer-Freigabe am aktuellen Head neu ausführen |
-| lokaler Mermaid-Validator | Arbeitsbaum vor dieser Audit-Änderung | 12/12 Tests bestanden | lokale Zusatzprüfung; Node 24 statt gepinntem Node 22, daher nicht als CI-Nachweis |
-| lokaler Bootstrap-Test | Arbeitsbaum vor dieser Audit-Änderung | 12/12 Tests bestanden | lokale Zusatzprüfung; Node-Abweichung sichtbar |
-| `python scripts/validate_repository.py` | Arbeitsbaum vor dieser Audit-Änderung | `REPOSITORY: PASS` | aktuelle lokale Strukturprüfung |
-| `git diff --check` | Arbeitsbaum vor dieser Audit-Änderung | ohne Ausgabe | am Ende erneut auszuführen |
+| PR #23 Foundation/Secret-Scan #52665049655/#52665049524 | `5aa69ef` | `action_required`, keine Jobs | keine PR-CI-Evidenz; nach dem finalen Head und Maintainer-Freigabe vollständig neu ausführen |
+| lokaler Mermaid-Validator | Arbeitsbaum dieser Audit-Änderung | 12/12 Tests bestanden; 19 Diagramme in 49 Markdown-Dateien | lokale Zusatzprüfung; Node 24 statt gepinntem Node 22, daher nicht als CI-Nachweis |
+| lokaler Bootstrap-Test | Arbeitsbaum dieser Audit-Änderung | 12/12 Tests bestanden | lokale Zusatzprüfung; Node-Abweichung sichtbar |
+| `python scripts/validate_repository.py` | Arbeitsbaum dieser Audit-Änderung | `REPOSITORY: PASS` | aktuelle lokale Strukturprüfung |
+| `git diff --check` | Arbeitsbaum dieser Audit-Änderung | ohne Ausgabe | vor Commit erneut ausgeführt |
 
 Historische Läufe der PR #16, einschließlich der `c40b232`-Läufe, wurden nicht
 als Nachweis für `a13775a` oder den aktuellen Abschluss-PR-Head übernommen.
@@ -163,6 +163,15 @@ Für `R1-01` bis `R1-04` stellte die verfügbare GitHub-Schnittstelle weiterhin
 keine Mutation oder Issue-Erstellung bereit. Diese Entwürfe bleiben
 `NOT_CREATED`; die Sperre wird weder durch angenommene Schreibrechte noch durch
 erfundene Nummern umgangen.
+
+Die bereits vorhandenen Issues #20–#22 konnten deshalb nur gelesen und
+duplikatgeprüft, nicht nachträglich bearbeitet werden. Ihre Scope-Zuordnung,
+Priorität, Abhängigkeiten, Tests, Review-Grenzen und PR-/Audit-Referenzen sind
+in diesem PR vollständig im Backlog und in den ursprünglichen Entwürfen
+dokumentiert. Soweit ein Issue-Körper ein Feld weniger explizit führt, ist dies
+keine behauptete Vervollständigung des GitHub-Issues; sie bleibt für eine
+berechtigte Maintainer-Nachpflege oder die nächste lesbare Issue-Revision
+sichtbar.
 
 ## Erforderlicher menschlicher Sign-off
 
