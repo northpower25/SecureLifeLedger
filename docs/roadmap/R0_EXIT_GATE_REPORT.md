@@ -1,12 +1,30 @@
 # R0 Exit-Gate-Abschlussbericht
 
+## G0-03-Verifikationsnachtrag vom 30.12.2026
+
+Der aktuelle gemergte `main`-Stand ist
+[`69548dad5410da01fbd56466934c18aa67930f5d`](https://github.com/northpower25/SecureLifeLedger/commit/69548dad5410da01fbd56466934c18aa67930f5d).
+Die G0-03-Verifikation ist in
+[`g0-03-verification.md`](../governance/g0-03-verification.md) versioniert.
+Der deduplizierte offene Blocker ist
+[#22](https://github.com/northpower25/SecureLifeLedger/issues/22).
+
+Die dokumentierten Prozesse sind konsistent mit dem Zwei-Akteure-Modell. PR #11
+wurde ohne formale Review-Aufzeichnung gemergt und ist daher kein G0-03-Sign-off;
+die menschliche G0-04-Entscheidung in Issue #14 ist dagegen als bedingter
+Produktbeschluss ausdrücklich und standbezogen dokumentiert. Die Branch-Liste
+bestätigt `main protected: false`; Rulesets, Pflichtchecks und Reviewregeln
+bleiben `NOT_VERIFIABLE`. G0-03 bleibt bis zu Daniels Sign-off und dem
+administrativen Nachweis `BLOCKED`.
+
 ## Ergebnis
 
 **Empfehlung: `R0 BLOCKED`.**
 
-Der aktuelle `main`-Stand `a13775ac33b0f87b63d8aada4253b9747ffbf028`
-beinhaltet die Folge-PRs #11, #12, #13, #15 und #16. Technische R0-Artefakte
-sind damit wesentlich weiter entwickelt als im ursprünglichen Audit-PR #6.
+Der aktuelle `main`-Stand `69548dad5410da01fbd56466934c18aa67930f5d`
+enthält den Abschluss von PR #18 und damit die Folge-PRs #11, #12, #13, #15
+und #16. Technische R0-Artefakte sind wesentlich weiter entwickelt als im
+ursprünglichen Audit-PR #6.
 G0-03, G0-04, G0-05, G0-08 und G0-12 bleiben jedoch unvollständig. Ein
 Verzeichnis geschlossener Issues oder bestandene CI ersetzen weder die noch
 fehlenden Nachweise noch den menschlichen Sign-off.
@@ -18,6 +36,8 @@ erteilt keine Rechts-, Lizenz- oder Sicherheitsfreigabe.
 
 - Repository: `northpower25/SecureLifeLedger`
 - aktueller gemergter `main`-Commit:
+  [`69548dad5410da01fbd56466934c18aa67930f5d`](https://github.com/northpower25/SecureLifeLedger/commit/69548dad5410da01fbd56466934c18aa67930f5d)
+- vorheriger, separat durch CI geprüfter Stand:
   [`a13775ac33b0f87b63d8aada4253b9747ffbf028`](https://github.com/northpower25/SecureLifeLedger/commit/a13775ac33b0f87b63d8aada4253b9747ffbf028)
 - Ausgangsaudit:
   [PR #6](https://github.com/northpower25/SecureLifeLedger/pull/6)
@@ -49,7 +69,7 @@ gewertet.
 | --- | --- | --- | --- | --- | --- |
 | G0-01 | Vision und Produktumfang abgegrenzt | `PASS` | [`vision.md`](../vision/vision.md), [`product-scope.md`](../vision/product-scope.md), ADRs 0001–0004; Grundlage aus PR #6 | Keine verpflichtende R0-Lücke festgestellt. Spätere Aussagen bleiben bewusst nicht implementiert. | Daniel bestätigt den Scope bei der R0-Gesamtentscheidung. |
 | G0-02 | R0–R7, Abhängigkeiten und Nicht-Autostart | `PASS` | [`ROADMAP.md`](ROADMAP.md), [`R1_EXECUTION_PLAN.md`](R1_EXECUTION_PLAN.md), PRs #6 und #16 | Termine und spätere Liefergegenstände sind nicht zugesichert; dies ist für R0 zulässig. | Roadmap bei R0-Sign-off gegen die priorisierten Blocker lesen. |
-| G0-03 | Governance, RFC/ADR-Prozess und Freigaberollen | `BLOCKED` | [`GOVERNANCE.md`](../../GOVERNANCE.md), [`decision-signoff-template.md`](../governance/decision-signoff-template.md), ADR-/RFC-Indizes, PR #11 und geschlossenes Issue #7 | Kein dauerhafter menschlicher Sign-off; wirksame Rulesets und Pflichtprüfungen sind nicht verifiziert. `main protected: false` ist kein vollständiger Ruleset-Nachweis. | Issue-Entwurf `R0-G0-03-01`; Daniel prüft Governance, dokumentiert Sign-off und lässt die Regeln administrativ verifizieren. |
+| G0-03 | Governance, RFC/ADR-Prozess und Freigaberollen | `BLOCKED` | [`GOVERNANCE.md`](../../GOVERNANCE.md), [`g0-03-verification.md`](../governance/g0-03-verification.md), Sign-off-Vorlagen, ADR-/RFC-Indizes, PR #11 und geschlossenes Issue #7 | Kein dauerhafter menschlicher G0-03-Sign-off; Rulesets, Pflichtprüfungen und Review-Anforderungen sind nicht verifizierbar. `main protected: false` belegt nur den klassischen Branch-Protection-Status. | Issue [#22](https://github.com/northpower25/SecureLifeLedger/issues/22); Daniel prüft Governance, dokumentiert den signierten Gate-Stand und lässt die Regeln administrativ verifizieren. |
 | G0-04 | Projektlizenz, Rechtsprüfung und SPDX | `BLOCKED` | bedingte Entscheidung `G0-04-LIC-001-v1` in [`g0-04-license-decision.md`](../governance/g0-04-license-decision.md), PRs #13/#15, geschlossenes Issue #9 | Qualifizierte Rechtsprüfung `REQUIRED – PENDING`; Root-`LICENSE`, endgültige SPDX-/Notice-Regeln und CI-Lizenzprüfung fehlen. | Issue-Entwürfe `R0-G0-04-01` und `R0-G0-04-02`; zunächst externe qualifizierte Prüfung, danach technische Umsetzung und Maintainer-Sign-off. |
 | G0-05 | Legacy-Herkunft, Rechte, Contributor-Provenienz und Abhängigkeiten | `BLOCKED` | [`LEGACY_MIGRATION_MATRIX.md`](../migration/LEGACY_MIGRATION_MATRIX.md), Inventar, SBOM-Bericht, Wiederverwendungsmatrix, PR #12, geschlossenes Issue #8 | Contributor-Rechteketten, externe Rechtevereinbarungen, vollständige Notices/Binaries und Rechtsfreigabe fehlen. Die technische Inventur ist kein rechtlich freigegebener Migrationsumfang. Unabhängige Security-Prüfung bleibt `PENDING INDEPENDENT REVIEW`. | Issue-Entwurf `R0-G0-05-01`; qualifizierte Rechtsprüfung und dauerhafte Kandidatenentscheidung. Security-Review ist vor einer Migration erforderlich, nicht als R0-Ablehnung aller technischen Evidenz umzudeuten. |
 | G0-06 | Architektur-, Modul- und Trust-Boundaries | `PASS` | [`system-overview.md`](../architecture/system-overview.md), [`trust-boundaries.md`](../architecture/trust-boundaries.md), [`module-boundaries.md`](../architecture/module-boundaries.md), [`data-flow.md`](../architecture/data-flow.md), ADRs 0005–0012 | Entwurf und Nichtimplementierung sind klar markiert. Vertrauensannahmen sind keine Sicherheitsgarantie. | Bei jeder späteren Architekturänderung betroffene Diagramme gemeinsam aktualisieren. |
@@ -64,7 +84,7 @@ gewertet.
 
 | Einordnung | Befund | Gate | Begründung |
 | --- | --- | --- | --- |
-| `R0_BLOCKER` | Governance-/Ruleset-Sign-off und dauerhafter Nachweis fehlen | G0-03 | Verbindliche Freigabeprozesse sind vorhanden, aber nicht menschlich bestätigt. |
+| `R0_BLOCKER` | Governance-/Ruleset-Sign-off und dauerhafter Nachweis fehlen | G0-03 | Verbindliche Freigabeprozesse sind vorhanden; die Verifikation ist vorbereitet, aber nicht menschlich bestätigt. Aktueller deduplizierter Blocker: #22. |
 | `R0_BLOCKER` | Qualifizierte Rechtsprüfung der Lizenzstrategie fehlt | G0-04 | Der Beschluss ist ausdrücklich `CONDITIONAL`; `LICENSE` und SPDX bleiben gesperrt. |
 | `R0_BLOCKER` | Lizenzartefakte und Notice-/SPDX-Umsetzung fehlen | G0-04 | Technische Folge kann erst nach der Rechtsentscheidung abgeschlossen werden. |
 | `R0_BLOCKER` | Legacy-Rechtekette und vollständige Notice-Evidenz fehlen | G0-05 | Die technische Inventur ist keine Migrationsfreigabe. |

@@ -23,6 +23,9 @@ für zusätzliche Funktionen sind keine Zusagen für eine Umsetzung.
    [GOVERNANCE.md](GOVERNANCE.md). RFCs und ADRs folgen den dortigen
    Freigaberegeln und verwenden die
    [Entscheidungs- und Sign-off-Vorlage](docs/governance/decision-signoff-template.md).
+   R0-Gates verwenden die
+   [versionierte Maintainer-Sign-off-Vorlage](docs/governance/r0-maintainer-signoff-template.md);
+   `CONDITIONAL` erfüllt kein verpflichtendes Gate automatisch.
 4. Beachte den [Verhaltenskodex](CODE_OF_CONDUCT.md). Bei Fragen zu
    Lizenzierung und vorhandenen Altbeständen lies
    [die Lizenzierungsnotiz](docs/architecture/licensing.md).
@@ -48,6 +51,9 @@ für zusätzliche Funktionen sind keine Zusagen für eine Umsetzung.
 - Warte die im Repository eingerichteten erforderlichen Prüfungen und Reviews
   ab. Ein Review ist keine Lizenzfreigabe und ersetzt keine erforderliche
   Prüfung von Rechten an eingebrachtem Material.
+- Trenne bei Governance-Nachweisen Dokumententwurf, PR-Merge,
+  Maintainer-Beschluss und unabhängige Prüfung. Ein Merge oder bestandene CI
+  ersetzt keinen menschlichen Sign-off.
 - Markiere eine nicht verfügbare unabhängige Prüfung als `BLOCKED` oder
   `PENDING INDEPENDENT REVIEW`. Copilot-Nachweise oder mehrere KI-Durchläufe
   ersetzen keinen menschlichen Reviewer.
