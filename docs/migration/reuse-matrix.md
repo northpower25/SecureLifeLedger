@@ -4,6 +4,9 @@ Die technische Empfehlung ist von Recht, Security und Maintainer-Freigabe
 getrennt. Alle Details und Quellen stehen im
 [Legacy-Inventar](legacy-inventory.md) und der
 [konsolidierten Migrationsmatrix](LEGACY_MIGRATION_MATRIX.md).
+Die vollständige Rechtekette, die Verteilungsfragen und die zusätzliche
+Rechtsprüfungs-/Migrationsfreigabespalte stehen im
+[Rechtsprüfungsdossier](legal-review-dossier.md).
 
 ## Bedeutung
 

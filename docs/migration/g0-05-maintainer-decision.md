@@ -13,6 +13,7 @@ Prüfgrundlage:
 - [`legacy-dependency-sbom-report.md`](legacy-dependency-sbom-report.md)
 - [`reuse-matrix.md`](reuse-matrix.md)
 - [`open-questions.md`](open-questions.md)
+- [`legal-review-dossier.md`](legal-review-dossier.md)
 - Legacy-Commit
   [`5b703d54cab68a9f6ce818089e83441fe1c48a2e`](https://github.com/northpower25/LifeLedger/commit/5b703d54cab68a9f6ce818089e83441fe1c48a2e)
 
@@ -42,6 +43,8 @@ Prüfgrundlage:
 | 6 | Welche fehlenden Contributor-/Rechteunterlagen müssen vor jeder Übernahme beschafft werden? | Unterlagen, Quelle, Verantwortlicher |
 | 7 | Welche Zielverteilungen sollen Issue #9 zugrunde legen? | Windows, Mobile, Browser, NAS/Docker, Cloud/Relay, Plugins |
 | 8 | Ist G0-05 im Ergebnis `PARTIAL`, `BLOCKED` oder nach vollständiger Prüfung `PASS`? | Ergebnis und geprüfter Commit/PR |
+| 9 | Welche Komponenten und Distributionen sind nach qualifiziertem Rechtsbefund konkret freigegeben, bedingt freigegeben, quarantänisiert oder ausgeschlossen? | Je Kandidat: Status, Bedingungen, Source-/Notice-Pflichten, geprüfter Artefaktstand |
+| 10 | Welche Copyright-, Notice-, Source-, Patent- und Contributor-Fragen wurden beantwortet, und welche bleiben blockierend? | Referenz auf Prüferbericht und betroffene Komponenten |
 
 ## Ergebnis des menschlichen Maintainers
 
@@ -59,6 +62,11 @@ Prüfgrundlage:
 - **Bedingungen für spätere Migration:**
 - **Bezug zu Issue #7:**
 - **Eingaben für Issue #9:**
+- **Qualifizierte Rechtsprüfung:** <!-- Prüfstelle, Unabhängigkeit, Datum, Scope -->
+- **Freigegebene Distributionen:** <!-- einzeln; Default: keine -->
+- **Bedingt freigegebene Kandidaten und Bedingungen:**
+- **Quarantänisierte oder ausgeschlossene Kandidaten mit Grund:**
+- **Erforderliche Copyright-, Notice-, Source- und Patentmaßnahmen:**
 - **Dauerhafter Sign-off-Nachweis:**
 
 ## Mindestvalidierung vor `PASS`
@@ -66,6 +74,10 @@ Prüfgrundlage:
 - [ ] Rechte-/Lizenzprüfung qualifiziert abgeschlossen.
 - [ ] Contributor-/Rechtekette und relevante Notices nachvollziehbar belegt.
 - [ ] Source- und Artifact-SBOM gegen konkrete Builds geprüft.
+- [ ] Windows-, Mobile-, NAS-/Docker-, SDK-/Plugin- und Hosting-Scope einzeln
+      bewertet und entschieden.
+- [ ] Jede Freigabe nennt Kandidat, Version/Commit, Artifact, Bedingungen und
+      Ausschlüsse.
 - [ ] Alle sicherheitskritischen Kandidaten unabhängig geprüft, soweit für Scope
       erforderlich.
 - [ ] Kein ungeprüfter Legacy-Code in produktiven Build-/Releasepfaden.
