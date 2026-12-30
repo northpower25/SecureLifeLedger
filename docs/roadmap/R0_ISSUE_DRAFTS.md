@@ -19,7 +19,7 @@ mit **`Issues: write`** erforderlich. Nach dem Anlegen sind Nummer und URL im
 
 ## `R0-G0-03-01` — [R0][G0-03][P0] Governance-Sign-off und wirksame Repository-Regeln nachweisen
 
-**Status:** `NOT_CREATED`  
+**Status:** `NOT_CREATED`
 **Klassifikation:** `R0_BLOCKER`
 
 ### Problem und tatsächlicher Befund
@@ -75,7 +75,7 @@ R0-Gate-Bericht, Abschluss-PR #18, PR #11 und Issue #7.
 
 ## `R0-G0-04-01` — [R0][G0-04][P0] Bedingte Lizenzstrategie qualifiziert rechtlich prüfen
 
-**Status:** `NOT_CREATED`  
+**Status:** `NOT_CREATED`
 **Klassifikation:** `R0_BLOCKER`
 
 ### Problem und tatsächlicher Befund
@@ -127,7 +127,7 @@ Gate G0-04, `G0-04-LIC-001-v1`, Abschluss-PR #18, PR #15 und Issue #9.
 
 ## `R0-G0-04-02` — [R0][G0-04][P0] Lizenz, SPDX und Notices nach Rechtsprüfung implementieren
 
-**Status:** `NOT_CREATED`  
+**Status:** `NOT_CREATED`
 **Klassifikation:** `R0_BLOCKER`
 
 ### Problem und tatsächlicher Befund
@@ -178,7 +178,7 @@ bestätigt Scope und PR; die Rechtsprüfung übernimmt die Stelle aus
 
 ## `R0-G0-05-01` — [R0][G0-05][P0] Legacy-Rechtekette und Contributor-Provenienz abschließen
 
-**Status:** `NOT_CREATED`  
+**Status:** `NOT_CREATED`
 **Klassifikation:** `R0_BLOCKER`
 
 ### Problem und tatsächlicher Befund
@@ -233,7 +233,7 @@ Gate G0-05, PR #12, Issue #8, Abschluss-PR #18 und `R0-G0-04-01`.
 
 ## `R0-G0-08-01` — [R0][G0-08][P0] Abgeschlossene Windows-Evidenz und Bootstrap-Sign-off dokumentieren
 
-**Status:** `NOT_CREATED`  
+**Status:** `NOT_CREATED`
 **Klassifikation:** `R0_BLOCKER`
 
 ### Problem und tatsächlicher Befund
@@ -287,7 +287,7 @@ Gate G0-08, Lauf #52641724995, PR #16, Issue #10 und Abschluss-PR #18.
 
 ## `R1-01` — [R1][P0] Isolierte Nostr/Marmot- und Geräte-Lifecycle-Regressionsbasis erstellen
 
-**Status:** `NOT_CREATED`  
+**Status:** `NOT_CREATED`
 **Klassifikation:** `R1_PREREQUISITE`
 
 ### Problem und tatsächlicher Befund
@@ -336,7 +336,7 @@ G0-05/G0-11, PR #12/#16, R1-Ausführungsplan, Abschluss-PR #18.
 
 ## `R1-02` — [R1][P0] Identity-, Passkey-, TOTP-, Windows-Hello- und DPAPI-Testplanung festlegen
 
-**Status:** `NOT_CREATED`  
+**Status:** `NOT_CREATED`
 **Klassifikation:** `R1_PREREQUISITE`
 
 ### Problem und tatsächlicher Befund
@@ -384,7 +384,7 @@ G0-05/G0-08/G0-11, PR #12/#16, Issue #10 und Abschluss-PR #18.
 
 ## `R1-03` — [R1][P1] Baubares Windows-Skeleton und Toolchain abgrenzen
 
-**Status:** `NOT_CREATED`  
+**Status:** `NOT_CREATED`
 **Klassifikation:** `R1_PREREQUISITE`
 
 ### Problem und tatsächlicher Befund
@@ -431,7 +431,7 @@ R1-Plan, ROADMAP, G0-08, PR #16 und Abschluss-PR #18.
 
 ## `R1-04` — [R1][P0] Unabhängigen Security-Review für Migrationskandidaten definieren
 
-**Status:** `NOT_CREATED`  
+**Status:** `NOT_CREATED`
 **Klassifikation:** `R1_PREREQUISITE`
 
 ### Problem und tatsächlicher Befund
