@@ -24,6 +24,48 @@ FOCUSED_TESTS = (
     "backend/tests/test_nostr_sync.py",
 )
 
+SQLCIPHER_SMOKE = r"""
+import sqlite3
+import tempfile
+from pathlib import Path
+
+from lifeledger.sqlcipher_driver import sqlite as dbapi2
+
+standard_connection = sqlite3.connect(":memory:")
+try:
+    assert standard_connection.execute("SELECT sqlite_version()").fetchone()[0]
+finally:
+    standard_connection.close()
+
+key = "x'1010101010101010101010101010101010101010101010101010101010101010'"
+wrong_key = "x'2020202020202020202020202020202020202020202020202020202020202020'"
+with tempfile.TemporaryDirectory() as directory:
+    database = Path(directory) / "probe.db"
+    connection = dbapi2.connect(database)
+    connection.execute(f"PRAGMA key = \"{key}\"")
+    assert connection.execute("PRAGMA cipher_version").fetchone()[0] == "4.17.0 community"
+    assert connection.execute("PRAGMA cipher_provider").fetchone()[0] == "openssl"
+    assert connection.execute("PRAGMA cipher_provider_version").fetchone()[0].startswith("OpenSSL 3.0.13")
+    connection.execute("CREATE TABLE probe(value TEXT)")
+    connection.execute("INSERT INTO probe VALUES ('synthetic')")
+    connection.commit()
+    connection.close()
+
+    for candidate in (None, wrong_key):
+        rejected = dbapi2.connect(database)
+        try:
+            if candidate:
+                rejected.execute(f"PRAGMA key = \"{candidate}\"")
+            rejected.execute("SELECT value FROM probe").fetchone()
+        except dbapi2.DatabaseError:
+            pass
+        else:
+            raise AssertionError("Die Datenbank war mit fehlendem oder falschem Schlüssel lesbar.")
+        finally:
+            rejected.close()
+print("SQLCIPHER: PASS (SQLite, Version, Provider, Verschlüsselung und Falschschlüssel)")
+"""
+
 
 def sha256(path: Path) -> str:
     digest = hashlib.sha256()
@@ -140,36 +182,8 @@ def verify_sqlcipher(python: Path, legacy: Path, env: dict[str, str]) -> None:
         "SQLCipher-Preflight",
         env,
     )
-    smoke = r"""
-import tempfile
-from pathlib import Path
-from sqlcipher3 import dbapi2
-
-with tempfile.TemporaryDirectory() as directory:
-    database = Path(directory) / "probe.db"
-    connection = dbapi2.connect(database)
-    connection.execute("PRAGMA key = \"x'1010101010101010101010101010101010101010101010101010101010101010'\"")
-    assert connection.execute("PRAGMA cipher_version").fetchone()[0] == "4.17.0 community"
-    assert connection.execute("PRAGMA cipher_provider").fetchone()[0] == "openssl"
-    assert connection.execute("PRAGMA cipher_provider_version").fetchone()[0].startswith("OpenSSL 3.0.13")
-    connection.execute("CREATE TABLE probe(value TEXT)")
-    connection.execute("INSERT INTO probe VALUES ('synthetic')")
-    connection.commit()
-    connection.close()
-
-    plaintext_attempt = dbapi2.connect(database)
-    try:
-        plaintext_attempt.execute("SELECT value FROM probe").fetchone()
-    except dbapi2.DatabaseError:
-        pass
-    else:
-        raise AssertionError("Die Datenbank war ohne Schlüssel lesbar.")
-    finally:
-        plaintext_attempt.close()
-print("SQLCIPHER: PASS (Version, Provider und Verschlüsselung)")
-"""
     run(
-        [str(python), "-c", smoke],
+        [str(python), "-c", SQLCIPHER_SMOKE],
         legacy,
         "SQLCipher-Funktionsnachweis",
         env,
@@ -297,7 +311,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--verify-sqlcipher-only",
         action="store_true",
-        help="Nur ein installiertes SQLCipher-Binding im aktuellen Python prüfen.",
+        help="Nur die installierte SQLCipher-Laufzeit im aktuellen Python prüfen.",
     )
     args = parser.parse_args(argv)
 
@@ -323,15 +337,9 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.verify_sqlcipher_only:
             probe = r"""
-from sqlcipher3 import dbapi2
-connection = dbapi2.connect(":memory:")
-try:
-    version = connection.execute("PRAGMA cipher_version").fetchone()
-    provider = connection.execute("PRAGMA cipher_provider").fetchone()
-    if version != ("4.17.0 community",) or provider != ("openssl",):
-        raise SystemExit("SQLCipher-Version oder Provider ist falsch.")
-finally:
-    connection.close()
+from lifeledger.sqlcipher_preflight import run_preflight
+
+run_preflight()
 print("SQLCIPHER-BINDING: PASS")
 """
             subprocess.run([sys.executable, "-c", probe], check=True)

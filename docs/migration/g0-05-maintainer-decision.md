@@ -3,8 +3,8 @@
 ## Zweck und Grenzen
 
 Dieser Bogen bereitet die Entscheidung von Daniel vor. Copilot darf ihn nicht
-für Daniel ausfüllen oder unterzeichnen. Ein Verweis auf CI oder diese Analyse
-ist kein Sign-off und keine Rechts- oder Security-Freigabe.
+für Daniel ausfüllen. Ein Verweis auf CI oder diese Analyse ist keine
+menschliche, Rechts- oder Security-Freigabe.
 
 Prüfgrundlage:
 
@@ -13,6 +13,7 @@ Prüfgrundlage:
 - [`legacy-dependency-sbom-report.md`](legacy-dependency-sbom-report.md)
 - [`reuse-matrix.md`](reuse-matrix.md)
 - [`open-questions.md`](open-questions.md)
+- [`legal-review-dossier.md`](legal-review-dossier.md)
 - Legacy-Commit
   [`5b703d54cab68a9f6ce818089e83441fe1c48a2e`](https://github.com/northpower25/LifeLedger/commit/5b703d54cab68a9f6ce818089e83441fe1c48a2e)
 
@@ -25,7 +26,7 @@ Prüfgrundlage:
   rechte- oder security-seitig freigegeben.
 - Issue #8 nennt 90 bestandene und einen übersprungenen Legacy-Test, während der
   versionierte Bericht am Referenzcommit `323 passed, 5 skipped, 0 failed`
-  meldet. Diese abweichende Evidenz ist vor Sign-off zu klären und ist keine
+  meldet. Diese abweichende Evidenz ist vor der Entscheidung zu klären und ist keine
   vollständige Sicherheitsprüfung.
 - Das Projekt erhält durch diesen Bogen keine `LICENSE` und keine ausgewählte
   Projektlizenz. Issue #9 verwendet die Evidenz später separat.
@@ -42,6 +43,8 @@ Prüfgrundlage:
 | 6 | Welche fehlenden Contributor-/Rechteunterlagen müssen vor jeder Übernahme beschafft werden? | Unterlagen, Quelle, Verantwortlicher |
 | 7 | Welche Zielverteilungen sollen Issue #9 zugrunde legen? | Windows, Mobile, Browser, NAS/Docker, Cloud/Relay, Plugins |
 | 8 | Ist G0-05 im Ergebnis `PARTIAL`, `BLOCKED` oder nach vollständiger Prüfung `PASS`? | Ergebnis und geprüfter Commit/PR |
+| 9 | Welche Komponenten und Distributionen sind nach qualifiziertem Rechtsbefund konkret freigegeben, bedingt freigegeben, quarantänisiert oder ausgeschlossen? | Je Kandidat: Status, Bedingungen, Source-/Notice-Pflichten, geprüfter Artefaktstand |
+| 10 | Welche Copyright-, Notice-, Source-, Patent- und Contributor-Fragen wurden beantwortet, und welche bleiben blockierend? | Referenz auf Prüferbericht und betroffene Komponenten |
 
 ## Ergebnis des menschlichen Maintainers
 
@@ -57,18 +60,30 @@ Prüfgrundlage:
 - **Benötigte unabhängige Rechtsprüfung und Nachweis:**
 - **Benötigte unabhängige Security-Prüfung und Nachweis:**
 - **Bedingungen für spätere Migration:**
-- **Bezug zu Issue #7:**
-- **Eingaben für Issue #9:**
-- **Dauerhafter Sign-off-Nachweis:**
+- **Qualifizierte Rechtsprüfung:** <!-- Prüfstelle, Unabhängigkeit, Datum, Scope -->
+- **Freigegebene Distributionen:** <!-- einzeln; Default: keine -->
+- **Bedingt freigegebene Kandidaten und Bedingungen:**
+- **Quarantänisierte oder ausgeschlossene Kandidaten mit Grund:**
+- **Erforderliche Copyright-, Notice-, Source- und Patentmaßnahmen:**
+- **Bezug zum aktuellen Issue #21; historische Issues #8/#9:**
+- **Dauerhafter Entscheidungsnachweis:**
 
 ## Mindestvalidierung vor `PASS`
 
 - [ ] Rechte-/Lizenzprüfung qualifiziert abgeschlossen.
 - [ ] Contributor-/Rechtekette und relevante Notices nachvollziehbar belegt.
 - [ ] Source- und Artifact-SBOM gegen konkrete Builds geprüft.
+- [ ] Windows-, Mobile-, NAS-/Docker-, SDK-/Plugin- und Hosting-Scope einzeln
+      bewertet und entschieden.
+- [ ] Jede Freigabe nennt Kandidat, Version/Commit, Artifact, Bedingungen und
+      Ausschlüsse.
 - [ ] Alle sicherheitskritischen Kandidaten unabhängig geprüft, soweit für Scope
       erforderlich.
 - [ ] Kein ungeprüfter Legacy-Code in produktiven Build-/Releasepfaden.
 - [ ] Maintainer-Entscheidung dauerhaft und auf konkreten Stand referenzierbar.
 
-Bis dahin bleibt G0-05 `PARTIAL` beziehungsweise `BLOCKED`.
+Die qualifizierte Rechtsprüfung aus
+[Issue #21](https://github.com/northpower25/SecureLifeLedger/issues/21) bleibt
+verpflichtend. Bis zu den Nachweisen bleibt G0-05 `PARTIAL` beziehungsweise
+`BLOCKED`; der Bogen liefert Evidenz für die einzige R0-Phasenentscheidung und
+keine zusätzliche Einzelunterschrift.

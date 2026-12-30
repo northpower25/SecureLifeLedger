@@ -24,10 +24,12 @@ Zuvor müssen die Linux- bzw. Windows-Voraussetzungen aus
 4. erzeugt `.bootstrap/legacy/venv`;
 5. installiert ausschließlich die Hash-Lockfiles in diese venv;
 6. baut SQLCipher `4.17.0`, OpenSSL `3.0.13` und `sqlcipher3 0.6.3`;
-7. prüft Binding, Version, Provider, Inventar und statische Linux-Bindung;
-8. erstellt und verschlüsselt eine Datei und beweist, dass sie ohne Schlüssel
-   nicht gelesen werden kann;
-9. führt die priorisierten Dateien aus.
+7. importiert Standardsqlite und lädt das SQLCipher-Binding über den
+   gepinnten Legacy-Loader;
+8. prüft Binding, Version, Provider, Inventar und statische Linux-Bindung;
+9. erstellt und verschlüsselt eine Datei und beweist, dass sie ohne oder mit
+   falschem Schlüssel nicht gelesen werden kann;
+10. führt die priorisierten Dateien aus.
 
 Das wirksame Python wird nach der Installation nochmals mit `sys.prefix`
 gegen die lokale venv geprüft. Ein globaler Import und ein bloßer
@@ -64,6 +66,27 @@ Der `windows-2022`-Job baut dieselbe SQLCipher-Kette mit Visual Studio 2022 und
 führt die vier priorisierten Dateien aus. Windows-DPAPI- und
 Identity-Storage-Pfade, die Python und das Betriebssystem tatsächlich
 bereitstellen, werden damit getrennt sichtbar.
+
+Der Windows-Lauf
+[#52641724995](https://github.com/northpower25/SecureLifeLedger/actions/runs/52641724995)
+belegte Python 3.12.3/AMD64, das native
+`_sqlite3.cp312-win_amd64.pyd`, OpenSSL 3.0.13 und die Hashübereinstimmung der
+geladenen `libcrypto-3-x64.dll`. Der dortige `sqlcipher_preflight.py` war daher
+erfolgreich. Nur der anschließende Smoke-Test scheiterte, weil er
+`sqlcipher3.dbapi2` direkt importierte und damit den vorhandenen
+`lifeledger.sqlcipher_driver` umging. Dieser Loader registriert die gepinnte,
+unter `LIFELEDGER_SQLCIPHER_CRYPTO_DLL` konfigurierte DLL ausschließlich für
+den Python-Prozess mit `os.add_dll_directory`. Der direkte Import konnte die
+transitive OpenSSL-DLL deshalb unter CPython 3.12 nicht finden.
+
+Der Smoke-Test verwendet nun denselben Loader wie die Legacy-Laufzeit und
+testet zusätzlich den Standard-`sqlite3`-Import sowie die Ablehnung eines
+fehlenden und eines falschen Schlüssels. Die Laufzeitkonfiguration fällt
+weiterhin geschlossen aus, wenn die konfigurierte DLL fehlt, mehrere oder
+andere DLLs geladen werden, der Inventar-Hash abweicht oder Version,
+Provider, Plattform und Python-ABI nicht passen. Es wird weder eine DLL
+ungeprüft kopiert noch auf Standardsqlite als verschlüsselte Speicherung
+zurückgegriffen.
 
 Windows Hello und hardwaregebundene Passkeys sind nicht allein durch einen
 gehosteten Runner nachgewiesen. Unter Daniel verbleiben diese manuellen Fälle:

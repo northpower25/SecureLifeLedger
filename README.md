@@ -74,7 +74,7 @@ bleibt `BLOCKED`. Legacy-Code wird in R0 nicht übernommen.
 
 Der aktuelle Audit bewertet **`R0 BLOCKED`**. Die vollständige G0-01–G0-12-
 Matrix, die tatsächlich geprüften Commits und CI-Läufe sowie die offenen
-Rechts-, Lizenz- und Sign-off-Nachweise stehen im
+Rechts-, Lizenz- und Entscheidungsnachweise stehen im
 [R0-Exit-Gate-Bericht](docs/roadmap/R0_EXIT_GATE_REPORT.md). Die priorisierten
 Blocker, realen Folge-Issues und weiterhin nicht erstellten R1-Entwürfe sind im
 [R0-Blocker-Backlog](docs/roadmap/R0_BLOCKER_BACKLOG.md) und in

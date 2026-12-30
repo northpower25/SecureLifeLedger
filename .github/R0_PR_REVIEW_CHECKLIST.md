@@ -1,9 +1,9 @@
 # R0-PR-Review- und Freigabecheckliste
 
-Diese Checkliste unterstützt menschliche Reviews; sie ersetzt weder den
-Sign-off noch die Governance in [`GOVERNANCE.md`](../GOVERNANCE.md).
+Diese Checkliste unterstützt menschliche Reviews; sie ersetzt die Governance
+in [`GOVERNANCE.md`](../GOVERNANCE.md) nicht.
 Copilot kann Nachweise vorbereiten, aber keine Kästchen als menschliche
-Freigabe unterzeichnen.
+Freigabe bestätigen.
 
 ## Umfang und Evidenz
 
@@ -17,11 +17,13 @@ Freigabe unterzeichnen.
 ## Governance und Unabhängigkeit
 
 - [ ] Copilot wurde nur als Vorschlags-, Analyse- und Prüfinstanz geführt.
-- [ ] Erforderliche menschliche Entscheidung und Sign-off sind dauerhaft
-      verlinkt.
+- [ ] Bei normaler Entwicklung ist der menschliche PR-Merge die ausreichende
+      Freigabe; bei wesentlicher Architektur ist ADR plus menschliche
+      Entscheidung dauerhaft verlinkt.
 - [ ] Entwicklungsfreigabe wurde nicht als Sicherheits-, Lizenz- oder
       Produktivfreigabe bezeichnet.
-- [ ] Benötigte unabhängige Reviews sind vorhanden oder als `BLOCKED` bzw.
+- [ ] Nur an einschlägigen Sicherheits-, Release- oder Rechts-Gates benötigte
+      unabhängige Reviews sind vorhanden oder als `BLOCKED` bzw.
       `PENDING INDEPENDENT REVIEW` dokumentiert.
 - [ ] Interessenkonflikte, Widerruf und offene Rückfragen wurden geprüft.
 
@@ -34,7 +36,7 @@ Freigabe unterzeichnen.
       beschrieben; unbelegte Konfiguration wurde nicht behauptet.
 - [ ] Der PR startet R1 oder ein Release weder ausdrücklich noch implizit.
 
-## Menschlicher Reviewnachweis
+## Menschlicher PR-Review (optional bei normalem Merge)
 
 - **Reviewer / Maintainer:**
 - **Datum:**
@@ -42,4 +44,4 @@ Freigabe unterzeichnen.
 - **Entscheidung:** <!-- Freigabe für Entwicklung, blockiert oder Änderungen nötig -->
 - **Akzeptierte Restrisiken:**
 - **Offene Blocker:**
-- **Dauerhafter Nachweis:**
+- **Dauerhafter Nachweis, falls über den PR-Merge hinaus benötigt:**

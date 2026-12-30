@@ -12,9 +12,12 @@ Gate-Bewertungen, Entwicklungs- und Releasefreigaben. Technische Inhalte
 bleiben in ihren jeweiligen Dokumenten nachvollziehbar; Rollen und Statusregeln
 werden nicht an mehreren Stellen abweichend definiert.
 
-## Verbindliche Teamstruktur
+## Aktuelles Rollenmodell
 
-Das Team besteht derzeit aus zwei Beteiligten.
+Für die aktuelle Entwicklungsphase arbeitet Daniel als einziger menschlicher
+Produktmanager und Maintainer mit GitHub Copilot als KI-Entwicklungsagent.
+Zusätzliche menschliche Reviewer sind ein Zielmodell, aber noch kein vorhandenes
+Team.
 
 ### Menschlicher Produktmanager / Maintainer
 
@@ -43,8 +46,10 @@ niemals als unabhängige Prüfung.
 
 ### Stufe A: Aktuelle R&D-Phase
 
-Ein einzelner menschlicher Maintainer kann Entwicklungsentscheidungen
-treffen und Entwicklungs-Pull-Requests nach prüfbarer Evidenz freigeben.
+Ein einzelner menschlicher Maintainer kann Entwicklungsentscheidungen treffen
+und normale Dokumentations- oder Entwicklungs-Pull-Requests nach erfolgreicher
+relevanter CI durch den menschlichen Merge abschließen. Dafür ist kein
+zusätzliches formales Sign-off-Dokument erforderlich.
 Synthetische Testdaten und nicht produktive Versuche sind in diesem Rahmen
 zulässig. Copilot bereitet Analyse und Nachweise vor, ist aber kein
 unabhängiger Reviewer. Risiken, nicht geprüfte Sicherheitsannahmen und
@@ -55,13 +60,14 @@ Daten noch eine Aussage über Produktions- oder Sicherheitsreife.
 
 ### Stufe B: Spätere Community- und Produktivphase
 
-Der Übergang in Stufe B erfolgt ausschließlich durch einen ausdrücklich
-unterzeichneten Maintainer-Beschluss. Zusätzliche menschliche Maintainer und
-unabhängige Reviewer sind benannt; nur ein benannter Mensch kann dafür eine
-unabhängige Prüfung erbringen. Sicherheitskritische Releases benötigen den im
-Releaseumfang festgelegten unabhängigen Review. Externe Security- sowie
-gegebenenfalls Lizenz- oder Rechtsprüfungen sind vor dem entsprechenden
-Release-Gate verpflichtend.
+Der Übergang in Stufe B erfolgt ausschließlich durch eine ausdrückliche
+Maintainer-Entscheidung. Zusätzliche menschliche Maintainer und unabhängige
+Reviewer werden dann erst benannt und sind kein vorausgesetztes heutiges Team.
+Nur ein benannter Mensch kann eine unabhängige Prüfung erbringen.
+Sicherheitskritische Releases benötigen den im jeweiligen Releaseumfang
+festgelegten unabhängigen Review. Externe Security- sowie gegebenenfalls
+Lizenz- oder Rechtsprüfungen sind vor dem tatsächlich einschlägigen Gate
+verpflichtend.
 
 Fehlende unabhängige Reviewer dürfen nicht durch Copilot oder weitere
 KI-Agenten ersetzt werden. Fehlt eine erforderliche Prüfung, lautet der
@@ -111,7 +117,7 @@ stateDiagram-v2
   Proposed --> InReview: Review angefordert
   Proposed --> Withdrawn: zurückgezogen
   InReview --> Draft: wesentliche Überarbeitung
-  InReview --> Accepted: menschlicher Sign-off
+  InReview --> Accepted: menschliche Maintainer-Entscheidung
   InReview --> Rejected: begründet abgelehnt
   InReview --> Withdrawn: zurückgezogen
   Accepted --> Superseded: Nachfolger akzeptiert
@@ -128,44 +134,60 @@ bekommt eine neue Identität. Eine akzeptierte Entscheidung bleibt historisch
 lesbar, auch nachdem sie abgelöst wurde.
 
 Vorhandene ADRs mit dem Status `Accepted`, die vor diesem Prozess entstanden
-sind, werden inhaltlich nicht rückwirkend umgeschrieben. Vor ihrer Verwendung
-als Umsetzungs- oder Releasegrundlage muss der Maintainer den Bestand jedoch
-ausdrücklich ratifizieren und dies mit der unten beschriebenen Sign-off-
-Vorlage festhalten.
+sind, werden inhaltlich nicht rückwirkend umgeschrieben. Für eine neue
+wesentliche Architekturentscheidung ist eine versionierte ADR mit
+nachvollziehbarer menschlicher Entscheidung erforderlich. Ein dauerhafter,
+standbezogener PR-Kommentar des Maintainers kann diesen Nachweis enthalten;
+ein separates Sign-off-Dokument ist nicht zusätzlich erforderlich.
 
-## Review und Sign-off
+## Entscheidungen und Nachweise
 
 Jede verbindliche Entscheidung verlinkt:
 
 - das Problem, den Umfang und die Alternativen;
 - technische Evidenz und ausgeführte Prüfungen;
 - bekannte Risiken, offene Fragen und Abhängigkeiten;
-- den erforderlichen Reviewumfang und eine belastbare Bewertung der
-  Unabhängigkeit;
-- bei Annahme einen dauerhaften menschlichen Sign-off.
+- den erforderlichen Reviewumfang und, falls zutreffend, eine belastbare
+  Bewertung der Unabhängigkeit;
+- bei Annahme eine dauerhafte menschliche Entscheidung.
 
-Die kopierbare Vorlage steht in
+Die Vorlage für ADRs, Phasen- und Releaseentscheidungen steht in
 [`docs/governance/decision-signoff-template.md`](docs/governance/decision-signoff-template.md).
+Der Nachweis muss die GitHub-Kennung des menschlichen Maintainers, Datum und
+geprüften Stand erkennen lassen. Für normale Entwicklungs-PRs genügt die
+Merge-Entscheidung des Maintainers; nur wesentliche Architektur-, Phasen- und
+Releaseentscheidungen benötigen einen darüber hinausgehenden dauerhaften
+Entscheidungsnachweis. Bestandene CI allein ist keine solche Entscheidung.
+R0-Gate-Entscheidungen verwenden zusätzlich die versionierte
+[`R0-Maintainer-Sign-off-Vorlage`](docs/governance/r0-maintainer-signoff-template.md).
 Der Sign-off muss Name oder GitHub-Kennung des menschlichen Maintainers, Datum,
 Entscheidung, geprüften Stand und gegebenenfalls akzeptierte Restrisiken
 enthalten. Ein Link ausschließlich auf erfolgreich bestandene CI ist kein
 Sign-off. Bestehende Dateien werden nur durch einen Commit oder dokumentierten
 Merge auf den konkreten Stand verbindlich gemacht.
 
+`CONDITIONAL` ist ein möglicher menschlicher Entscheidungsstatus, jedoch keine
+automatische Erfüllung eines Gates. Die Gate-Bewertung bleibt davon getrennt
+und darf erst nach Erfüllung sämtlicher Anforderungen `PASS` lauten. Die
+evidenzbasierte G0-03-Prüfung und das Konformitätsmodell stehen in
+[`docs/governance/g0-03-verification.md`](docs/governance/g0-03-verification.md).
+
 ## Reviewumfang und Freigabearten
 
-Für R0 und die Stufe A genügt für normale Dokumentations- und
-Entwicklungsarbeiten ein menschlicher Maintainer-Sign-off. Copilot liefert
-dafür technische Nachweise. Der Maintainer dokumentiert, welche Risiken
-akzeptiert und welche als Blocker offen bleiben.
+| Änderungsart | Mindestnachweis | Unabhängige Prüfung |
+| --- | --- | --- |
+| Normale Dokumentation oder lokale Entwicklungsarbeit ohne Sicherheits- oder Rechtefreigabe | Relevante erfolgreiche CI und menschlicher PR-Merge | Nein |
+| Wesentliche Architekturentscheidung | Versionierte ADR, technische Evidenz und ausdrückliche menschliche Entscheidung, etwa in einem PR-Kommentar | Nur wenn ein konkretes Sicherheits- oder Release-Gate dies verlangt |
+| Sicherheitskritische Implementierung oder Kandidat für reale Nutzung | Negativ-/Missbrauchstests, Bedrohungsanalyse und definierte Befundbehandlung | Vor dem einschlägigen Security-/Release-Gate; davor offen als `PENDING INDEPENDENT REVIEW` führen |
+| Rechts-, Lizenz- oder Legacy-Rechteentscheidung | Versionierter Entscheidungsnachweis und qualifizierte Prüfung | Ja; die qualifizierte Rechtsprüfung aus [Issue #21](https://github.com/northpower25/SecureLifeLedger/issues/21) bleibt `REQUIRED – PENDING` |
+| R0- oder R1-Phasenentscheidung | Erfüllte bzw. bewusst begrenzte Exit-Gates und eine einzige ausdrückliche Maintainer-Entscheidung je Phase | Nur für die im jeweiligen Gate tatsächlich geforderten Gegenstände |
+| Öffentlicher Security- oder Produktivrelease | Releaseumfang, CI, behobene Blocker und dokumentierte Restrisiken | Im vordefinierten Release-Gate |
 
-Sicherheitskritische Funktionen, produktive Kryptografie, Authentifizierung,
-produktive Nostr/Marmot-Kommunikation, Storage-Migrationen sowie
-Veröffentlichungen und Security-Releases benötigen zusätzlich eine
-vordefinierte unabhängige Prüfung, sobald sie für Stufe B vorgesehen sind.
-Falls die Prüfung nicht identifiziert oder nicht verfügbar ist, bleibt die
-Freigabe blockiert. Rechts- oder Lizenzfragen gehen an eine entsprechend
-qualifizierte unabhängige Prüfung, wenn das betroffene Gate dies verlangt.
+Nicht einschlägige Reviews werden nicht prophylaktisch als fehlend behandelt.
+Wo eine unabhängige Prüfung tatsächlich erforderlich, aber noch nicht benannt
+oder verfügbar ist, bleibt nur der betroffene Gate- oder Releaseumfang
+`BLOCKED` bzw. `PENDING INDEPENDENT REVIEW`. Ihre Erbringung darf nicht durch
+Copilot oder weitere KI-Durchläufe vorgetäuscht oder ersetzt werden.
 
 ## Widerspruch, Widerruf und Eskalation
 
@@ -188,7 +210,8 @@ qualifizierte unabhängige Prüfung, wenn das betroffene Gate dies verlangt.
 5. **Sicherheitsvorfall oder dringende Sperrmaßnahme:** Betroffene Arbeit,
    Freigabe oder Verteilung wird sofort gestoppt. Details bleiben gemäß
    [SECURITY.md](SECURITY.md) privat. Die Wiederaufnahme setzt eine
-   dokumentierte Neubewertung und den erforderlichen Sign-off voraus.
+   dokumentierte Neubewertung und die im Matrixumfang erforderliche menschliche
+   Entscheidung voraus.
 
 Kritische Befunde blockieren Implementierung und Freigabe. Bereits
 veröffentlichte Entscheidungen und Versionen bleiben historisch nachvollziehbar.
@@ -201,19 +224,25 @@ offene Punkte. Der Maintainer verwendet
 [`/.github/R0_PR_REVIEW_CHECKLIST.md`](.github/R0_PR_REVIEW_CHECKLIST.md),
 soweit der Gegenstand R0 betrifft.
 
-Ein erfolgreicher PR, bestandene CI oder das Schließen eines Issues gilt nicht
-als Gate- oder Releasefreigabe. G0-03 bleibt bis zu menschlichem Review und
-Sign-off `PENDING MAINTAINER SIGN-OFF`; R0 bleibt bis zur Erfüllung aller
-Exit-Gates blockiert. R1 beginnt nicht automatisch.
+Für normale PRs genügt die bestandene relevante CI zusammen mit dem Merge durch
+Daniel; dafür sind weder eine zweite Person noch ein Sign-off-Formular
+erforderlich. Ein erfolgreicher PR, bestandene CI oder das Schließen eines
+Issues ist keine Phasen- oder Releasefreigabe. G0-03 kann nach menschlichem
+Review und Merge als erfüllt dokumentiert werden. R0 und R1 benötigen jeweils
+eine einzige ausdrückliche Maintainer-Phasenentscheidung. Einzelne
+Teilnachweise und PR-Merges sind keine wiederholten Einzelunterschriften. R0
+bleibt bis zur Erfüllung aller Exit-Gates blockiert, und R1 beginnt nicht
+automatisch.
 
 ## GitHub-Branch-Protection und Rulesets
 
-Die GitHub-Branchauflistung meldete am 2026-12-29 für `main` den Wert
-`protected: false`. Das bestätigt keine Aussagen über Rulesets oder deren
-detaillierte Regeln. Der lesende Abruf liefert insbesondere keinen
-nachgewiesenen Prüfstatus für Ruleset-Regeln, required Status Checks,
-Review-Anforderungen oder Administratorausnahmen. Eine spätere API-Abfrage mit
-unzureichenden Rechten ist keine Bestätigung.
+Die GitHub-Branchauflistung meldete am 2026-12-30 für `main` den Wert
+`protected: false`. Der lesende Workflow-Abruf bestätigte aktive Workflows für
+Repository-Validierung, Secret-Scan und isolierte Legacy-Regression; das
+belegt nicht, dass diese als Pflichtchecks in einem Ruleset oder einer
+Branch-Protection-Regel konfiguriert sind. Die detaillierten Rulesets,
+Pflichtprüfungen, Review-Anforderungen und Administratorausnahmen waren mit
+den verfügbaren lesenden Rechten nicht nachprüfbar und bleiben `UNKNOWN`.
 
 Vor einer Verschärfung prüft ein berechtigter Repository-Administrator manuell:
 
@@ -225,10 +254,20 @@ Vor einer Verschärfung prüft ein berechtigter Repository-Administrator manuell
 5. Schutz vor Force-Push und Löschung;
 6. bewusst gesetzte Administratorausnahmen und ihre Dokumentation.
 
+Das praktische Zielmodell für die Solo-Maintainer-Phase ist: Änderungen nach
+Möglichkeit über Pull Requests, erfolgreiche für den Gegenstand relevante
+Pflichtchecks und anschließend der menschliche Merge durch Daniel. Da Daniel
+einziger menschlicher Maintainer ist, darf die Konfiguration nicht zusätzlich
+eine fremde Approval-Instanz verlangen. Das fordert nicht, vorhandene Regeln
+zu umgehen; bewusst unbekannte oder technisch nicht verifizierbare Regeln
+bleiben sichtbar `UNKNOWN`, bis ein Berechtigter sie geprüft hat.
+
 Bis zur manuellen Prüfung dürfen weder Branch-Protection noch Rulesets als
 wirksam behauptet werden. Contributors umgehen keine vorhandenen Regeln.
-Einfachheitshalber soll die normale Entwicklung weiterhin über Pull Requests
-erfolgen.
+Schutzregelbefunde verwenden ausschließlich `ACTIVE_VERIFIED`,
+`RECOMMENDED_NOT_CONFIGURED`, `NOT_VERIFIABLE` oder `BLOCKED`; ein erreichter
+Workflow oder eine Codeowners-Datei beweist keine Pflichtregel. Einfachheitshalber
+soll die normale Entwicklung weiterhin über Pull Requests erfolgen.
 
 ## Versions- und Releasekonzept
 
@@ -274,8 +313,9 @@ separaten, dokumentierten Maintainer-Schritt.
 
 ## Überarbeitung
 
-Der menschliche Maintainer überprüft diese Regeln bei einer Änderung der
-Teamstruktur, vor Stufe B, vor dem ersten Produktionsrelease und nach
-wesentlichen Governance- oder Sicherheitsvorfällen. Änderungen werden wie
-verbindliche Entscheidungen vorgeschlagen, geprüft und mit menschlichem
-Sign-off angenommen.
+Der menschliche Maintainer überprüft diese Regeln bei einer Änderung des
+Rollenmodells, vor Stufe B, vor dem ersten Produktionsrelease und nach
+wesentlichen Governance- oder Sicherheitsvorfällen. Änderungen an diesen
+Regeln werden wie andere wesentliche Governance-Entscheidungen vorgeschlagen
+und durch die menschliche Merge- oder dokumentierte Entscheidungsfreigabe
+angenommen.

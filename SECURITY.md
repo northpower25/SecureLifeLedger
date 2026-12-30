@@ -46,8 +46,8 @@ nötige Sperrmaßnahmen und Verantwortliche. Öffentliche Nachweise werden erst
 nach einer koordinierten Entscheidung veröffentlicht.
 
 Die Wiederaufnahme erfordert eine dokumentierte Neubewertung, die Behebung oder
-ausdrückliche Risikoentscheidung sowie den menschlichen Sign-off nach
-[`GOVERNANCE.md`](GOVERNANCE.md). Copilot kann Analyse, Tests und Empfehlungen
+ausdrückliche Risikoentscheidung sowie die dafür vorgesehene menschliche
+Entscheidung nach [`GOVERNANCE.md`](GOVERNANCE.md). Copilot kann Analyse, Tests und Empfehlungen
 liefern, ist aber kein unabhängiger Reviewer und darf weder Risiken akzeptieren
 noch ein Security-Gate freigeben. Ist für eine Produktiv- oder
 Sicherheitsfreigabe ein unabhängiger Review vorgeschrieben und fehlt er, bleibt

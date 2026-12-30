@@ -2,7 +2,9 @@
 
 Alle offenen Punkte bleiben bis zu dokumentierter Evidenz oder einer
 Maintainer-Entscheidung im Status `OPEN`. Eine Frage wird nicht allein durch
-Tests oder diese Audit-PR geschlossen.
+Tests oder diese Audit-PR geschlossen. Die konsolidierten Prüfungsfragen,
+Artefakte, Ausschlüsse und Sign-off-Felder sind im
+[Rechtsprüfungsdossier](legal-review-dossier.md) zusammengeführt.
 
 ## Rechts- und Herkunftsfragen
 
@@ -63,4 +65,5 @@ Tests oder diese Audit-PR geschlossen.
 
 Die Antworten werden im
 [Maintainer-Entscheidungsbogen](g0-05-maintainer-decision.md) festgehalten.
-G0-05 bleibt bis zum expliziten Sign-off `PARTIAL` / `BLOCKED`.
+G0-05 bleibt bis zu den erforderlichen Rechts-/Security-Nachweisen und der
+einmaligen R0-Phasenentscheidung `PARTIAL` / `BLOCKED`.
