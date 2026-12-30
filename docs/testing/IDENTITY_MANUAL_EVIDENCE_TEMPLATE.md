@@ -66,5 +66,5 @@ echten Gesundheitsdaten in Ergebnisse, Logs oder Anhänge übernehmen.
 **Gesamtstatus:** `BLOCKED` – manuelle Evidenz und unabhängige Gates stehen
 getrennt aus.
 
-Unterschrift des menschlichen Prüfers:  
+Unterschrift des menschlichen Prüfers:
 Datum:

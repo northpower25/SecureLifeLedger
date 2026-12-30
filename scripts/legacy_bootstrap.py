@@ -203,7 +203,7 @@ def identity_matrix_report(
             skipped = sum(testcase.find("skipped") is not None for testcase in matches)
             if failed:
                 status = "FAIL"
-            elif skipped and not passed:
+            elif skipped:
                 status = "SKIP"
             elif passed:
                 status = "PASS"

@@ -57,7 +57,7 @@ GitHub-Actions-Nachweis.
 | TOTP-003 | persistierter und konkurrierender Replay-Schutz | ausführbar | ausführbar | nicht erforderlich |
 | DPAPI-001 | echter DPAPI-Roundtrip im Runner-Benutzerkontext | `SKIP` | ausführbar; anderes Konto separat | `NOT_RUN` auf Daniels Gerät |
 | DPAPI-002 | fremder Owner/Credential-Kontext | `SKIP` | ausführbar für Entropiekontext; anderes OS-Konto separat | `NOT_RUN` auf zweitem Konto |
-| DPAPI-003 | beschädigter Wrapper und AES-GCM-Envelope | Simulationsanteil ausführbar; echter DPAPI-Pfad `SKIP` | ausführbar | `NOT_RUN` für Benutzerkontext |
+| DPAPI-003 | beschädigter Wrapper und AES-GCM-Envelope | `SKIP`, weil mindestens der echte DPAPI-Pfad fehlt | ausführbar | `NOT_RUN` für Benutzerkontext |
 | HELLO-001 | echte Windows-Hello-Authentifizierung | nicht anwendbar | `NOT_RUN` – gehosteter Runner ist kein Hello/TPM-Gerät | `NOT_RUN` |
 | HELLO-002 | Abbruch, fehlende Hardware, kein Fallback | Challenge-Negativsimulation ausführbar | Challenge-Negativsimulation ausführbar | `NOT_RUN` |
 | REC-001 | gültiges Backup und Identity-/Passkey-Wiederherstellung | ausführbar | ausführbar | nicht erforderlich |
