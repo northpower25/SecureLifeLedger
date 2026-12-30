@@ -117,6 +117,10 @@ verfügbaren lesenden API-Umfang nicht verifizierbar.
 
 ### Manuelle Prüfliste für Daniel
 
+Die exakte, aktuelle Konfigurationsanleitung mit den Required-Check-Namen und
+den API-Verifikationsbefehlen steht in
+[`main-ruleset-solo-maintainer.md`](main-ruleset-solo-maintainer.md).
+
 Ein berechtigter Administrator dokumentiert Prüfdatum, Prüfer, Zielbranch,
 Regel-/Ruleset-Namen sowie Links oder Screenshots:
 

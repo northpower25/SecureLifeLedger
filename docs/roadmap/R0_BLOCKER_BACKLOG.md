@@ -15,6 +15,11 @@ automatisch: erst finaler PR-/Merge-CI und Daniels `R0`-Entscheidung.
 | 3 | Finale R0-Entscheidung | alle G0 | `PENDING MAINTAINER` | konkreter Commit, Restrisiken, expliziter Sign-off |
 | 4 | Branchschutz-Restrisiko akzeptieren oder härten | G0-03 | `PENDING MAINTAINER` | `main protected: false` und Ruleset-Status im Sign-off |
 
+Die App konnte das vorhandene Repository lesen, aber das Ruleset nicht
+administrativ schreiben. Die konkrete manuelle Konfiguration und
+Verifikation steht in
+[`main-ruleset-solo-maintainer.md`](../governance/main-ruleset-solo-maintainer.md).
+
 ## Erledigte frühere Blocker
 
 | Gegenstand | Evidenz und aktuelle Bedeutung |
