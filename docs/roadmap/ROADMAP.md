@@ -14,8 +14,8 @@ Gate-Evidenz und offene Nachweise stehen im
 [R0-Exit-Gate-Bericht](R0_EXIT_GATE_REPORT.md), die priorisierte Abarbeitung im
 [R0-Blocker-Backlog](R0_BLOCKER_BACKLOG.md) und die noch anzulegenden
 vollständigen GitHub-Issue-Entwürfe in
-[`R0_ISSUE_DRAFTS.md`](R0_ISSUE_DRAFTS.md). R1 ist bis zum dauerhaften
-Maintainer-Sign-off nicht gestartet; Details stehen im
+[`R0_ISSUE_DRAFTS.md`](R0_ISSUE_DRAFTS.md). R1 ist bis zur einen ausdrücklichen R0-Phasenentscheidung nicht gestartet;
+Details stehen im
 [R1-Ausführungsplan](R1_EXECUTION_PLAN.md).
 
 ### Diagramm: Phasen und Freigabe-Gates

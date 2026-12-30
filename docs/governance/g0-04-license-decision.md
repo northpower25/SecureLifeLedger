@@ -153,7 +153,7 @@ umgesetzte Produktzusage.
 ### Diagramm: Lizenz- und Verteilungsprüfung
 
 Der Ablauf zeigt den vorgeschlagenen, noch nicht freigegebenen Prozess. Im
-aktuellen Stand führen offene Fragen wegen des fehlenden Sign-offs und der
+aktuellen Stand führen offene Fragen wegen der ausstehenden Rechtsprüfung und
 fehlenden Nachweise zu `BLOCKED` oder Quarantäne.
 
 ```mermaid
@@ -163,7 +163,7 @@ flowchart LR
   S --> R["Lizenz- und Kopplungsprüfung"]
   P --> R
   R -->|offene Frage| B["BLOCKED / Quarantäne"]
-  R -->|Evidenz vollständig| D["Menschlicher Maintainer-Sign-off"]
+  R -->|Evidenz vollständig| D["Menschliche Maintainer-Entscheidung"]
   D -->|angenommen| I["Separater Umsetzungs-PR<br/>LICENSE, SPDX, NOTICE, CI"]
   D -->|abgelehnt oder widerrufen| B
   I --> V["Artefakt- und Verteilungsprüfung"]
@@ -270,8 +270,9 @@ sind getrennte Entscheidungen.
 | Patent- und Kompatibilitätsbedingungen | Komponentenbezogene Bewertung der vollständigen Lizenztexte und der eingebrachten Rechte. |
 | Contributor-Eingang | Dokumentierte Rechte- und Beitragspflichten vor künftigen Beiträgen; keine retroaktive Annahme oder Umlizenzierung. |
 
-Bei wesentlichen offenen Rechtsfragen ist eine fachlich qualifizierte Klärung
-zu empfehlen und die betroffene Übernahme oder Verteilung blockiert zu lassen.
+Bei wesentlichen offenen Rechtsfragen ist die fachlich qualifizierte Klärung aus
+[Issue #21](https://github.com/northpower25/SecureLifeLedger/issues/21)
+verpflichtend und die betroffene Übernahme oder Verteilung blockiert zu lassen.
 Copilot nimmt diese Fachentscheidung nicht vor.
 
 ## Qualifizierte Rechtsprüfung
@@ -307,7 +308,7 @@ qualifizierte Prüfung nicht.
 - [ ] Lizenzkonflikte sind behoben oder betroffene Komponenten ausgeschlossen.
 - [ ] Lizenztexte, SPDX-Metadaten und Notices sind geprüft.
 - [ ] Die endgültige Lizenzimplementierung wurde in einer separaten PR geprüft.
-- [ ] Ein erneuter ausdrücklicher Maintainer-Sign-off liegt vor.
+- [ ] Das Ergebnis wurde in der einmaligen R0-Phasenentscheidung berücksichtigt.
 
 ## Arbeitsfreigabe für GitHub Copilot
 
@@ -324,9 +325,9 @@ ungeprüft zu kennzeichnen.
 
 ## Vorbereiteter Umsetzungsplan nach Entscheidung
 
-Die folgende Arbeit ist **nicht Bestandteil dieser PR**. Nach einem
-standbezogenen menschlichen Sign-off und den erforderlichen Nachweisen folgt
-eine separate kleine Implementierungs-PR:
+Die folgende Arbeit ist **nicht Bestandteil dieser PR**. Nach der
+qualifizierten Rechtsprüfung und der standbezogenen menschlichen Entscheidung
+folgt eine separate kleine Implementierungs-PR:
 
 1. Vollständigen, korrekt bezogenen Lizenztext als Root-`LICENSE` aufnehmen.
 2. Scope-spezifische Lizenzhinweise und SPDX-Kennzeichnungen konsistent in
@@ -386,9 +387,9 @@ eigenständigen menschlichen Sign-off ab.
 - **Grund:** Die Produktstrategie ist bedingt entschieden; die qualifizierte
   Rechtsprüfung, Rechte-, Kompatibilitäts-, Artifact-, Advisory- und
   Notice-Nachweise sowie die endgültige Lizenzimplementierung sind noch offen.
-- **Bedingung für spätere Neubewertung:** Alle aufgeführten Bedingungen, ein
-  separater geprüfter Implementierungs-PR und ein erneuter ausdrücklicher
-  menschlicher Maintainer-Sign-off.
+- **Bedingung für spätere Neubewertung:** Alle aufgeführten Bedingungen,
+  insbesondere die qualifizierte Rechtsprüfung aus Issue #21, und eine
+  separate geprüfte Implementierungs-PR.
 - **R0-/R1-Auswirkung:** Keine automatische R0-Freigabe und kein R1-Start.
 
 ## Prüf- und Einschränkungsvermerk

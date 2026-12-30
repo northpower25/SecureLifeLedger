@@ -9,7 +9,7 @@ beinhaltet die Folge-PRs #11, #12, #13, #15 und #16. Technische R0-Artefakte
 sind damit wesentlich weiter entwickelt als im ursprünglichen Audit-PR #6.
 G0-03, G0-04, G0-05, G0-08 und G0-12 bleiben jedoch unvollständig. Ein
 Verzeichnis geschlossener Issues oder bestandene CI ersetzen weder die noch
-fehlenden Nachweise noch den menschlichen Sign-off.
+fehlenden Nachweise noch eine menschliche Entscheidung.
 
 Dieser Bericht bewertet nur R0. Er startet weder R1 noch ein Release und
 erteilt keine Rechts-, Lizenz- oder Sicherheitsfreigabe.
@@ -48,13 +48,13 @@ gewertet.
 | Gate | Anforderung | Status | Evidenz | Fehlender Nachweis / Risiko | Nächster Schritt und Entscheidung |
 | --- | --- | --- | --- | --- | --- |
 | G0-01 | Vision und Produktumfang abgegrenzt | `PASS` | [`vision.md`](../vision/vision.md), [`product-scope.md`](../vision/product-scope.md), ADRs 0001–0004; Grundlage aus PR #6 | Keine verpflichtende R0-Lücke festgestellt. Spätere Aussagen bleiben bewusst nicht implementiert. | Daniel bestätigt den Scope bei der R0-Gesamtentscheidung. |
-| G0-02 | R0–R7, Abhängigkeiten und Nicht-Autostart | `PASS` | [`ROADMAP.md`](ROADMAP.md), [`R1_EXECUTION_PLAN.md`](R1_EXECUTION_PLAN.md), PRs #6 und #16 | Termine und spätere Liefergegenstände sind nicht zugesichert; dies ist für R0 zulässig. | Roadmap bei R0-Sign-off gegen die priorisierten Blocker lesen. |
-| G0-03 | Governance, RFC/ADR-Prozess und Freigaberollen | `BLOCKED` | [`GOVERNANCE.md`](../../GOVERNANCE.md), [`decision-signoff-template.md`](../governance/decision-signoff-template.md), ADR-/RFC-Indizes, PR #11 und geschlossenes Issue #7 | Kein dauerhafter menschlicher Sign-off; wirksame Rulesets und Pflichtprüfungen sind nicht verifiziert. `main protected: false` ist kein vollständiger Ruleset-Nachweis. | Issue-Entwurf `R0-G0-03-01`; Daniel prüft Governance, dokumentiert Sign-off und lässt die Regeln administrativ verifizieren. |
-| G0-04 | Projektlizenz, Rechtsprüfung und SPDX | `BLOCKED` | bedingte Entscheidung `G0-04-LIC-001-v1` in [`g0-04-license-decision.md`](../governance/g0-04-license-decision.md), PRs #13/#15, geschlossenes Issue #9 | Qualifizierte Rechtsprüfung `REQUIRED – PENDING`; Root-`LICENSE`, endgültige SPDX-/Notice-Regeln und CI-Lizenzprüfung fehlen. | Issue-Entwürfe `R0-G0-04-01` und `R0-G0-04-02`; zunächst externe qualifizierte Prüfung, danach technische Umsetzung und Maintainer-Sign-off. |
+| G0-02 | R0–R7, Abhängigkeiten und Nicht-Autostart | `PASS` | [`ROADMAP.md`](ROADMAP.md), [`R1_EXECUTION_PLAN.md`](R1_EXECUTION_PLAN.md), PRs #6 und #16 | Termine und spätere Liefergegenstände sind nicht zugesichert; dies ist für R0 zulässig. | Roadmap bei der einmaligen R0-Phasenentscheidung gegen die priorisierten Blocker lesen. |
+| G0-03 | Governance, RFC/ADR-Prozess und Freigaberollen | `PENDING MAINTAINER REVIEW` | [`GOVERNANCE.md`](../../GOVERNANCE.md), [`decision-signoff-template.md`](../governance/decision-signoff-template.md), ADR-/RFC-Indizes, PR #11, Issue #22 und dieser Umsetzung | Rollen, Entscheidungsrechte, risikobasierte Reviewregeln und Grenzen unabhängiger Prüfungen sind dokumentiert. Aktive Workflows wurden lesend bestätigt; detaillierte Rulesets, Pflichtchecks und Ausnahmen sind nicht prüfbar und bleiben `UNKNOWN`. | Daniel prüft und mergt den Governance-PR; danach kann G0-03 ohne weiteres Sign-off-Dokument als erfüllt bewertet werden. |
+| G0-04 | Projektlizenz, Rechtsprüfung und SPDX | `BLOCKED` | bedingte Entscheidung `G0-04-LIC-001-v1` in [`g0-04-license-decision.md`](../governance/g0-04-license-decision.md), PRs #13/#15, Issue #21 | Qualifizierte Rechtsprüfung `REQUIRED – PENDING`; Root-`LICENSE`, endgültige SPDX-/Notice-Regeln und CI-Lizenzprüfung fehlen. | Issue-Entwürfe `R0-G0-04-01` und `R0-G0-04-02`; zunächst qualifizierte Rechtsprüfung aus Issue #21, danach technische Umsetzung im normalen PR-Prozess. |
 | G0-05 | Legacy-Herkunft, Rechte, Contributor-Provenienz und Abhängigkeiten | `BLOCKED` | [`LEGACY_MIGRATION_MATRIX.md`](../migration/LEGACY_MIGRATION_MATRIX.md), Inventar, SBOM-Bericht, Wiederverwendungsmatrix, PR #12, geschlossenes Issue #8 | Contributor-Rechteketten, externe Rechtevereinbarungen, vollständige Notices/Binaries und Rechtsfreigabe fehlen. Die technische Inventur ist kein rechtlich freigegebener Migrationsumfang. Unabhängige Security-Prüfung bleibt `PENDING INDEPENDENT REVIEW`. | Issue-Entwurf `R0-G0-05-01`; qualifizierte Rechtsprüfung und dauerhafte Kandidatenentscheidung. Security-Review ist vor einer Migration erforderlich, nicht als R0-Ablehnung aller technischen Evidenz umzudeuten. |
 | G0-06 | Architektur-, Modul- und Trust-Boundaries | `PASS` | [`system-overview.md`](../architecture/system-overview.md), [`trust-boundaries.md`](../architecture/trust-boundaries.md), [`module-boundaries.md`](../architecture/module-boundaries.md), [`data-flow.md`](../architecture/data-flow.md), ADRs 0005–0012 | Entwurf und Nichtimplementierung sind klar markiert. Vertrauensannahmen sind keine Sicherheitsgarantie. | Bei jeder späteren Architekturänderung betroffene Diagramme gemeinsam aktualisieren. |
 | G0-07 | Offene Sicherheitsentscheidungen sichtbar begrenzen | `PASS` | [`initial-threat-model.md`](../threat-model/initial-threat-model.md), ADR-Index, [`trust-boundaries.md`](../architecture/trust-boundaries.md), PR #11 | Kryptografie, Authentifizierung, Nostr/Marmot, Storage und Updates bleiben Proposed/offen; unabhängige Prüfung ist nicht erbracht. Das ist als R0-Risiko sichtbar, nicht als implementierter Schutz. | Betroffene R1-Kandidaten vor Übernahme einem eigenen Security-Review und Negativtests unterziehen. |
-| G0-08 | Reproduzierbarer Bootstrap und Legacy-Testumgebung | `BLOCKED` | [`BOOTSTRAP.md`](../development/BOOTSTRAP.md), [`TOOLCHAIN.md`](../development/TOOLCHAIN.md), [`LEGACY_TEST_ENVIRONMENT.md`](../testing/LEGACY_TEST_ENVIRONMENT.md), PR #16; `main`-Lauf #52641724995: Linux `success`, Windows `failure` | Windows erreicht kein lauffähiges SQLCipher-Binding (`DLL load failed`); kein Maintainer-Sign-off. Windows Hello und hardwaregebundene Passkeys bleiben zusätzlich manuell offen. | Issue-Entwurf `R0-G0-08-01`; Windows-Abhängigkeit beheben, Lauf wiederholen und anschließend Artefakte/Einschränkungen signieren. |
+| G0-08 | Reproduzierbarer Bootstrap und Legacy-Testumgebung | `BLOCKED` | [`BOOTSTRAP.md`](../development/BOOTSTRAP.md), [`TOOLCHAIN.md`](../development/TOOLCHAIN.md), [`LEGACY_TEST_ENVIRONMENT.md`](../testing/LEGACY_TEST_ENVIRONMENT.md), PR #16; `main`-Lauf #52641724995: Linux `success`, Windows `failure` | Windows erreicht kein lauffähiges SQLCipher-Binding (`DLL load failed`). Windows Hello und hardwaregebundene Passkeys bleiben zusätzlich manuell offen. | Issue-Entwurf `R0-G0-08-01`; Windows-Abhängigkeit beheben, Lauf wiederholen und Ergebnis als Evidenz der späteren einmaligen R0-Entscheidung übernehmen. |
 | G0-09 | CI am tatsächlich geprüften Commit | `PASS` | Foundation-Lauf #52641724964 und Secret-Scan #52641724942 auf `a13775a` bestanden; Workflows [`validate-repo.yml`](../../.github/workflows/validate-repo.yml), [`secret-scan.yml`](../../.github/workflows/secret-scan.yml) | PR #18 besitzt im Eröffnungsstand nur `action_required`; historische PR-Läufe werden deshalb nicht als aktuelle Abschlussprüfung ausgegeben. | Nach dem nächsten Commit die neue PR-CI vollständig abwarten und erneut dokumentieren. |
 | G0-10 | Mermaid- und Dokumentationsvalidierung | `PASS` | `npm run test:mermaid-validation`: 12/12 im lokalen Audit; Foundation-CI-Lauf #52641724964 auf `a13775a` erfolgreich; [`validate-mermaid.mjs`](../../scripts/validate-mermaid.mjs) | Lokale Umgebung verwendete Node 24.22.1; diese lokale Ausführung ersetzt die Node-22-CI nicht. | Nach Dokumentänderungen Validator erneut ausführen und PR-CI auf dem konkreten Head dokumentieren. |
 | G0-11 | R1-Migrations- und Testbereitschaft | `PARTIAL` | Referenzcommit fixiert; [`R1_EXECUTION_PLAN.md`](R1_EXECUTION_PLAN.md); isolierter Linux-/Windows-Legacy-Lauf technisch vorbereitet | Nostr/Marmot-Lifecycle-Baseline, Identity-/Passkey-/TOTP-/DPAPI-Testplanung, Windows-Skeleton und unabhängige Reviews sind nicht als bearbeitbare offene Issues angelegt. | R1-Issue-Entwürfe abarbeiten; kein R1-Start vor R0- und Kandidatenfreigabe. |
@@ -64,7 +64,7 @@ gewertet.
 
 | Einordnung | Befund | Gate | Begründung |
 | --- | --- | --- | --- |
-| `R0_BLOCKER` | Governance-/Ruleset-Sign-off und dauerhafter Nachweis fehlen | G0-03 | Verbindliche Freigabeprozesse sind vorhanden, aber nicht menschlich bestätigt. |
+| `R0_BLOCKER` | Menschlicher Review des überarbeiteten Governance-PRs und Ruleset-Statusprüfung fehlen | G0-03 | Rollen und Reviewmatrix sind dokumentiert; der menschliche Merge bzw. Review steht noch aus und nicht prüfbare Regeln bleiben `UNKNOWN`. |
 | `R0_BLOCKER` | Qualifizierte Rechtsprüfung der Lizenzstrategie fehlt | G0-04 | Der Beschluss ist ausdrücklich `CONDITIONAL`; `LICENSE` und SPDX bleiben gesperrt. |
 | `R0_BLOCKER` | Lizenzartefakte und Notice-/SPDX-Umsetzung fehlen | G0-04 | Technische Folge kann erst nach der Rechtsentscheidung abgeschlossen werden. |
 | `R0_BLOCKER` | Legacy-Rechtekette und vollständige Notice-Evidenz fehlen | G0-05 | Die technische Inventur ist keine Migrationsfreigabe. |
@@ -125,7 +125,7 @@ eindeutigen Status `NOT_CREATED`; vollständige duplikatgeprüfte Entwürfe steh
 [`R0_ISSUE_DRAFTS.md`](R0_ISSUE_DRAFTS.md). Zu keinem Entwurf wird eine
 Issue-Nummer oder URL behauptet.
 
-## Erforderlicher menschlicher Sign-off
+## Einzige R0-Phasenentscheidung
 
 - **Reviewer / Maintainer:**
 - **Datum:**
@@ -135,9 +135,10 @@ Issue-Nummer oder URL behauptet.
 - **G0-05-/Kandidatenentscheidung:**
 - **G0-08-/Windows-CI-Ergebnis:**
 - **G0-12-/Issue-Tracking:**
-- **R0-Gesamtentscheidung:**
+- **R0-Gesamtentscheidung:** <!-- genau eine ausdrückliche Entscheidung -->
 - **Akzeptierte Restrisiken:**
 - **Dauerhafter Nachweis:**
 
-Kein menschlicher Sign-off bedeutet keinen R0-Abschluss; kein R0-Abschluss
-bedeutet keinen formalen R1-Start.
+Die einzelnen Gate-Nachweise benötigen keine wiederholten Einzelunterschriften.
+Ohne diese eine R0-Phasenentscheidung gibt es keinen R0-Abschluss; ohne
+R0-Abschluss gibt es keinen formalen R1-Start.

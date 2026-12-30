@@ -241,6 +241,14 @@ Vor einer Verschärfung prüft ein berechtigter Repository-Administrator manuell
 5. Schutz vor Force-Push und Löschung;
 6. bewusst gesetzte Administratorausnahmen und ihre Dokumentation.
 
+Das praktische Zielmodell für die Solo-Maintainer-Phase ist: Änderungen nach
+Möglichkeit über Pull Requests, erfolgreiche für den Gegenstand relevante
+Pflichtchecks und anschließend der menschliche Merge durch Daniel. Da Daniel
+einziger menschlicher Maintainer ist, darf die Konfiguration nicht zusätzlich
+eine fremde Approval-Instanz verlangen. Das fordert nicht, vorhandene Regeln
+zu umgehen; bewusst unbekannte oder technisch nicht verifizierbare Regeln
+bleiben sichtbar `UNKNOWN`, bis ein Berechtigter sie geprüft hat.
+
 Bis zur manuellen Prüfung dürfen weder Branch-Protection noch Rulesets als
 wirksam behauptet werden. Contributors umgehen keine vorhandenen Regeln.
 Einfachheitshalber soll die normale Entwicklung weiterhin über Pull Requests

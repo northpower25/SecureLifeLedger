@@ -86,4 +86,4 @@ eine fehlgeschlagene Abhängigkeitsinstallation. Fehlende Werkzeuge werden nie
 durch alternative Laufzeiten, Standard-SQLite oder globale Pakete ersetzt.
 
 Ein erfolgreicher R0- oder CI-Lauf ist nur technischer Nachweis. Er ersetzt
-weder menschlichen Sign-off, Sicherheitsprüfung noch R0-/R1-Freigabe.
+weder menschliche Phasenentscheidung, Sicherheitsprüfung noch R0-/R1-Freigabe.

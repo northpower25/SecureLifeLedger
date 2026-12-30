@@ -17,7 +17,7 @@ mit **`Issues: write`** erforderlich. Nach dem Anlegen sind Nummer und URL im
 
 ---
 
-## `R0-G0-03-01` — [R0][G0-03][P0] Governance-Sign-off und wirksame Repository-Regeln nachweisen
+## `R0-G0-03-01` — [R0][G0-03][P0] Governance-Review und wirksame Repository-Regeln nachweisen
 
 **Status:** `NOT_CREATED`
 **Klassifikation:** `R0_BLOCKER`
@@ -39,8 +39,10 @@ Pflichtprüfungen und Review-Regeln sind nicht nachgewiesen.
 
 ### Auswirkung
 
-Ohne menschlichen Sign-off und administrativen Evidenznachweis bleibt G0-03
-`BLOCKED`; R0 darf nicht als abgeschlossen bewertet werden.
+Ohne menschlichen Review und Merge des Governance-PRs bleibt G0-03 für die
+konkrete Überarbeitung offen. Nicht prüfbare Repository-Einstellungen werden
+als `UNKNOWN` geführt; das ist keine Behauptung ihrer Wirksamkeit. R0 darf nicht
+als abgeschlossen bewertet werden.
 
 ### Lösungsschritte
 
@@ -48,8 +50,8 @@ Ohne menschlichen Sign-off und administrativen Evidenznachweis bleibt G0-03
    benennen.
 2. Durch einen berechtigten Administrator Rulesets, Ziel `main`,
    Pflichtprüfungen, Reviews, Force-Push-/Delete-Schutz und Ausnahmen prüfen.
-3. Name, Datum, Commit, Regeln und Restrisiken dauerhaft in der Sign-off-Vorlage
-   festhalten.
+3. Name, Datum, Commit, bekannte Regeln und Restrisiken im PR-Nachweis
+   festhalten; ein zusätzliches Sign-off-Formular ist nicht erforderlich.
 4. Gate-Bericht aktualisieren, ohne bestandene CI als menschliche Freigabe zu
    behandeln.
 
@@ -64,7 +66,7 @@ wirksamen Repository-Regeln.
 - [ ] Governance-Evidenz wurde auf den konkreten Commit bezogen.
 - [ ] Wirksame Ruleset-/Branch-Regeln sind mit Prüfdaten dokumentiert.
 - [ ] Fehlende Regeln oder bewusste Ausnahmen sind nicht als aktiv behauptet.
-- [ ] Daniels datierter Sign-off ist dauerhaft verlinkt.
+- [ ] Daniels menschlicher Review und Merge sind dauerhaft verlinkt.
 - [ ] G0-03 ist anschließend ohne offene Pflichtlücke neu bewertet.
 
 ### Referenzen
@@ -108,8 +110,8 @@ Notice-, Source-Angebots- oder Distributionspflichten verletzen.
 ### Verantwortung
 
 Copilot strukturiert Evidenz und technische Modelle. Eine qualifizierte
-unabhängige Rechtsprüfung bewertet Rechte und Pflichten; Daniel erteilt nur den
-dafür vorgesehenen menschlichen Sign-off.
+unabhängige Rechtsprüfung bewertet Rechte und Pflichten; Daniel trifft auf
+dieser Grundlage die menschliche Entscheidung.
 
 ### Akzeptanzkriterien
 
