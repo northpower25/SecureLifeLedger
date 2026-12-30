@@ -329,10 +329,10 @@ bootstrapTest("fehlendes SQLCipher-Binding wird nicht übersprungen", (t) => {
     { env: context.env, encoding: "utf8" },
   );
   assert.notEqual(result.status, 0);
-  assert.match(result.stderr, /sqlcipher3|No module named/);
+  assert.match(result.stderr, /lifeledger|sqlcipher3|No module named/);
 });
 
-test("Windows-Only-Preflight registriert die gepinnte Crypto-DLL", () => {
+test("Only-Preflight verwendet den vollständigen Legacy-Preflight", () => {
   const script = `
 import sys
 from unittest.mock import patch
@@ -343,8 +343,9 @@ with patch.object(legacy.sys, "executable", "python"), \\
      patch.object(legacy.subprocess, "run") as run:
     assert legacy.main(["--toolchain-file", "toolchain.json", "--verify-sqlcipher-only"]) == 0
 probe = run.call_args.args[0][-1]
-assert "os.add_dll_directory" in probe
-assert 'LIFELEDGER_SQLCIPHER_CRYPTO_DLL' in probe
+assert "from lifeledger.sqlcipher_preflight import run_preflight" in probe
+assert "run_preflight()" in probe
+assert "from sqlcipher3 import dbapi2" not in probe
 `;
   const result = spawnSync(python, ["-c", script], { encoding: "utf8" });
   assert.equal(result.status, 0, result.stderr);

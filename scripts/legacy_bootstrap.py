@@ -311,7 +311,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--verify-sqlcipher-only",
         action="store_true",
-        help="Nur ein installiertes SQLCipher-Binding im aktuellen Python prüfen.",
+        help="Nur die installierte SQLCipher-Laufzeit im aktuellen Python prüfen.",
     )
     args = parser.parse_args(argv)
 
@@ -337,28 +337,9 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.verify_sqlcipher_only:
             probe = r"""
-import os
-import sys
-from pathlib import Path
+from lifeledger.sqlcipher_preflight import run_preflight
 
-if sys.platform == "win32":
-    runtime = os.environ.get("LIFELEDGER_SQLCIPHER_CRYPTO_DLL")
-    if not runtime:
-        raise SystemExit("LIFELEDGER_SQLCIPHER_CRYPTO_DLL fehlt.")
-    runtime_path = Path(runtime).resolve()
-    if not runtime_path.is_file():
-        raise SystemExit("Die konfigurierte SQLCipher-Crypto-DLL fehlt.")
-    os.add_dll_directory(str(runtime_path.parent))
-
-from sqlcipher3 import dbapi2
-connection = dbapi2.connect(":memory:")
-try:
-    version = connection.execute("PRAGMA cipher_version").fetchone()
-    provider = connection.execute("PRAGMA cipher_provider").fetchone()
-    if version != ("4.17.0 community",) or provider != ("openssl",):
-        raise SystemExit("SQLCipher-Version oder Provider ist falsch.")
-finally:
-    connection.close()
+run_preflight()
 print("SQLCIPHER-BINDING: PASS")
 """
             subprocess.run([sys.executable, "-c", probe], check=True)
