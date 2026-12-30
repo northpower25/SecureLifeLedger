@@ -2,7 +2,10 @@
 
 ## Status und Berechtigung
 
-**Alle hier aufgeführten neuen Entwürfe haben den Status `NOT_CREATED`.**
+Der Entwurf `R0-G0-03-01` ist als dedupliziertes
+[#22](https://github.com/northpower25/SecureLifeLedger/issues/22) angelegt.
+Die übrigen hier aufgeführten neuen Entwürfe haben weiterhin den Status
+`NOT_CREATED`.
 Die vorhandenen offenen und geschlossenen Issues sowie die PRs #6, #11, #12,
 #13, #15, #16 und #18 wurden auf Duplikate geprüft. Historische Issues #7–#10
 decken die ursprünglichen Arbeitspakete ab, sind aber geschlossen, obwohl
@@ -19,7 +22,9 @@ mit **`Issues: write`** erforderlich. Nach dem Anlegen sind Nummer und URL im
 
 ## `R0-G0-03-01` — [R0][G0-03][P0] Governance-Sign-off und wirksame Repository-Regeln nachweisen
 
-**Status:** `NOT_CREATED`
+**Status:** als dedupliziertes Folge-Issue
+[#22](https://github.com/northpower25/SecureLifeLedger/issues/22) angelegt;
+`IN PROGRESS`
 **Klassifikation:** `R0_BLOCKER`
 
 ### Problem und tatsächlicher Befund

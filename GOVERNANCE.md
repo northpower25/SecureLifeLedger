@@ -146,11 +146,19 @@ Jede verbindliche Entscheidung verlinkt:
 
 Die kopierbare Vorlage steht in
 [`docs/governance/decision-signoff-template.md`](docs/governance/decision-signoff-template.md).
+R0-Gate-Entscheidungen verwenden zusätzlich die versionierte
+[`R0-Maintainer-Sign-off-Vorlage`](docs/governance/r0-maintainer-signoff-template.md).
 Der Sign-off muss Name oder GitHub-Kennung des menschlichen Maintainers, Datum,
 Entscheidung, geprüften Stand und gegebenenfalls akzeptierte Restrisiken
 enthalten. Ein Link ausschließlich auf erfolgreich bestandene CI ist kein
 Sign-off. Bestehende Dateien werden nur durch einen Commit oder dokumentierten
 Merge auf den konkreten Stand verbindlich gemacht.
+
+`CONDITIONAL` ist ein möglicher menschlicher Entscheidungsstatus, jedoch keine
+automatische Erfüllung eines Gates. Die Gate-Bewertung bleibt davon getrennt
+und darf erst nach Erfüllung sämtlicher Anforderungen `PASS` lauten. Die
+evidenzbasierte G0-03-Prüfung und das Konformitätsmodell stehen in
+[`docs/governance/g0-03-verification.md`](docs/governance/g0-03-verification.md).
 
 ## Reviewumfang und Freigabearten
 
@@ -227,8 +235,10 @@ Vor einer Verschärfung prüft ein berechtigter Repository-Administrator manuell
 
 Bis zur manuellen Prüfung dürfen weder Branch-Protection noch Rulesets als
 wirksam behauptet werden. Contributors umgehen keine vorhandenen Regeln.
-Einfachheitshalber soll die normale Entwicklung weiterhin über Pull Requests
-erfolgen.
+Schutzregelbefunde verwenden ausschließlich `ACTIVE_VERIFIED`,
+`RECOMMENDED_NOT_CONFIGURED`, `NOT_VERIFIABLE` oder `BLOCKED`; ein erreichter
+Workflow oder eine Codeowners-Datei beweist keine Pflichtregel. Einfachheitshalber
+soll die normale Entwicklung weiterhin über Pull Requests erfolgen.
 
 ## Versions- und Releasekonzept
 
