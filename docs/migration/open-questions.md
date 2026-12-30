@@ -1,20 +1,69 @@
-# Offene Migrationsfragen
+# Offene G0-05-Fragen und Blocker
 
-1. Welche Lizenz wählen die Maintainer, und sind Legacy-Code, MDK und
-   transitive Abhängigkeiten damit vereinbar?
-2. Welcher vollständige Benutzername-/Authentifizierungspfad und welche
-   gespeicherten Formate existieren tatsächlich? Welche Recovery-Wege?
-3. Welche Tests laufen auf echtem Windows mit Hello, Passkeys und sicherem
-   Schlüsselspeicher statt Mocks? Welche Hardware wird benötigt?
-4. Welche konkreten Event-, Geräte-, Schlüssel- und Datenspeicherversionen
-   müssen über Migration und Rückfall hinweg lesbar bleiben?
-5. Wie verhalten sich echte Relays und unabhängige Clients bei Offline-Phasen,
-   Konflikten, Widerruf, Wiederkopplung und fehlgeschlagenem lokalem Wipe?
-6. Wie werden Testdaten, Laufzeitumgebung und gepinnter MDK-Workspace
-   reproduzierbar bereitgestellt, ohne personenbezogene Daten zu verwenden?
-7. Wer führt Sicherheits- und Lizenzprüfung durch und erteilt die
-   dokumentierte Freigabe vor jeder Übernahme?
+Alle offenen Punkte bleiben bis zu dokumentierter Evidenz oder einer
+Maintainer-Entscheidung im Status `OPEN`. Eine Frage wird nicht allein durch
+Tests oder diese Audit-PR geschlossen. Die konsolidierten Prüfungsfragen,
+Artefakte, Ausschlüsse und Sign-off-Felder sind im
+[Rechtsprüfungsdossier](legal-review-dossier.md) zusammengeführt.
 
-Siehe [Inventar](legacy-inventory.md), [Matrix](reuse-matrix.md) und
-[Verträge](compatibility-contracts.md). Bis zur Beantwortung bleiben die
-entsprechenden Nachweise und Übernahmen offen.
+## Rechts- und Herkunftsfragen
+
+1. **`LEGAL_REVIEW_REQUIRED`:** Wer hält welche Rechte an LifeLedger-Code,
+   Copilot-beteiligten Änderungen und den externen Komponenten? Repository-
+   Eigentum und Commit-Autorenschaft sind dafür kein vollständiger Beweis.
+2. **`LEGAL_REVIEW_REQUIRED`:** Gibt es DCO-, CLA-, Assignment- oder sonstige
+   Rechtevereinbarungen außerhalb des öffentlichen Repositorys?
+3. **`LEGAL_REVIEW_REQUIRED`:** Welche Folgen hat `AGPL-3.0-only` für die
+   konkrete Windows-, NAS-/Docker-, Relay-/Cloud- und Plugin-Architektur?
+4. **`BLOCKED`:** Welche vollständigen Lizenz-, Copyright- und Notice-Daten
+   gelten für MDK, Nostr, OpenMLS, Cargo-Git/Patch-Abhängigkeiten, SQLCipher,
+   OpenSSL, Python-Wheels und tatsächlich ausgelieferte native Binäranteile?
+5. **`BLOCKED`:** Sind alle vendorten, generierten, statisch eingebetteten und
+   binären Drittkomponenten identifiziert? Welche Source-/Notice-Beilagen
+   müssen dem konkreten Artifact beigefügt werden?
+
+## Technische und Security-Fragen
+
+6. Wie lautet der vollständige Benutzername-/Authentifizierungspfad? Was ist
+   tatsächlich API-, Client- und Speichervertrag, und was existiert nur als
+   Beispiel?
+7. Welche echten Windows-Hardware-, TPM-, DPAPI-, Windows-Hello- und
+   Authenticator-Tests wurden unter welcher Windows-Version ausgeführt? Der
+   übersprungene DPAPI-Test bleibt gesondert offen.
+8. Welche Recovery-Codes, Schlüssel, Backups, Identitätsformate, Sperrzustände
+   und Migrationspfade müssen erhalten bleiben? Wie wird Lockout nach Geräten-,
+   Schlüssel- oder Faktorverlust vermieden?
+9. Welche konkreten Event-, Geräte-, Schlüssel-, Outbox-, Replay- und
+   Speicherversionen sind kompatibel; wie erfolgt Rückfall bei unbekannter
+   Version?
+10. Wie verhalten sich echte Relays und unabhängige Clients bei Offline-Phasen,
+    Konflikten, Widerruf, Wiederkopplung, Neustart und fehlgeschlagenem Wipe?
+11. Welche Daten bleiben in Relays, Logs, Backups oder Artefakten nach lokalem
+    Reset bestehen, und wie wird darüber kommuniziert?
+12. Welche Security-Befunde ergeben sich aus einer unabhängigen Prüfung der
+    Kryptografie, Authentifizierung, Nostr/Marmot-Kommunikation, IPC,
+    SQLCipher-/OpenSSL-Bündelung und Recovery?
+
+## Reproduzierbarkeit und Entscheidung
+
+13. Kann der MDK-Commit `64d29df`, der Host-Einbau und die vollständige Cargo-
+    Auflösung reproduzierbar als Source-/Artifact-SBOM erzeugt werden?
+14. Können Python-Locks, SQLCipher/OpenSSL und Windows-/NAS-/Container-Builds
+    plattformweise reproduziert und auf identische Hashes/Binärinhalte geprüft
+    werden?
+15. Welche qualifizierte Person oder Stelle führt den benötigten rechtlichen
+    und unabhängigen Security-Review durch? Mehrere Copilot-Läufe ersetzen ihn
+    nicht.
+16. Welche Kandidaten und Verteilungsmodelle wird Daniel für weitere Migration
+    oder Quarantäne auswählen?
+17. Welche Aussagen muss Issue #9 als Eingabe für die spätere Projektlizenz
+    erhalten, ohne die Rechte dieses Audits als Freigabe misszuverstehen?
+18. Welche Legacy-Testausführung ist maßgeblich: Issue #8 nennt 90 bestandene
+    und einen übersprungenen Test, der am Referenzcommit versionierte Bericht
+    dagegen 323 bestandene und fünf übersprungene Tests? Welche Plattform- und
+    DPAPI-Evidenz gehört zu den jeweiligen Zahlen?
+
+Die Antworten werden im
+[Maintainer-Entscheidungsbogen](g0-05-maintainer-decision.md) festgehalten.
+G0-05 bleibt bis zu den erforderlichen Rechts-/Security-Nachweisen und der
+einmaligen R0-Phasenentscheidung `PARTIAL` / `BLOCKED`.

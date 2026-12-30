@@ -27,6 +27,14 @@ warum?
 ## Vor dem Merge
 
 - [ ] Passende Dokumentation wurde aktualisiert.
-- [ ] Erforderliche Prüfungen sind erfolgreich oder es ist klar dokumentiert,
-      dass sie noch nicht eingerichtet sind.
+- [ ] Die für diesen PR relevanten Prüfungen sind erfolgreich; unbekannte
+      oder nicht eingerichtete Checks sind klar benannt.
+- [ ] Wesentliche Architekturentscheidungen verlinken eine versionierte ADR
+      und eine ausdrückliche menschliche Entscheidung.
+- [ ] Tatsächlich erforderliche unabhängige Sicherheits-, Release- oder
+      Rechtsreviews sind vorhanden oder als `BLOCKED`/`PENDING INDEPENDENT
+      REVIEW` ausgewiesen. Copilot wurde nicht als unabhängiger Reviewer
+      gezählt.
+- [ ] Für einen normalen Dokumentations- oder Entwicklungs-PR ist kein
+      zusätzliches Sign-off-Dokument erforderlich.
 - [ ] Review-Unterhaltungen sind geklärt.

@@ -1,7 +1,9 @@
 {
   "name": "securelifeledger-documentation-tools",
   "private": true,
+  "packageManager": "npm@10.9.2",
   "scripts": {
+    "test:bootstrap": "node --test scripts/bootstrap.test.mjs",
     "test:mermaid-validation": "node --test scripts/validate-mermaid.test.mjs",
     "validate:mermaid": "node scripts/validate-mermaid.mjs"
   },

@@ -1,26 +1,49 @@
-# Funktions- und Migrationsmatrix
+# Wiederverwendungs- und Freigabematrix
 
-Basis und Belege: [Legacy-Inventar](legacy-inventory.md). Die Einstufungen
-sind vorläufige Arbeitsentscheidungen, keine Freigabe zur Übernahme.
-`REUSE`: unverändert nach Prüfung denkbar; `REFACTOR`: Isolation oder Anpassung
-erforderlich; `REPLACE`: geprüfte Ablösung begründet; `UNKNOWN`: Evidenz fehlt.
-Keine Kategorie ersetzt Regressionstests, Lizenzklärung und Security Review.
+Die technische Empfehlung ist von Recht, Security und Maintainer-Freigabe
+getrennt. Alle Details und Quellen stehen im
+[Legacy-Inventar](legacy-inventory.md) und der
+[konsolidierten Migrationsmatrix](LEGACY_MIGRATION_MATRIX.md).
+Die vollständige Rechtekette, die Verteilungsfragen und die zusätzliche
+Rechtsprüfungs-/Migrationsfreigabespalte stehen im
+[Rechtsprüfungsdossier](legal-review-dossier.md).
 
-| Kandidat | Einstufung | Evidenz / nächster Nachweis |
-| --- | --- | --- |
-| Verschlüsselter Eventbus und Sync | REFACTOR | Python-Integration und Marmot-Host vorhanden; Transport und Verträge isolieren, echte Interoperabilität testen. |
-| Kopplung | REFACTOR | Pairing-Tests vorhanden; Autorisierung und vollständige Zwei-Geräte-Abläufe charakterisieren. |
-| Entkopplung und Widerruf | REFACTOR | Widerrufs- und Geräteentfernungsfälle vorhanden; Offline-Geräte und Reihenfolge mit echtem Host testen. |
-| Wiederkopplung | REFACTOR | Reapproval- und Epochen-Tests vorhanden; Wiederanlauf und konkurrierende Geräte charakterisieren. |
-| Client-Datenlöschung | REFACTOR | Reset-Tests zeigen Widerruf vor Löschung und Erhalt bei Fehler; Umfang und Wiederherstellung verifizieren. Relay-Kopien sind nicht garantiert löschbar. |
-| Offline-/Online-Wiederaufnahme | REFACTOR | Outbox-/Retry-Tests vorhanden; dauerhafte Zustellung und Konflikte über Neustarts und echte Relays nachweisen. |
-| Schlüssel- und Gerätelebenszyklus | REFACTOR | Rotations- und Widerrufsfälle vorhanden; Persistenz, Verlust und Recovery einschließlich Windows prüfen. |
-| Benutzername und bisheriges Auth-Verfahren | UNKNOWN | Passwort-Hash-Hilfsfunktionen vorhanden, aber kein Benutzername-/Passwort-Loginhandler in der Stichprobe gefunden; vollständigen Pfad und Kompatibilität gesondert untersuchen. |
-| Passkeys | REFACTOR | Prüfcode und Tests vorhanden; Browser-/Authenticator- und Plattformabdeckung verifizieren. |
-| Windows Hello | REFACTOR | Windows-Login und Tests vorhanden; echte Hardware und Betriebssystemschutz gesondert verifizieren. |
-| TOTP | REFACTOR | Implementierung und Login-Tests vorhanden; Wiederholungsschutz und Recovery regressionsprüfen. |
-| Gerätegebundene Anmeldung und Recovery | UNKNOWN | Einzelne Bindungs-/Recovery-Testfälle vorhanden; Gesamtvertrag und Verlustszenarien nicht vollständig geprüft. |
+## Bedeutung
 
-Keine Komponente ist bereits als `REUSE` oder `REPLACE` freigegeben.
-Ein `REPLACE`-Vorschlag benötigt dokumentierte Gründe und darf nicht still
-vorhandene Funktionen beseitigen.
+- `REUSE_AS_IS`: technisch unverändert denkbar, **keine** Rechtefreigabe.
+- `REFACTOR`: Funktion erhalten, Zuständigkeiten/Grenzen oder Build-Kontext
+  wesentlich anpassen.
+- `ADAPT`: Fachlogik erhalten, Plattform-/Zielintegration ändern.
+- `REIMPLEMENT_ONLY_IF_JUSTIFIED`: nur bei dokumentierter, konkreter
+  Ungeeignetheit nachweisen und Legacy-Funktion vergleichbar absichern.
+- `BLOCKED` / `UNKNOWN`: Migration derzeit ausgeschlossen bzw. Evidenz fehlt.
+
+| Kandidat | Technische Empfehlung | Rechte-/Lizenzstatus | Security-Status | Maintainer | Begründung und Nachweis |
+| --- | --- | --- | --- | --- | --- |
+| Eventbus / Nostr / Marmot | REFACTOR | BLOCKED | PENDING INDEPENDENT REVIEW | PENDING | Transport, IPC, externes MDK und native Libraries isolieren; echte Relays und Interoperabilität prüfen. |
+| Kopplung / Entkopplung / Widerruf | REFACTOR | BLOCKED | PENDING INDEPENDENT REVIEW | PENDING | Zustände, Autorisierung, Offline-Geräte und Fehlerreihenfolge mit echtem Zwei-Geräte-Host charakterisieren. |
+| Wiederkopplung / Epochen | REFACTOR | BLOCKED | PENDING INDEPENDENT REVIEW | PENDING | Reapproval vorhanden; gleichzeitige Änderungen, Neustarts und alte Events prüfen. |
+| Outbox / Replay / Konflikte | REFACTOR | BLOCKED | PENDING INDEPENDENT REVIEW | PENDING | Fake-Host-Evidenz vorhanden; persistente Zustellung und echte Relays fehlen. |
+| Datenlöschung | REFACTOR | BLOCKED | PENDING INDEPENDENT REVIEW | PENDING | Lokaler Reset vor/nach Widerruf regressionsprüfen; keine Löschgarantie für Relays oder externe Backups. |
+| Geräteschlüssel / Lifecycle | REFACTOR | BLOCKED | PENDING INDEPENDENT REVIEW | PENDING | Geräteidentität bleibt vom Benutzerkonto getrennt; DPAPI, Verlust, Rotation und Recovery unabhängig prüfen. |
+| Passkeys | ADAPT | BLOCKED | PENDING INDEPENDENT REVIEW | PENDING | Primitive und Windows-Binding erhalten; Browser-, Mobile- und Authenticator-Vertrag separat prüfen. |
+| Windows Hello | ADAPT | BLOCKED | PENDING INDEPENDENT REVIEW | PENDING | Native Pfade erhalten; echte Hardware, TPM-/DPAPI-Grenzen und Fehlerfälle prüfen. |
+| TOTP | ADAPT | BLOCKED | PENDING INDEPENDENT REVIEW | PENDING | Implementierung erhalten; Replay-/Recovery-Schutz und Faktorwechsel prüfen. |
+| Identity Storage / Recovery | REFACTOR | BLOCKED | PENDING INDEPENDENT REVIEW | PENDING | Formate, Backup-/Restore-Verhalten, Lockout und Gerätebindung vollständig abgrenzen. |
+| Benutzername / bisherige Anmeldung | UNKNOWN | BLOCKED | UNKNOWN | PENDING | Vollständiger End-to-End-Pfad nicht belegt; nicht neu erfinden oder Funktion ungeprüft entfernen. |
+
+## Nichtfreigabe und Quarantäne
+
+Aktuell hat kein Kandidat `REUSE_AS_IS` und keinen positiven Freigabestatus. Ein
+`REFACTOR`- oder `ADAPT`-Vorschlag bedeutet nur, dass vorhandener Code technisch
+bevorzugt geprüft wird. Ohne einzeln dokumentierte Rechte-, Security- und
+Maintainer-Entscheidung bleiben alle Kandidaten aus produktiven Build- und
+Releasepfaden ausgeschlossen.
+
+Issue #8 nennt 90 bestandene und einen übersprungenen Legacy-Test; der
+versionierte Legacy-Ausführungsbericht am Referenzcommit meldet dagegen
+`323 passed, 5 skipped, 0 failed`. Diese Diskrepanz ist vor der
+R0-Phasenentscheidung zu klären.
+Beide Angaben dürfen zur Auswahl von Regressionen beitragen, beweisen aber weder
+Sicherheit noch native Plattformfunktion; insbesondere Windows-DPAPI bleibt
+offen.

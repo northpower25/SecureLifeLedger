@@ -1,9 +1,17 @@
 # Priorisierter Issue-Backlog (R0/R1)
 
+<<<<<<< HEAD
 Die bestätigten, tatsächlich angelegten R0-Blocker stehen mit GitHub-Nummern,
 Abhängigkeiten und Abarbeitungsreihenfolge in
 [`R0_BLOCKER_BACKLOG.md`](R0_BLOCKER_BACKLOG.md). Die nachfolgenden Einträge
 sind weiterhin allgemeine Vorschläge und keine vollständige Issue-Liste.
+=======
+Der historische Arbeitsvorschlag unten ist keine Aussage über den aktuellen
+Issue-Status. Die neue Abschlussbewertung, tatsächlich wiederverwendeten
+Issues, offenen Blockern sowie `CREATED`- und `NOT_CREATED`-Entwürfen sind verbindlich
+in [`R0_BLOCKER_BACKLOG.md`](R0_BLOCKER_BACKLOG.md) und
+[`R0_ISSUE_DRAFTS.md`](R0_ISSUE_DRAFTS.md) verlinkt.
+>>>>>>> refs/remotes/origin/main
 
 Die folgenden Einträge sind konkrete Vorschläge für GitHub-Issues, keine
 bereits angelegten Issues. **P0** blockiert das jeweilige Phasen-Exit-Gate;

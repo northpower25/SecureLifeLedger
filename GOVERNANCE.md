@@ -1,130 +1,321 @@
 # Governance
 
-## Projektstand und Zuständigkeiten
+## Geltungsbereich und Projektstand
 
-SecureLifeLedger ist ein leeres R0-Fundament. Es gibt derzeit keine
-beschlossenen Produktfunktionen, formelle Organisation oder festgelegten
-Wahl- und Abstimmungsverfahren. Maintainer, die Repository-Schreibrechte
-besitzen, betreuen Beiträge und treffen vorläufige Projektentscheidungen.
-Die jeweils aktuellen Zuständigkeiten ergeben sich aus den im Repository
-sichtbaren GitHub-Berechtigungen und Maintainerprofilen; diese Datei benennt
-keine einzelnen Personen.
+SecureLifeLedger ist ein leeres R0-Fundament. Dieses Dokument ist die
+verbindliche Prozessquelle für Verantwortung, Reviews, Entscheidungen,
+Freigaben und deren Widerruf. Es beschreibt keine bereits eingerichteten
+GitHub-Schutzregeln und stellt keine Sicherheitszertifizierung dar.
 
-## Entscheidungen
+Die hier beschriebenen Regeln gelten für alle künftigen RFCs, ADRs,
+Gate-Bewertungen, Entwicklungs- und Releasefreigaben. Technische Inhalte
+bleiben in ihren jeweiligen Dokumenten nachvollziehbar; Rollen und Statusregeln
+werden nicht an mehreren Stellen abweichend definiert.
 
-Änderungen sollen in Issues und Pull Requests mit Ziel, Alternativen,
-Abhängigkeiten und Risiken diskutiert werden. Maintainer dokumentieren
-wesentliche Entscheidungen und deren Begründung im einschlägigen Issue,
-Pull Request oder einer passenden Architekturdatei. Bei ungelösten
-Meinungsverschiedenheiten entscheiden die Maintainer nach Abwägung der
-nachvollziehbaren Argumente; dies ist kein formelles Abstimmungsrecht.
+## Aktuelles Rollenmodell
 
-Neue Produktanforderungen, Architekturgrundsätze und Lizenzentscheidungen
-benötigen eine explizite Maintainer-Entscheidung. Für die offene
-Lizenzentscheidung gilt zusätzlich
-[`docs/architecture/licensing.md`](docs/architecture/licensing.md).
+Für die aktuelle Entwicklungsphase arbeitet Daniel als einziger menschlicher
+Produktmanager und Maintainer mit GitHub Copilot als KI-Entwicklungsagent.
+Zusätzliche menschliche Reviewer sind ein Zielmodell, aber noch kein vorhandenes
+Team.
 
-## Review- und Branch-Schutzempfehlungen
+### Menschlicher Produktmanager / Maintainer
 
-Diese Empfehlungen beschreiben eine gewünschte GitHub-Konfiguration. Sie
-ändern keine Einstellungen. **Ein Repository-Administrator mit ausreichenden
-GitHub-Rechten muss sie in den Repository-Regeln bzw. Branch-Protection-
-Einstellungen einrichten und regelmäßig prüfen.** Contributors können diese
-Einstellungen nicht durch Dokumentation oder Pull-Request-Zusagen ersetzen.
+Daniel ist der menschliche Produktmanager und Maintainer. Er ist verantwortlich
+für Produktvision, Prioritäten, Umfang, finale Architektur- und
+Produktentscheidungen sowie die ausdrückliche Annahme oder Ablehnung von RFCs,
+ADRs, Pull Requests und Gates. Ihm obliegen außerdem die R0-/R1- und spätere
+Releasefreigabe, die Risikoakzeptanz innerhalb des dokumentierten Umfangs, die
+Repository-Administration soweit berechtigt sowie die Unterstützung bei
+manuellen und gerätebezogenen Tests.
 
-Für den Standardbranch wird empfohlen:
+### GitHub Copilot Coding Agent
 
-- Änderungen ausschließlich über Pull Requests einfließen zu lassen.
-- Mindestens ein zustimmendes Review einer anderen Person zu verlangen und
-  nach neuen Commits veraltete Freigaben zu verwerfen. Wo verfügbar, sollten
-  Autorinnen und Autoren eigene Änderungen nicht selbst freigeben.
-- Erforderliche Statusprüfungen nur dann einzutragen, wenn die zugehörigen
-  CI-Prüfungen tatsächlich eingerichtet sind. Die Namen der Checks müssen
-  exakt den von GitHub gemeldeten Statusnamen entsprechen. In R0 gibt es noch
-  keine festgelegten Pflichtprüfungen; keine Statusnamen erfinden oder als
-  vorhanden voraussetzen.
-- Den Merge bei fehlgeschlagenen oder ausstehenden Pflichtprüfungen sowie bei
-  ungelösten Review-Unterhaltungen zu verhindern, sofern diese GitHub-Optionen
-  verfügbar sind.
-- Force-Pushes und das Löschen des geschützten Standardbranchs zu verbieten.
-- Ausnahmen auf ausdrücklich berechtigte Administratoren zu begrenzen und
-  diese nicht als normalen Beitragsweg zu verwenden.
+Copilot erstellt technische Analysen, Vorschläge, Implementierungen,
+automatisierte Tests, Security-Analysen, Threat Models, Dokumentation, Mermaid-
+Diagramme, PR-Zusammenfassungen und Nachweise. Er benennt offene Risiken und
+Prüflücken.
 
-Vor einer Verschärfung müssen Maintainer sicherstellen, dass notwendige Checks
-verlässlich laufen und kein Check ohne Prüfungsergebnis als bestanden gilt.
-Unabhängig von der Konfiguration sollen Contributors keine Schutzregeln
-umgehen.
+Copilot ist kein unabhängiger menschlicher Reviewer und besitzt keine
+Freigabeautorität. Copilot darf weder RFCs noch ADRs als `Accepted` markieren,
+keine Gate-, Produktions- oder Sicherheitsfreigabe erteilen und keine Risiken
+für den menschlichen Maintainer akzeptieren. Mehrere KI-Durchläufe gelten
+niemals als unabhängige Prüfung.
 
-## Umgang mit Projektressourcen
+## Governance-Stufen
 
-Repository-Zugriffe und GitHub-Einstellungen verwalten die berechtigten
-Repository-Administratoren. Änderungen an Berechtigungen, Branch-Regeln oder
-GitHub-Sicherheitsfunktionen müssen nachvollziehbar und auf das erforderliche
-Maß beschränkt sein. Sicherheitsmeldungen werden gemäß [SECURITY.md](SECURITY.md)
-privat behandelt.
+### Stufe A: Aktuelle R&D-Phase
 
-## Vorläufiges Versions- und Releasekonzept
+Ein einzelner menschlicher Maintainer kann Entwicklungsentscheidungen treffen
+und normale Dokumentations- oder Entwicklungs-Pull-Requests nach erfolgreicher
+relevanter CI durch den menschlichen Merge abschließen. Dafür ist kein
+zusätzliches formales Sign-off-Dokument erforderlich.
+Synthetische Testdaten und nicht produktive Versuche sind in diesem Rahmen
+zulässig. Copilot bereitet Analyse und Nachweise vor, ist aber kein
+unabhängiger Reviewer. Risiken, nicht geprüfte Sicherheitsannahmen und
+fehlende unabhängige Prüfungen bleiben sichtbar.
 
-Dieses Konzept ist vorläufig; es begründet keine Zusage, dass oder wann ein
+Die Entwicklungsfreigabe erlaubt weder den Einsatz mit echten schützenswerten
+Daten noch eine Aussage über Produktions- oder Sicherheitsreife.
+
+### Stufe B: Spätere Community- und Produktivphase
+
+Der Übergang in Stufe B erfolgt ausschließlich durch eine ausdrückliche
+Maintainer-Entscheidung. Zusätzliche menschliche Maintainer und unabhängige
+Reviewer werden dann erst benannt und sind kein vorausgesetztes heutiges Team.
+Nur ein benannter Mensch kann eine unabhängige Prüfung erbringen.
+Sicherheitskritische Releases benötigen den im jeweiligen Releaseumfang
+festgelegten unabhängigen Review. Externe Security- sowie gegebenenfalls
+Lizenz- oder Rechtsprüfungen sind vor dem tatsächlich einschlägigen Gate
+verpflichtend.
+
+Fehlende unabhängige Reviewer dürfen nicht durch Copilot oder weitere
+KI-Agenten ersetzt werden. Fehlt eine erforderliche Prüfung, lautet der
+Freigabestatus `BLOCKED` oder `PENDING INDEPENDENT REVIEW`, niemals `PASS`.
+
+`BLOCKED` und `PENDING INDEPENDENT REVIEW` sind Freigabe- und Umsetzungsstatus,
+nicht zusätzliche RFC-/ADR-Status. Sie werden zusätzlich zum unverändert
+historischen Dokumentstatus geführt. Eine akzeptierte Entscheidung bleibt
+damit `Accepted`, während ihre Umsetzung oder Freigabe wegen eines neuen
+Befunds blockiert wird. Sobald eine neue akzeptierte Entscheidung vorliegt,
+wird die ältere Entscheidung wie unten beschrieben `Superseded`.
+
+## RFCs und ADRs
+
+Ein RFC untersucht ein bereichsübergreifendes Problem, Alternativen und deren
+Folgen. Eine ADR hält eine konkrete Architektur- oder Produktentscheidung fest.
+Kleine Entscheidungen mit lokalem, vollständig nachvollziehbarem Umfang dürfen
+direkt als ADR dokumentiert werden. Verbindliche Entscheidungen werden nicht
+nur in Gesprächen oder flüchtigen PR-Kommentaren getroffen.
+
+Neue RFCs und ADRs beginnen mit dem folgenden Statusmodell. Das ältere
+Vokabular in bereits vorhandenen Dokumenten wird über
+[`docs/adr/README.md`](docs/adr/README.md) in den Bestand überführt.
+
+| Status | Bedeutung |
+| --- | --- |
+| `Draft` | In Bearbeitung; unvollständig und nicht verbindlich |
+| `Proposed` | Vollständiger Vorschlag zur Prüfung |
+| `In Review` | Technische und fachliche Prüfung läuft |
+| `Accepted` | Vom menschlichen Maintainer ausdrücklich und nachweisbar angenommen |
+| `Rejected` | Mit Begründung abgelehnt |
+| `Superseded` | Durch eine später akzeptierte Entscheidung ersetzt |
+| `Withdrawn` | Zurückgezogen, ohne eine Ersatzentscheidung zu behaupten |
+
+### Statusübergänge
+
+Die folgende Prozessgrafik ist die verbindliche Dokumentation der
+Zustandsübergänge. Sie beschreibt den Governance-Prozess, nicht den Stand
+eines einzelnen RFCs oder einer ADR.
+
+```mermaid
+stateDiagram-v2
+  [*] --> Draft: Entwurf anlegen
+  Draft --> Proposed: vollständig und prüfbar
+  Draft --> Withdrawn: nicht weiterverfolgt
+  Proposed --> Draft: Überarbeitung nötig
+  Proposed --> InReview: Review angefordert
+  Proposed --> Withdrawn: zurückgezogen
+  InReview --> Draft: wesentliche Überarbeitung
+  InReview --> Accepted: menschliche Maintainer-Entscheidung
+  InReview --> Rejected: begründet abgelehnt
+  InReview --> Withdrawn: zurückgezogen
+  Accepted --> Superseded: Nachfolger akzeptiert
+  Rejected --> [*]
+  Withdrawn --> [*]
+  Superseded --> [*]
+```
+
+Nur ein menschlicher Maintainer darf `Accepted`, `Rejected` oder
+`Superseded` setzen. `Accepted` ersetzt weder eine benötigte unabhängige
+Sicherheitsprüfung noch eine Releasefreigabe. Ein abgelehntes oder
+zurückgezogenes Dokument wird nicht erneut geöffnet; ein neuer Vorschlag
+bekommt eine neue Identität. Eine akzeptierte Entscheidung bleibt historisch
+lesbar, auch nachdem sie abgelöst wurde.
+
+Vorhandene ADRs mit dem Status `Accepted`, die vor diesem Prozess entstanden
+sind, werden inhaltlich nicht rückwirkend umgeschrieben. Für eine neue
+wesentliche Architekturentscheidung ist eine versionierte ADR mit
+nachvollziehbarer menschlicher Entscheidung erforderlich. Ein dauerhafter,
+standbezogener PR-Kommentar des Maintainers kann diesen Nachweis enthalten;
+ein separates Sign-off-Dokument ist nicht zusätzlich erforderlich.
+
+## Entscheidungen und Nachweise
+
+Jede verbindliche Entscheidung verlinkt:
+
+- das Problem, den Umfang und die Alternativen;
+- technische Evidenz und ausgeführte Prüfungen;
+- bekannte Risiken, offene Fragen und Abhängigkeiten;
+- den erforderlichen Reviewumfang und, falls zutreffend, eine belastbare
+  Bewertung der Unabhängigkeit;
+- bei Annahme eine dauerhafte menschliche Entscheidung.
+
+Die Vorlage für ADRs, Phasen- und Releaseentscheidungen steht in
+[`docs/governance/decision-signoff-template.md`](docs/governance/decision-signoff-template.md).
+Der Nachweis muss die GitHub-Kennung des menschlichen Maintainers, Datum und
+geprüften Stand erkennen lassen. Für normale Entwicklungs-PRs genügt die
+Merge-Entscheidung des Maintainers; nur wesentliche Architektur-, Phasen- und
+Releaseentscheidungen benötigen einen darüber hinausgehenden dauerhaften
+Entscheidungsnachweis. Bestandene CI allein ist keine solche Entscheidung.
+R0-Gate-Entscheidungen verwenden zusätzlich die versionierte
+[`R0-Maintainer-Sign-off-Vorlage`](docs/governance/r0-maintainer-signoff-template.md).
+Der Sign-off muss Name oder GitHub-Kennung des menschlichen Maintainers, Datum,
+Entscheidung, geprüften Stand und gegebenenfalls akzeptierte Restrisiken
+enthalten. Ein Link ausschließlich auf erfolgreich bestandene CI ist kein
+Sign-off. Bestehende Dateien werden nur durch einen Commit oder dokumentierten
+Merge auf den konkreten Stand verbindlich gemacht.
+
+`CONDITIONAL` ist ein möglicher menschlicher Entscheidungsstatus, jedoch keine
+automatische Erfüllung eines Gates. Die Gate-Bewertung bleibt davon getrennt
+und darf erst nach Erfüllung sämtlicher Anforderungen `PASS` lauten. Die
+evidenzbasierte G0-03-Prüfung und das Konformitätsmodell stehen in
+[`docs/governance/g0-03-verification.md`](docs/governance/g0-03-verification.md).
+
+## Reviewumfang und Freigabearten
+
+| Änderungsart | Mindestnachweis | Unabhängige Prüfung |
+| --- | --- | --- |
+| Normale Dokumentation oder lokale Entwicklungsarbeit ohne Sicherheits- oder Rechtefreigabe | Relevante erfolgreiche CI und menschlicher PR-Merge | Nein |
+| Wesentliche Architekturentscheidung | Versionierte ADR, technische Evidenz und ausdrückliche menschliche Entscheidung, etwa in einem PR-Kommentar | Nur wenn ein konkretes Sicherheits- oder Release-Gate dies verlangt |
+| Sicherheitskritische Implementierung oder Kandidat für reale Nutzung | Negativ-/Missbrauchstests, Bedrohungsanalyse und definierte Befundbehandlung | Vor dem einschlägigen Security-/Release-Gate; davor offen als `PENDING INDEPENDENT REVIEW` führen |
+| Rechts-, Lizenz- oder Legacy-Rechteentscheidung | Versionierter Entscheidungsnachweis und qualifizierte Prüfung | Ja; die qualifizierte Rechtsprüfung aus [Issue #21](https://github.com/northpower25/SecureLifeLedger/issues/21) bleibt `REQUIRED – PENDING` |
+| R0- oder R1-Phasenentscheidung | Erfüllte bzw. bewusst begrenzte Exit-Gates und eine einzige ausdrückliche Maintainer-Entscheidung je Phase | Nur für die im jeweiligen Gate tatsächlich geforderten Gegenstände |
+| Öffentlicher Security- oder Produktivrelease | Releaseumfang, CI, behobene Blocker und dokumentierte Restrisiken | Im vordefinierten Release-Gate |
+
+Nicht einschlägige Reviews werden nicht prophylaktisch als fehlend behandelt.
+Wo eine unabhängige Prüfung tatsächlich erforderlich, aber noch nicht benannt
+oder verfügbar ist, bleibt nur der betroffene Gate- oder Releaseumfang
+`BLOCKED` bzw. `PENDING INDEPENDENT REVIEW`. Ihre Erbringung darf nicht durch
+Copilot oder weitere KI-Durchläufe vorgetäuscht oder ersetzt werden.
+
+## Widerspruch, Widerruf und Eskalation
+
+1. **Widerspruch:** Ein Einwand wird im zugehörigen Issue, RFC, ADR oder PR
+   mit Bezug auf Evidenz, Risiko und gewünschte Folge dokumentiert. Das
+   Dokument bleibt in `In Review`, bis der menschliche Maintainer entschieden
+   hat.
+2. **Neue Erkenntnisse oder Regression:** Bei einem Befund wird der betroffene
+   Freigabe- und Umsetzungsstatus auf `BLOCKED` gesetzt; die Entscheidung
+   bleibt zusätzlich in ihrer bisherigen Historie dokumentiert. Eine neue
+   Entscheidung bleibt offen. Tests werden gegen den konkreten Stand erneut
+   ausgeführt und verlinkt.
+3. **Widerruf:** Eine akzeptierte Entscheidung wird nicht gelöscht. Eine neue
+   ADR oder ein neuer RFC benennt die abgelöste Identität, die neuen Gründe und
+   Folgen. Nach der Annahme wird die alte Entscheidung `Superseded`.
+4. **Interessen-/Unabhängigkeitskonflikt:** Betroffene Reviewer legen die
+   Beziehung offen, ziehen sich zurück und benennen eine unabhängige Prüfung.
+   Ist keine möglich, wird dies als Blocker dokumentiert; Copilot ersetzt den
+   fehlenden Menschen nicht.
+5. **Sicherheitsvorfall oder dringende Sperrmaßnahme:** Betroffene Arbeit,
+   Freigabe oder Verteilung wird sofort gestoppt. Details bleiben gemäß
+   [SECURITY.md](SECURITY.md) privat. Die Wiederaufnahme setzt eine
+   dokumentierte Neubewertung und die im Matrixumfang erforderliche menschliche
+   Entscheidung voraus.
+
+Kritische Befunde blockieren Implementierung und Freigabe. Bereits
+veröffentlichte Entscheidungen und Versionen bleiben historisch nachvollziehbar.
+
+## Pull Requests und Entwicklungsfreigaben
+
+Änderungen fließen über kleine, thematisch zusammenhängende Pull Requests ein.
+Ein PR benennt Ziel, Risiken, Prüfungen, erforderlichen Entscheidungsstand und
+offene Punkte. Der Maintainer verwendet
+[`/.github/R0_PR_REVIEW_CHECKLIST.md`](.github/R0_PR_REVIEW_CHECKLIST.md),
+soweit der Gegenstand R0 betrifft.
+
+Für normale PRs genügt die bestandene relevante CI zusammen mit dem Merge durch
+Daniel; dafür sind weder eine zweite Person noch ein Sign-off-Formular
+erforderlich. Ein erfolgreicher PR, bestandene CI oder das Schließen eines
+Issues ist keine Phasen- oder Releasefreigabe. G0-03 kann nach menschlichem
+Review und Merge als erfüllt dokumentiert werden. R0 und R1 benötigen jeweils
+eine einzige ausdrückliche Maintainer-Phasenentscheidung. Einzelne
+Teilnachweise und PR-Merges sind keine wiederholten Einzelunterschriften. R0
+bleibt bis zur Erfüllung aller Exit-Gates blockiert, und R1 beginnt nicht
+automatisch.
+
+## GitHub-Branch-Protection und Rulesets
+
+Die GitHub-Branchauflistung meldete am 2026-12-30 für `main` den Wert
+`protected: false`. Der lesende Workflow-Abruf bestätigte aktive Workflows für
+Repository-Validierung, Secret-Scan und isolierte Legacy-Regression; das
+belegt nicht, dass diese als Pflichtchecks in einem Ruleset oder einer
+Branch-Protection-Regel konfiguriert sind. Die detaillierten Rulesets,
+Pflichtprüfungen, Review-Anforderungen und Administratorausnahmen waren mit
+den verfügbaren lesenden Rechten nicht nachprüfbar und bleiben `UNKNOWN`.
+
+Vor einer Verschärfung prüft ein berechtigter Repository-Administrator manuell:
+
+1. Settings → Rules → Rulesets für Regeln mit Ziel `main` und deren Priorität;
+2. erforderliche Pull Requests, Reviews, Merge-Methoden und das Verwerfen
+   veralteter Freigaben;
+3. tatsächlich eingerichtete, eindeutig benannte Pflichtprüfungen;
+4. Blockade bei fehlgeschlagenen Checks oder ungelösten Review-Unterhaltungen;
+5. Schutz vor Force-Push und Löschung;
+6. bewusst gesetzte Administratorausnahmen und ihre Dokumentation.
+
+Das praktische Zielmodell für die Solo-Maintainer-Phase ist: Änderungen nach
+Möglichkeit über Pull Requests, erfolgreiche für den Gegenstand relevante
+Pflichtchecks und anschließend der menschliche Merge durch Daniel. Da Daniel
+einziger menschlicher Maintainer ist, darf die Konfiguration nicht zusätzlich
+eine fremde Approval-Instanz verlangen. Das fordert nicht, vorhandene Regeln
+zu umgehen; bewusst unbekannte oder technisch nicht verifizierbare Regeln
+bleiben sichtbar `UNKNOWN`, bis ein Berechtigter sie geprüft hat.
+
+Bis zur manuellen Prüfung dürfen weder Branch-Protection noch Rulesets als
+wirksam behauptet werden. Contributors umgehen keine vorhandenen Regeln.
+Schutzregelbefunde verwenden ausschließlich `ACTIVE_VERIFIED`,
+`RECOMMENDED_NOT_CONFIGURED`, `NOT_VERIFIABLE` oder `BLOCKED`; ein erreichter
+Workflow oder eine Codeowners-Datei beweist keine Pflichtregel. Einfachheitshalber
+soll die normale Entwicklung weiterhin über Pull Requests erfolgen.
+
+## Versions- und Releasekonzept
+
+Das Konzept ist vorläufig; es begründet keine Zusage, dass oder wann ein
 Release erscheint. Solange das Projekt vor Version 1.0 ist, ist das
 vorgesehene Schema `0.MINOR.PATCH` (zum Beispiel `0.1.0`). Änderungen an
-öffentlichen Schnittstellen oder Datenformaten können innerhalb der
-0.x-Reihe inkompatibel sein und müssen in den Release-Notizen ausdrücklich
-benannt werden. Patch-Releases (`0.MINOR.PATCH+1`) sind für
-Fehlerkorrekturen ohne beabsichtigte inkompatible Änderung vorgesehen; auch
-dort sind tatsächlich festgestellte Abweichungen zu dokumentieren. Vor einer
-stabilen Version 1.0 sind Kompatibilitätszusagen immer auf die für die
-betroffene Version ausdrücklich dokumentierten Schnittstellen und Formate
-beschränkt. Version 1.0 erfordert einen gesonderten Maintainer-Beschluss mit
-definierten Stabilitätszusagen.
+öffentlichen Schnittstellen oder Datenformaten können innerhalb der 0.x-Reihe
+inkompatibel sein und müssen in den Release-Notizen ausdrücklich benannt
+werden. Patch-Releases sind für Fehlerkorrekturen ohne beabsichtigte
+inkompatible Änderung vorgesehen; tatsächliche Abweichungen sind zu
+dokumentieren. Version 1.0 erfordert einen gesonderten Maintainer-Beschluss
+mit definierten Stabilitätszusagen.
 
-Für jeden Release müssen Release-Notizen mindestens enthalten:
+Release-Notizen enthalten mindestens:
 
-- unterstützte Windows-Versionen und die verwendete Testbasis;
-- unterstützte Datenformate, Migrations- und Upgradepfade sowie bekannte
-  Einschränkungen;
-- den Kompatibilitätsstatus öffentlicher Schnittstellen und – sobald
-  vorhanden – des Plugin-SDK;
-- enthaltene Änderungen, bekannte Probleme und relevante Sicherheits- sowie
-  Lizenzhinweise.
+- unterstützte Windows-Versionen und die Testbasis;
+- unterstützte Datenformate, Migrations-/Upgradepfade und bekannte Grenzen;
+- Kompatibilitätsstatus öffentlicher Schnittstellen und des gegebenenfalls
+  vorhandenen Plugin-SDK;
+- Änderungen, bekannte Probleme sowie Sicherheits- und Lizenzhinweise.
 
-Ein Release-Tag verwendet das Präfix `v` und die Versionsnummer, etwa
-`v0.1.0`. Tags werden nur nach Freigabe als unveränderliche,
-annotierte Git-Tags auf den geprüften Commit gesetzt; veröffentlichte Tags
-werden weder verschoben noch wiederverwendet. Vorabversionen können als
-`v0.MINOR.PATCH-rc.N` markiert werden und sind ausdrücklich keine stabilen
+Ein Release-Tag verwendet `v` und eine Versionsnummer, etwa `v0.1.0`. Tags
+werden erst nach Freigabe als unveränderliche, annotierte Git-Tags auf den
+geprüften Commit gesetzt. Vorabversionen sind ausdrücklich keine stabilen
 Releases.
 
 Vor einer öffentlichen Freigabe müssen alle folgenden Gates erfüllt sein:
 
-1. **Freigabe:** Maintainer prüfen Umfang und Release-Notizen und dokumentieren
-   die ausdrückliche Freigabe des konkreten Kandidaten.
-2. **Tests und Build:** Die für den Umfang festgelegten automatisierten
-   Prüfungen bestehen; ein sauberer Checkout und der unterstützte
-   Windows-Build sind geprüft. Regressions- und Migrationstests müssen
-   relevante Daten- und Upgradepfade abdecken. Fehlende oder nicht
-   eingerichtete Checks dürfen nicht als bestanden dargestellt werden.
-3. **Sicherheit:** Ein Release-bezogenes Sicherheitsreview ist dokumentiert;
-   Befunde sind bewertet. Blockierende Befunde müssen vor Freigabe behoben
-   sein. Nicht blockierende Restrisiken müssen ausdrücklich dokumentiert und
-   durch Maintainer akzeptiert sein. Dies legt keine Reaktionsfrist für
-   eingehende Meldungen fest.
-4. **Lizenzierung:** Die Projektlizenz ist ausdrücklich beschlossen; Rechte
-   und Lizenzhinweise für enthaltenen Legacy-Code und Drittkomponenten sind
-   geprüft, und erforderliche Lizenztexte sowie Hinweise liegen bei. Bei
-   ungeklärten Rechten wird der betroffene Inhalt ausgeschlossen oder die
-   Freigabe gestoppt.
+1. **Freigabe:** Der Maintainer prüft Umfang und Release-Notizen und
+   dokumentiert die Freigabe des konkreten Kandidaten.
+2. **Tests und Build:** Die festgelegten Prüfungen bestehen. Fehlende Checks
+   gelten nicht als bestanden.
+3. **Sicherheit:** Der nötige Review ist dokumentiert, blockierende Befunde
+   behoben und Restrisiken ausdrücklich bewertet. Bei Stufe B ist die
+   unabhängige Prüfung Teil dieses Gates.
+4. **Lizenzierung:** Die Projektlizenz sowie Rechte- und Lizenzhinweise für
+   Legacy- und Drittkomponenten sind geprüft. Ungeklärte Rechte stoppen die
+   Freigabe des betroffenen Inhalts.
 
-Das Setzen eines Tags oder das Erstellen eines Releases löst nach diesem
-Konzept **kein automatisches Deployment** aus. Eine Veröffentlichung oder
-Verteilung erfordert einen separaten, ausdrücklichen Maintainer-Schritt und
-eine dokumentierte Prüfung des tatsächlich bereitzustellenden Artefakts.
-Dieses Konzept richtet keine GitHub-Actions- oder Deployment-Einstellungen
-ein.
+Das Setzen eines Tags oder das Erstellen eines Releases löst kein
+automatisches Deployment aus. Veröffentlichung und Verteilung benötigen einen
+separaten, dokumentierten Maintainer-Schritt.
 
 ## Überarbeitung
 
-Mit wachsender Mitwirkung sollen Maintainer prüfen, ob ein transparenteres
-Entscheidungsmodell, dokumentierte Rollen, Vertretung und ein Verfahren für
-Interessenkonflikte erforderlich sind. Eine solche Änderung wird öffentlich
-diskutiert und mit ihrer Begründung dokumentiert.
+Der menschliche Maintainer überprüft diese Regeln bei einer Änderung des
+Rollenmodells, vor Stufe B, vor dem ersten Produktionsrelease und nach
+wesentlichen Governance- oder Sicherheitsvorfällen. Änderungen an diesen
+Regeln werden wie andere wesentliche Governance-Entscheidungen vorgeschlagen
+und durch die menschliche Merge- oder dokumentierte Entscheidungsfreigabe
+angenommen.

@@ -21,6 +21,31 @@
 - Schreibe Dokumentation und Benutzeroberflächen standardmäßig auf Deutsch.
   Denke bei sichtbaren Texten und Datenformaten an Internationalisierung.
 
+## Freigabegrenzen für Copilot
+
+- Governance-Rollen, RFC-/ADR-Status und die verbindlichen Übergänge sind in
+  [`GOVERNANCE.md`](../GOVERNANCE.md) definiert.
+- Für normale Dokumentations- und Entwicklungs-PRs genügen relevante
+  erfolgreiche CI und der menschliche PR-Merge; kein zusätzliches formales
+  Sign-off ausarbeiten.
+- Wesentliche Architekturentscheidungen erhalten eine versionierte ADR und
+  eine nachvollziehbare menschliche Maintainer-Entscheidung, beispielsweise
+  als dauerhafter PR-Kommentar.
+- Copilot erstellt Vorschläge, Evidenz, Tests, Dokumentation und Review-
+  Zusammenfassungen. Er ist kein unabhängiger menschlicher Reviewer.
+- Copilot setzt keine RFC oder ADR auf `Accepted`, `Rejected` oder
+  `Superseded`, erteilt kein Gate-, Produktions- oder Security-Sign-off und
+  akzeptiert keine Risiken für den menschlichen Maintainer.
+- Unabhängige Prüfungen sind nur an tatsächlich einschlägigen Sicherheits-,
+  Release- oder Rechts-Gates zu verlangen. Fehlen sie dort, sind sie als
+  `BLOCKED` oder `PENDING INDEPENDENT REVIEW` auszuweisen; mehrere
+  KI-Durchläufe sind kein Ersatz.
+- Die qualifizierte Rechtsprüfung aus Issue #21 bleibt verpflichtend. R0 und R1
+  benötigen jeweils genau eine ausdrückliche Maintainer-Phasenentscheidung;
+  keine wiederholten Einzelunterschriften erzeugen.
+- Bestandene CI oder ein eigener Copilot-PR-Self-Check begründen keine
+  Architektur-, Release- oder Sicherheitsfreigabe.
+
 ## Architecture Diagrams and Mermaid Documentation Standard
 
 - Prüfe bei neuen oder wesentlich geänderten technischen Dokumenten, ob eine
