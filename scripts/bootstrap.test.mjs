@@ -169,6 +169,44 @@ assert "wrong_key" in smoke
   assert.equal(result.status, 0, result.stderr);
 });
 
+test("Identity-Matrix bindet alle Pflichtfälle und erzeugt reproduzierbare Zustände", () => {
+  const script = `
+import tempfile
+import sys
+from pathlib import Path
+sys.path.insert(0, ${JSON.stringify(join(repository, "scripts"))})
+import legacy_bootstrap as legacy
+manifest = legacy.load_identity_manifest()
+assert manifest["legacy_commit"] == "5b703d54cab68a9f6ce818089e83441fe1c48a2e"
+assert len(manifest["cases"]) == 17
+assert len(manifest["pytest_selections"]) > 10
+with tempfile.TemporaryDirectory() as directory:
+    junit = Path(directory) / "tests.xml"
+    junit.write_text("""
+<testsuites>
+  <testsuite name="pytest">
+    <testcase classname="tests.test_identity_store"
+              name="test_totp_state_is_independent_and_replay_protected"/>
+    <testcase classname="tests.test_windows_key_wrapper"
+              name="test_windows_wrapper_roundtrip_and_context_integrity">
+      <skipped message="Requires Windows DPAPI"/>
+    </testcase>
+  </testsuite>
+</testsuites>
+""", encoding="utf-8")
+    report = legacy.identity_matrix_report(
+        manifest, junit, "linux", manifest["legacy_commit"]
+    )
+by_id = {case["id"]: case for case in report["cases"]}
+assert by_id["TOTP-001"]["status"] == "PASS"
+assert by_id["DPAPI-001"]["status"] == "SKIP"
+assert by_id["AUTH-004"]["status"] == "NOT_IMPLEMENTED"
+assert by_id["HELLO-001"]["status"] == "NOT_RUN"
+`;
+  const result = spawnSync(python, ["-c", script], { encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr);
+});
+
 test("fehlender Windows-DLL-Ladepfad beendet den Funktionsnachweis", () => {
   const script = `
 import subprocess

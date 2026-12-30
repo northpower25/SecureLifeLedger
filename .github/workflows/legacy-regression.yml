@@ -6,6 +6,9 @@ on:
       - "toolchain.json"
       - "scripts/legacy_bootstrap.py"
       - "scripts/preflight.py"
+      - "docs/testing/identity-regression-manifest.json"
+      - "docs/testing/IDENTITY_TEST_MATRIX.md"
+      - "docs/testing/IDENTITY_MANUAL_EVIDENCE_TEMPLATE.md"
       - ".github/workflows/legacy-regression.yml"
       - "docs/testing/LEGACY_TEST_ENVIRONMENT.md"
   push:
@@ -15,6 +18,9 @@ on:
       - "toolchain.json"
       - "scripts/legacy_bootstrap.py"
       - "scripts/preflight.py"
+      - "docs/testing/identity-regression-manifest.json"
+      - "docs/testing/IDENTITY_TEST_MATRIX.md"
+      - "docs/testing/IDENTITY_MANUAL_EVIDENCE_TEMPLATE.md"
       - ".github/workflows/legacy-regression.yml"
       - "docs/testing/LEGACY_TEST_ENVIRONMENT.md"
   workflow_dispatch:
@@ -67,6 +73,7 @@ jobs:
           path: |
             .bootstrap/legacy/legacy-summary.json
             .bootstrap/legacy/legacy-tests.xml
+            .bootstrap/legacy/identity-regression.json
             .bootstrap/legacy/source/LifeLedger-*/.bootstrap-sqlcipher/build-inventory.json
 
   windows:
@@ -103,5 +110,6 @@ jobs:
           path: |
             .bootstrap/legacy/legacy-summary.json
             .bootstrap/legacy/legacy-tests.xml
+            .bootstrap/legacy/identity-regression.json
             ${{ runner.temp }}/lifeledger-sqlcipher/build-inventory.json
             ${{ runner.temp }}/lifeledger-windows-toolchain-diagnostic.json
