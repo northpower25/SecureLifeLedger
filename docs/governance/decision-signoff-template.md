@@ -65,15 +65,11 @@ der unten aufgeführten menschlichen Entscheidung gesetzt werden.
 - **Dauerhafter Nachweis:**
 
 Copilot oder ein anderer KI-Agent darf diesen Abschnitt nicht für den
-<<<<<<< HEAD
-menschlichen Maintainer ausfüllen. Für R0 und R1 wird jeweils genau eine
-ausdrückliche Phasenentscheidung erfasst, nicht je Teilnachweis eine weitere
-Unterschrift.
-=======
-menschlichen Maintainer ausfüllen oder unterzeichnen.
+menschlichen Maintainer ausfüllen oder unterzeichnen. Für R0 und R1 wird
+jeweils genau eine ausdrückliche Phasenentscheidung erfasst, nicht je
+Teilnachweis eine weitere Unterschrift.
 
 Eine bedingte Entscheidung ist kein automatisches Gate-`PASS`. Für R0-Gate-
 Entscheidungen ist zusätzlich die
 [`R0-Maintainer-Sign-off-Vorlage`](r0-maintainer-signoff-template.md) zu
 verwenden.
->>>>>>> origin/main

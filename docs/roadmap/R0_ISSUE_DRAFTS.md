@@ -2,19 +2,22 @@
 
 ## Status und Berechtigung
 
-Der Entwurf `R0-G0-03-01` ist als dedupliziertes
-[#22](https://github.com/northpower25/SecureLifeLedger/issues/22) angelegt.
-Die übrigen hier aufgeführten neuen Entwürfe haben weiterhin den Status
-`NOT_CREATED`.
+**Die R0-Entwürfe sind realen GitHub-Issues zugeordnet. Die vier
+R1-Voraussetzungen bleiben `NOT_CREATED`.**
 Die vorhandenen offenen und geschlossenen Issues sowie die PRs #6, #11, #12,
-#13, #15, #16 und #18 wurden auf Duplikate geprüft. Historische Issues #7–#10
+#13, #15, #16, #18, #23 und #24 wurden auf Duplikate geprüft. Historische Issues #7–#10
 decken die ursprünglichen Arbeitspakete ab, sind aber geschlossen, obwohl
 jeweils ein verbindlicher Nachweis oder eine menschliche Entscheidung fehlt.
 
-Die in diesem Lauf verfügbare GitHub-Schnittstelle stellte nur Lesezugriff auf
-Issues bereit. Es wurde keine Berechtigung umgangen und keine Issue-Nummer
-erfunden. Zum tatsächlichen Anlegen sind Repository- oder Organisationsrechte
-mit **`Issues: write`** erforderlich. Nach dem Anlegen sind Nummer und URL im
+Die tatsächlichen Folge-Issues [#20](https://github.com/northpower25/SecureLifeLedger/issues/20),
+[#21](https://github.com/northpower25/SecureLifeLedger/issues/21) und
+[#22](https://github.com/northpower25/SecureLifeLedger/issues/22) wurden anhand
+von Titel, Scope und Evidenz gegengeprüft. Issue #20 ersetzt den Windows-Entwurf;
+#21 fasst die eng gekoppelten G0-04/G0-05-Entwürfe zusammen; #22 ersetzt den
+Governance-Entwurf. Für die R1-Entwürfe war in der verfügbaren GitHub-
+Schnittstelle keine Issue-Mutationsoperation vorhanden. Daher wurde keine
+Rechteprüfung umgangen und keine Nummer erfunden. Zum Anlegen ist
+**`Issues: write`** erforderlich. Nach erfolgreichem Anlegen sind Nummer und URL im
 [`R0_BLOCKER_BACKLOG.md`](R0_BLOCKER_BACKLOG.md) und
 [`R0_EXIT_GATE_REPORT.md`](R0_EXIT_GATE_REPORT.md) einzutragen.
 
@@ -22,9 +25,7 @@ mit **`Issues: write`** erforderlich. Nach dem Anlegen sind Nummer und URL im
 
 ## `R0-G0-03-01` — [R0][G0-03][P0] Governance-Review und wirksame Repository-Regeln nachweisen
 
-**Status:** als dedupliziertes Folge-Issue
-[#22](https://github.com/northpower25/SecureLifeLedger/issues/22) angelegt;
-`IN PROGRESS`
+**Status:** [#22](https://github.com/northpower25/SecureLifeLedger/issues/22), `IN PROGRESS`
 **Klassifikation:** `R0_BLOCKER`
 
 ### Problem und tatsächlicher Befund
@@ -82,7 +83,8 @@ R0-Gate-Bericht, Abschluss-PR #18, PR #11 und Issue #7.
 
 ## `R0-G0-04-01` — [R0][G0-04][P0] Bedingte Lizenzstrategie qualifiziert rechtlich prüfen
 
-**Status:** `NOT_CREATED`
+**Status:** `CREATED` im gemeinsamen Rechtsprüfungs-Issue
+[#21](https://github.com/northpower25/SecureLifeLedger/issues/21)
 **Klassifikation:** `R0_BLOCKER`
 
 ### Problem und tatsächlicher Befund
@@ -134,7 +136,8 @@ Gate G0-04, `G0-04-LIC-001-v1`, Abschluss-PR #18, PR #15 und Issue #9.
 
 ## `R0-G0-04-02` — [R0][G0-04][P0] Lizenz, SPDX und Notices nach Rechtsprüfung implementieren
 
-**Status:** `NOT_CREATED`
+**Status:** `CREATED` im gemeinsamen Rechtsprüfungs-Issue
+[#21](https://github.com/northpower25/SecureLifeLedger/issues/21)
 **Klassifikation:** `R0_BLOCKER`
 
 ### Problem und tatsächlicher Befund
@@ -185,7 +188,8 @@ bestätigt Scope und PR; die Rechtsprüfung übernimmt die Stelle aus
 
 ## `R0-G0-05-01` — [R0][G0-05][P0] Legacy-Rechtekette und Contributor-Provenienz abschließen
 
-**Status:** `NOT_CREATED`
+**Status:** `CREATED` im gemeinsamen Rechtsprüfungs-Issue
+[#21](https://github.com/northpower25/SecureLifeLedger/issues/21)
 **Klassifikation:** `R0_BLOCKER`
 
 ### Problem und tatsächlicher Befund
@@ -262,27 +266,27 @@ Mensch-/Windows-Nachweis für die spätere R0-Entscheidung fehlt; historische
 
 ### Auswirkung
 
-G0-08 bleibt `PARTIAL`; ohne abgeschlossenes Windows-Ergebnis ist der
+G0-08 bleibt `BLOCKED`; ohne abgeschlossene Windows- und Linux-Ergebnisse auf
+demselben Commit ist der
 Gate-Nachweis nicht vollständig.
 
 ### Diagnose und aktueller Stand
 
-Der fehlgeschlagene Hauptlauf zeigt, dass Build, CPython-ABI, Binding-Hash,
-Inventar und gepinnte OpenSSL-DLL bereits erfolgreich geprüft wurden. Der
-anschließende Funktionsnachweis importierte `sqlcipher3.dbapi2` jedoch direkt
-und umging damit `lifeledger.sqlcipher_driver`, der unter Windows die genau
-konfigurierte DLL mit `os.add_dll_directory` registriert. PR #24 stellt den
-Smoke-Test auf diesen isolierten Loader um und ergänzt eine Falschschlüssel-
-sowie Standard-`sqlite3`-Prüfung. Windows- und Linux-CI sowie der
-Maintainer-Sign-off bleiben bis zum Abschluss-Commit offen.
+Der fehlgeschlagene Hauptlauf zeigte, dass Build, CPython-ABI, Binding-Hash,
+Inventar und gepinnte OpenSSL-DLL erfolgreich geprüft wurden. Der anschließende
+Funktionsnachweis importierte `sqlcipher3.dbapi2` direkt und umging damit
+`lifeledger.sqlcipher_driver`, der unter Windows die konfigurierte DLL mit
+`os.add_dll_directory` registriert. PR #24 stellt den Smoke-Test auf diesen
+isolierten Loader um und ergänzt eine Falschschlüssel- sowie
+Standard-`sqlite3`-Prüfung. Windows- und Linux-CI bleiben bis zum
+Abschluss-Commit offen.
 
 ### Lösungsschritte
 
-1. Die native DLL-Abhängigkeit des Windows-SQLCipher-Bindings bestimmen.
-2. Den Windows-Bootstrap korrigieren und Ergebnis, Artefakte, Skips sowie Dauer
-   reproduzierbar nachweisen.
-3. Prüfungen am konkreten Abschluss-Commit erneut ausführen.
-4. Windows-Hardware-/Hello-Grenzen separat belassen und G0-08 als Nachweis
+1. Windows- und Linux-Läufe mit dem korrigierten Smoke-Test auf demselben
+   Commit ausführen und Ergebnis, Artefakte, Skips sowie Dauer nachweisen.
+2. Prüfungen am konkreten Abschluss-Commit erneut ausführen.
+3. Windows-Hardware-/Hello-Grenzen separat belassen und G0-08 als Nachweis
    für die einzige R0-Phasenentscheidung schließen oder blockieren.
 
 ### Verantwortung

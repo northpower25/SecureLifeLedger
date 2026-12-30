@@ -2,7 +2,7 @@
 
 Der historische Arbeitsvorschlag unten ist keine Aussage über den aktuellen
 Issue-Status. Die neue Abschlussbewertung, tatsächlich wiederverwendeten
-Issues, offenen Blocker und Entwürfe mit `NOT_CREATED`-Status sind verbindlich
+Issues, offenen Blockern sowie `CREATED`- und `NOT_CREATED`-Entwürfen sind verbindlich
 in [`R0_BLOCKER_BACKLOG.md`](R0_BLOCKER_BACKLOG.md) und
 [`R0_ISSUE_DRAFTS.md`](R0_ISSUE_DRAFTS.md) verlinkt.
 

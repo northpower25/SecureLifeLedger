@@ -60,18 +60,13 @@ Prüfgrundlage:
 - **Benötigte unabhängige Rechtsprüfung und Nachweis:**
 - **Benötigte unabhängige Security-Prüfung und Nachweis:**
 - **Bedingungen für spätere Migration:**
-- **Bezug zu Issue #7:**
-- **Eingaben für Issue #9:**
-<<<<<<< HEAD
-- **Dauerhafter Entscheidungsnachweis:**
-=======
 - **Qualifizierte Rechtsprüfung:** <!-- Prüfstelle, Unabhängigkeit, Datum, Scope -->
 - **Freigegebene Distributionen:** <!-- einzeln; Default: keine -->
 - **Bedingt freigegebene Kandidaten und Bedingungen:**
 - **Quarantänisierte oder ausgeschlossene Kandidaten mit Grund:**
 - **Erforderliche Copyright-, Notice-, Source- und Patentmaßnahmen:**
-- **Dauerhafter Sign-off-Nachweis:**
->>>>>>> origin/main
+- **Bezug zum aktuellen Issue #21; historische Issues #8/#9:**
+- **Dauerhafter Entscheidungsnachweis:**
 
 ## Mindestvalidierung vor `PASS`
 

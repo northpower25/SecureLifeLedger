@@ -12,9 +12,10 @@ Backlog-Einträge sind Vorschläge für Issues, nicht bereits angelegte Issues.
 Der Abschlussaudit zum aktuellen Stand bewertet R0 als `R0 BLOCKED`. Verbindliche
 Gate-Evidenz und offene Nachweise stehen im
 [R0-Exit-Gate-Bericht](R0_EXIT_GATE_REPORT.md), die priorisierte Abarbeitung im
-[R0-Blocker-Backlog](R0_BLOCKER_BACKLOG.md) und die noch anzulegenden
-vollständigen GitHub-Issue-Entwürfe in
-[`R0_ISSUE_DRAFTS.md`](R0_ISSUE_DRAFTS.md). R1 ist bis zur einen ausdrücklichen R0-Phasenentscheidung nicht gestartet;
+[R0-Blocker-Backlog](R0_BLOCKER_BACKLOG.md) und die real zugeordneten sowie
+weiterhin nicht angelegten vollständigen GitHub-Issue-Entwürfe in
+[`R0_ISSUE_DRAFTS.md`](R0_ISSUE_DRAFTS.md). R1 ist bis zur ausdrücklichen
+R0-Phasenentscheidung nicht gestartet;
 Details stehen im
 [R1-Ausführungsplan](R1_EXECUTION_PLAN.md).
 

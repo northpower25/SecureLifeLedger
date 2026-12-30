@@ -153,15 +153,11 @@ Jede verbindliche Entscheidung verlinkt:
 
 Die Vorlage für ADRs, Phasen- und Releaseentscheidungen steht in
 [`docs/governance/decision-signoff-template.md`](docs/governance/decision-signoff-template.md).
-<<<<<<< HEAD
 Der Nachweis muss die GitHub-Kennung des menschlichen Maintainers, Datum und
 geprüften Stand erkennen lassen. Für normale Entwicklungs-PRs genügt die
 Merge-Entscheidung des Maintainers; nur wesentliche Architektur-, Phasen- und
 Releaseentscheidungen benötigen einen darüber hinausgehenden dauerhaften
 Entscheidungsnachweis. Bestandene CI allein ist keine solche Entscheidung.
-
-## Risikobasierte Review-Matrix
-=======
 R0-Gate-Entscheidungen verwenden zusätzlich die versionierte
 [`R0-Maintainer-Sign-off-Vorlage`](docs/governance/r0-maintainer-signoff-template.md).
 Der Sign-off muss Name oder GitHub-Kennung des menschlichen Maintainers, Datum,
@@ -177,7 +173,6 @@ evidenzbasierte G0-03-Prüfung und das Konformitätsmodell stehen in
 [`docs/governance/g0-03-verification.md`](docs/governance/g0-03-verification.md).
 
 ## Reviewumfang und Freigabearten
->>>>>>> origin/main
 
 | Änderungsart | Mindestnachweis | Unabhängige Prüfung |
 | --- | --- | --- |
