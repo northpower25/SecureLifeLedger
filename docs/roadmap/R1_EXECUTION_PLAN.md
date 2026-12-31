@@ -7,6 +7,12 @@ R1-Testfreigabe, Legacy-Migrationsfreigabe und Produktiv-/Distributionsfreigabe.
 Die technische R0-Basis ist vorbereitet, aber Daniel muss R0 und anschließend
 R1 jeweils ausdrücklich für einen konkreten Stand entscheiden.
 
+Die interne technische Charakterisierung zu Issue #30 ist im
+[Internal Security Assessment](../security/INTERNAL_SECURITY_ASSESSMENT.md)
+konsolidiert. Sie ist `INTERNAL_ASSESSMENT_COMPLETE` für den isolierten
+Prüfumfang, ersetzt aber weder die R1-Phasenentscheidung noch den
+unabhängigen Security-Review.
+
 ## Zulässiger R1-Scope nach separater Freigabe
 
 - isolierte Legacy-Regressionstests mit synthetischen Daten;
