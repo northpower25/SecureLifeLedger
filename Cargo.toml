@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = []
+members = ["apps/windows-test-host/src-tauri"]
 
 [workspace.package]
 license = "AGPL-3.0-only"

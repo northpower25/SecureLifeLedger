@@ -1,0 +1,44 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "SecureLifeLedger Development Test",
+  "version": "0.1.0",
+  "identifier": "dev.securelifeledger.windows-test",
+  "build": {
+    "frontendDist": "../frontend"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "title": "SecureLifeLedger – Development/Test – Not for Production Use",
+        "width": 1100,
+        "height": 760,
+        "resizable": true,
+        "fullscreen": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src ipc:"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "publisher": "northpower25",
+    "shortDescription": "Installierbarer Development-/Test-Host, nicht für den Produktiveinsatz.",
+    "longDescription": "SecureLifeLedger Development/Test Build. Der Host zeigt Komponentenstatus an und enthält keine produktive Identity-, Transport- oder Storage-Integration.",
+    "windows": {
+      "certificateThumbprint": null,
+      "digestAlgorithm": "sha256",
+      "timestampUrl": null,
+      "webviewInstallMode": {
+        "type": "embedBootstrapper",
+        "silent": true
+      },
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": ["German"]
+      }
+    }
+  }
+}
