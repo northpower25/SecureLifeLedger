@@ -112,6 +112,7 @@ jobs:
           npm ci
           npm --prefix apps/windows-test-host/frontend ci
           npm --prefix apps/windows-test-host/frontend test
+          npm --prefix apps/windows-test-host/frontend run build
           cargo test -p securelifeledger-test-host --locked
       - name: Windows-x64-Installer bauen
         run: npm run windows-host:build

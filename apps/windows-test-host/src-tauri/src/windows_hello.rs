@@ -36,7 +36,7 @@ fn read_buffer(buffer: &IBuffer) -> Result<Vec<u8>, String> {
 // Die Aufrufe blockieren und müssen daher auf einem Hintergrund-Thread laufen.
 pub fn register(credential_id: &str) -> Result<Vec<u8>, String> {
     let supported = KeyCredentialManager::IsSupportedAsync()
-        .and_then(|operation| operation.get())
+        .and_then(|operation| operation.join())
         .map_err(|e| failure("support_check", e))?;
     if !supported {
         return Err("windows_hello_not_configured".into());
@@ -45,7 +45,7 @@ pub fn register(credential_id: &str) -> Result<Vec<u8>, String> {
         &HSTRING::from(credential_id),
         KeyCredentialCreationOption::FailIfExists,
     )
-    .and_then(|operation| operation.get())
+    .and_then(|operation| operation.join())
     .map_err(|e| failure("create", e))?;
     let status = result.Status().map_err(|e| failure("create", e))?;
     if status != KeyCredentialStatus::Success {
@@ -64,7 +64,7 @@ pub fn register(credential_id: &str) -> Result<Vec<u8>, String> {
 
 pub fn sign(credential_id: &str, data: &[u8]) -> Result<Vec<u8>, String> {
     let opened = KeyCredentialManager::OpenAsync(&HSTRING::from(credential_id))
-        .and_then(|operation| operation.get())
+        .and_then(|operation| operation.join())
         .map_err(|e| failure("open", e))?;
     let status = opened.Status().map_err(|e| failure("open", e))?;
     if status != KeyCredentialStatus::Success {
@@ -76,7 +76,7 @@ pub fn sign(credential_id: &str, data: &[u8]) -> Result<Vec<u8>, String> {
     let buffer = writer.DetachBuffer().map_err(|e| failure("sign", e))?;
     let signed = credential
         .RequestSignAsync(&buffer)
-        .and_then(|operation| operation.get())
+        .and_then(|operation| operation.join())
         .map_err(|e| failure("sign", e))?;
     let status = signed.Status().map_err(|e| failure("sign", e))?;
     if status != KeyCredentialStatus::Success {
