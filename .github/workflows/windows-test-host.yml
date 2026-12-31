@@ -5,6 +5,7 @@ on:
     paths:
       - "apps/windows-test-host/**"
       - "scripts/test_windows_installer.ps1"
+      - "scripts/test_windows_installer_smoke_tests.ps1"
       - "Cargo.toml"
       - "Cargo.lock"
       - "package.json"
@@ -16,6 +17,7 @@ on:
     paths:
       - "apps/windows-test-host/**"
       - "scripts/test_windows_installer.ps1"
+      - "scripts/test_windows_installer_smoke_tests.ps1"
       - "Cargo.toml"
       - "Cargo.lock"
       - "package.json"
@@ -118,7 +120,9 @@ jobs:
         run: npm run windows-host:build
       - name: Installation, Start, Beendigung und Deinstallation prüfen
         shell: pwsh
-        run: scripts/test_windows_installer.ps1
+        run: |
+          scripts/test_windows_installer_smoke_tests.ps1
+          scripts/test_windows_installer.ps1
       - name: Prüfmanifest und SHA-256-Prüfsumme erzeugen
         shell: pwsh
         run: |
