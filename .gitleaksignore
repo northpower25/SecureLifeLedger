@@ -1,0 +1,6 @@
+# PR #39: Typannotation, kein Schlüsselwert.
+8fe1062f1af141943bbbc5c4a4b877181610caac:apps/windows-test-host/backend/lifeledger/causal_device_identity.py:generic-api-key:31
+# PR #39: synthetischer schwacher Passwort-Testwert.
+8fe1062f1af141943bbbc5c4a4b877181610caac:apps/windows-test-host/backend/tests/test_api.py:generic-api-key:1082
+# PR #39: öffentlicher Ereignisname, kein Schlüssel.
+8fe1062f1af141943bbbc5c4a4b877181610caac:apps/windows-test-host/backend/lifeledger/app.py:generic-api-key:4020
