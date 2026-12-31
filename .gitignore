@@ -11,6 +11,7 @@ Thumbs.db
 target/
 node_modules/
 dist/
+apps/windows-test-host/src-tauri/gen/
 
 # Reproduzierbare, isolierte Bootstrap-Arbeitsstände.
 .bootstrap/
