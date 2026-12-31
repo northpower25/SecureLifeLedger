@@ -33,7 +33,7 @@ if ($process.HasExited) {
 Stop-Process -Id $process.Id -ErrorAction Stop
 
 $uninstallEntry = Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*" -ErrorAction SilentlyContinue |
-    Where-Object DisplayName -eq "SecureLifeLedger Development Test" |
+    Where-Object DisplayName -eq "SecureLifeLedger M2 Development Test" |
     Select-Object -First 1
 if (-not $uninstallEntry -or -not $uninstallEntry.UninstallString) {
     throw "Registrierter Deinstallationspfad wurde nicht gefunden."

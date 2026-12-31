@@ -1,16 +1,17 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "SecureLifeLedger Development Test",
-  "version": "0.1.0",
+  "productName": "SecureLifeLedger M2 Development Test",
+  "version": "0.1.2",
   "identifier": "dev.securelifeledger.windows-test",
   "build": {
-    "frontendDist": "../frontend"
+    "beforeBuildCommand": "npm --prefix apps/windows-test-host/frontend run build",
+    "frontendDist": "../frontend/dist"
   },
   "app": {
     "withGlobalTauri": true,
     "windows": [
       {
-        "title": "SecureLifeLedger – Development/Test – Not for Production Use",
+        "title": "SecureLifeLedger M2 – Development/Test – Not for Production Use",
         "width": 1100,
         "height": 760,
         "resizable": true,
@@ -18,7 +19,7 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src ipc: http://ipc.localhost"
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' asset: data: blob:; frame-src blob:; connect-src ipc: http://ipc.localhost"
     }
   },
   "bundle": {
@@ -26,7 +27,8 @@
     "targets": ["nsis"],
     "publisher": "northpower25",
     "shortDescription": "Installierbarer Development-/Test-Host, nicht für den Produktiveinsatz.",
-    "longDescription": "SecureLifeLedger Development/Test Build. Der Host zeigt Komponentenstatus an und enthält keine produktive Identity-, Transport- oder Storage-Integration.",
+    "longDescription": "SecureLifeLedger M2 Development/Test Build mit synthetischen Identity-, Nostr/Marmot-, SQLCipher- und Recovery-Funktionen. Nicht für den Produktiveinsatz.",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
     "windows": {
       "certificateThumbprint": null,
       "digestAlgorithm": "sha256",
@@ -39,6 +41,9 @@
         "installMode": "currentUser",
         "languages": ["German"]
       }
+    },
+    "resources": {
+      "binaries/lifeledger-api/": "lifeledger-api/"
     }
   }
 }

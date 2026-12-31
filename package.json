@@ -6,7 +6,7 @@
   "scripts": {
     "test:bootstrap": "node --test scripts/bootstrap.test.mjs",
     "test:mermaid-validation": "node --test scripts/validate-mermaid.test.mjs",
-    "test:windows-host-ui": "node --test apps/windows-test-host/frontend/status.test.mjs",
+    "test:windows-host-ui": "npm --prefix apps/windows-test-host/frontend test",
     "windows-host:build": "tauri build --config apps/windows-test-host/src-tauri/tauri.conf.json --bundles nsis --target x86_64-pc-windows-msvc",
     "validate:mermaid": "node scripts/validate-mermaid.mjs"
   },

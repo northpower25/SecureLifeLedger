@@ -1,105 +1,119 @@
-# Windows-Entwicklungs-/Testhost
+# Windows-M2-Entwicklungs-/Testhost
 
 ## Status und Zweck
 
-**Implementiert:** M1-Grundfunktion. Der Tauri-Host startet als lokale
-Windows-x64-Anwendung, zeigt den tatsächlichen Komponentenstatus an und lässt
-sich als unsignierter NSIS-Entwicklungsinstaller bauen.
+Der Tauri-Host integriert den gepinnten Legacy-Stand
+`northpower25/LifeLedger@5b703d54cab68a9f6ce818089e83441fe1c48a2e` für
+interne Tests mit ausschließlich synthetischen Daten. Der Source-Hash des
+verifizierten Archivs ist
+`226df5abf4f107c8b90ed7d0970172f156328d9f00e395e61513c0dd03b6ecc5`.
 
-**Nicht aktiviert:** Legacy-Identity, Passkey/TOTP, Windows Hello/DPAPI,
-Nostr/Marmot, Geräte-Lifecycle, SQLCipher, Recovery und persistente
-Synchronisationszustände. Diese Funktionen erscheinen als
-`NOT_IMPLEMENTED`; die Oberfläche erzeugt keine Scheinerfolge.
+Implementierte Bedienpfade:
 
-Das Artefakt ist `Development/Test Build – Not for Production Use`. Es besitzt
-keine Produktiv-, Release-, Sicherheits-, Rechts- oder Migrationsfreigabe.
-Die R1-Phasenentscheidung sowie Rechts- und unabhängige Security-Gates bleiben
-separat erforderlich.
+- Benutzeranlage, Credential-Login, Passkey, TOTP, Session, Sperrung und Logout;
+- native Windows-Hello-/Passkey-Aufrufe und DPAPI-Schlüsselbindung, soweit die Hardware verfügbar ist;
+- Geräte-Erstkopplung, Entkopplung, Wiederkopplung, Widerruf und Reset;
+- lokale Nostr/Marmot-Brücke, Outbox, Offline-Warteschlange, Replay und Konflikte;
+- SQLCipher-Verschlüsselung, synthetische Datensätze, Neustart, Backup und Recovery;
+- Diagnoseansicht mit falschem Schlüssel, Manipulationsprüfung und sichtbaren Statusklassen.
 
-## Verantwortungsgrenze
+Der Installer bleibt `M2 unvollständig / nicht abgenommen`, bis die manuellen
+Windows-Hardware-, echten Relay-/Zwei-Client- und Maintainer-Prüfungen
+bestanden sind. Ein CI-Artefakt ist ausdrücklich
+`Development/Test – Not for Production Use`.
 
-Die Oberfläche ruft ausschließlich den lokalen Hoststatus ab. Sie besitzt
-keinen direkten Storage-, Nostr- oder Legacy-Prozesszugriff. Das verhindert,
-dass dieser M1-Pfad eine ungenehmigte Integration als aktiv kennzeichnet.
+## Sicherheitsgrenzen
 
-### Diagramm: Implementierte Hostgrenze
+Die Weboberfläche hat keinen direkten Storage- oder Transportzugriff. Sie ruft
+ausschließlich die lokal begrenzte Tauri-Brücke auf. Rust startet genau einen
+loopbackgebundenen Python-Sidecar, übergibt einen pro Lauf zufälligen IPC-Schlüssel
+per `stdin`, pinnt sein ephemeres TLS-Zertifikat und beendet ihn beim Verlassen
+der Anwendung.
 
 ```mermaid
 flowchart LR
-  subgraph Implemented["Implementiert: Windows-Testhost"]
-    UI["Weboberfläche<br/>deutsche Statusansicht"]
-    IPC["Lokaler Tauri-IPC<br/>get_host_status"]
-    Core["Rust-Hostvertrag<br/>Komponentenstatus"]
-    UI --> IPC
-    IPC --> Core
+  subgraph Client["Implementierter Windows-M2-Client"]
+    UI["Deutsche React/Tauri-Oberfläche"]
+    Bridge["Rust-Brücke<br/>Pfad-Allowlist"]
+    Hello["Windows Hello / Passkey"]
+    Sidecar["Lokaler TLS-Sidecar<br/>Identity, SQLCipher, Sync"]
+    UI --> Bridge
+    UI --> Hello
+    Bridge --> Sidecar
   end
-
-  Legacy["Legacy: Identity / Nostr / SQLCipher<br/>nicht eingebunden"]
-  Relay["Externe Relays<br/>nicht verbunden"]
-  Data["Persistente Testdaten<br/>nicht erzeugt"]
-
-  Core -. "NOT_IMPLEMENTED" .-> Legacy
+  DPAPI["Windows-DPAPI"]
+  DB["%LOCALAPPDATA%\\SecureLifeLedger"]
+  Marmot["Gepinnter Marmot-Host"]
+  Relay["Externes Relay<br/>untrusted"]
+  Sidecar --> DPAPI
+  Sidecar --> DB
+  Sidecar --> Marmot
+  Marmot --> Relay
+  UI -. "kein direkter Zugriff" .-> DB
   UI -. "kein direkter Zugriff" .-> Relay
-  UI -. "kein direkter Zugriff" .-> Data
 ```
 
-Das Diagramm beschreibt ausschließlich den in diesem Änderungsstand vorhandenen
-Host. Die gestrichelten Verbindungen sind keine Implementierungszusagen.
+Das Diagramm beschreibt den implementierten internen Testpfad, keine
+Sicherheitsfreigabe. Benutzeridentität, Geräteidentität, authentifizierte
+Session und Transportsignatur bleiben getrennt. Unbekannte oder inkompatible
+Sync-Events werden als `rejected` erfasst. Eine Nostr-Signatur allein autorisiert
+keine geschützte Operation.
 
-## Reproduzierbarer Build
+## Zwei Testclient-Profile
 
-Voraussetzungen und gepinnte Versionen:
-
-- Windows Server 2022 bzw. Windows 10/11 x64 mit aktuellem WebView2;
-- Node.js 22.13.0 und npm 10.9.2;
-- Rust 1.100.1 mit `x86_64-pc-windows-msvc`;
-- Visual Studio 2022 Build Tools mit MSVC-C++-Werkzeugkette.
-
-Prüfung und Build:
+Zwei installierte Clientinstanzen erhalten getrennte lokale Datenbestände, indem
+`SLL_PROFILE` vor dem Start gesetzt wird:
 
 ```powershell
-npm ci
-npm run test:windows-host-ui
-cargo test -p securelifeledger-windows-test-host --locked
-npm run windows-host:build
+$env:SLL_PROFILE = "client-a"
+& "$env:LOCALAPPDATA\Programs\SecureLifeLedger M2 Development Test\securelifeledger-test-host.exe"
+
+$env:SLL_PROFILE = "client-b"
+& "$env:LOCALAPPDATA\Programs\SecureLifeLedger M2 Development Test\securelifeledger-test-host.exe"
 ```
+
+Der Profilname darf nur 1–32 alphanumerische Zeichen, `-` oder `_` enthalten.
+Danach erfolgt die Kopplung über die sichtbaren Pairing-/Gerätefunktionen. Nur
+synthetische Datensätze und kontrollierte Relays verwenden. Offline-/Online-,
+Widerruf- und Wiederkopplungsfälle sind über die Geräte- und Sync-Ansichten
+wahrnehmbar und werden in der lokalen Diagnose protokolliert, ohne Schlüssel
+oder Payloads auszugeben.
+
+## M2-Funktions-Gate und CI
 
 Der Workflow
 [`.github/workflows/windows-test-host.yml`](../../.github/workflows/windows-test-host.yml)
-erzeugt ausschließlich ein `actions/upload-artifact`-Artefakt. Er veröffentlicht
-keinen öffentlichen Release. Das Manifest nennt Commit, Version,
-Architektur, SHA-256 und CI-Nachweis. Der Installer enthält keine privaten
-Schlüssel oder Test-Credentials.
+führt vor dem Installer folgende Gates aus:
 
-## Installer- und Testgrenzen
+1. gepinnte SQLCipher-/OpenSSL- und Backend-Abhängigkeitsprüfung;
+2. vollständige Backendtests für Identity, Passkey/TOTP, Recovery, Storage,
+   Sync, Geräte, Negativautorisierung und fail-closed Eventbehandlung;
+3. gepinntes Marmot-Zwei-Geräte-Gate;
+4. Sidecar-TLS- und Prozessidentitätsprüfung;
+5. Frontend- und Tauri-Tests;
+6. erst danach NSIS-Build sowie Installation, Start, Beendigung und Deinstallation.
 
-Die CI führt die Installation im aktuellen Benutzerkontext ohne Administrator-
-Anforderung aus, startet die installierte EXE, beendet sie und führt die
-Deinstallation aus. Der Build ist nicht signiert; Windows SmartScreen kann vor
-dem Start des unbekannten Herausgebers warnen.
+Das Artefakt enthält den Installer, JUnit/XML-Nachweise,
+SQLCipher-Diagnose und ein JSON-Manifest mit Commit, Version, Architektur,
+SHA-256 und CI-URL. Das Manifest setzt `m2_accepted=false` und kennzeichnet
+Hardware-, externes Relay- und Maintainer-Gates als `NOT_RUN`.
 
-Es werden keine Testdaten gespeichert. Der Herstellerpfad wird daher erst für
-spätere, ausdrücklich freigegebene Storage- oder Identity-Meilensteine benutzt.
+## Windows-Manuelltest für Daniel
 
-## Manuelle Windows-Abnahme
+| Fall | Erwartung |
+| --- | --- |
+| Einrichtung und Passwort/TOTP | Benutzer wird angelegt, reale Anmeldung und Sperrung funktionieren |
+| Passkey | Registrierung, Anmeldung, Abbruch und Wiederholung werden korrekt behandelt |
+| Windows Hello | Registrierung, Abbruch und fehlende Hardware zeigen konkrete Fehlercodes |
+| DPAPI | Neustart erhält Daten; ein zweiter Windows-Nutzer erhält keinen Zugriff |
+| Zwei Profile | Kopplung, synthetischer Datenaustausch, Offline-Warteschlange und Wiederverbindung |
+| Widerruf | Widerrufenes Profil erzeugt keine neuen autorisierten Änderungen |
+| Unbekanntes Event | Wird als `rejected` und nicht als Erfolg angezeigt |
+| SQLCipher | Diagnose bestätigt Verschlüsselung, Falschschlüssel- und Manipulationsablehnung |
+| Recovery | Gesichertes synthetisches Backup lässt sich wiederherstellen; Fehler bleiben fail-closed |
+| Installer | Aktueller Benutzer, Start, Beendigung und Deinstallation ohne Admin-Elevation |
+| SmartScreen | Nicht signierter unbekannter Herausgeber wird transparent angezeigt |
 
-| Fall | Erwartung | Status |
-| --- | --- | --- |
-| Installer starten | Keine Administratorfrage; Development-/Test-Kennzeichnung sichtbar | `NOT_RUN` bis manuelle Windows-Abnahme |
-| Anwendung starten | Statusseite mit sieben Bereichen wird geöffnet | `NOT_RUN` |
-| Status aktualisieren | `IMPLEMENTED` nur für Host und Diagnostik | `NOT_RUN` |
-| Nicht aktive Bereiche | `NOT_IMPLEMENTED`, niemals Erfolg | `NOT_RUN` |
-| Anwendung beenden | Prozess beendet sich vollständig | `NOT_RUN` |
-| Deinstallation | Anwendung wird aus dem Benutzerkontext entfernt | `NOT_RUN` |
-| SmartScreen | Nicht signierter unbekannter Herausgeber wird transparent erkannt | `NOT_RUN` |
-
-Führe die Prüfung ausschließlich mit synthetischen Daten auf einer
-Windows-x64-Testmaschine aus und protokolliere Commit, Windows-Version,
-Ergebnis, Grund und Nachweis.
-
-## Nächster Integrationsschritt
-
-Vor M2 ist die jeweilige Legacy-Identity-Kandidatenauswahl mit Rechts- und
-Security-Freigabe zu bestätigen. Erst danach dürfen Adapter auf Quellbasis des
-gepinnnten Legacy-Commits `5b703d54cab68a9f6ce818089e83441fe1c48a2e` ergänzt
-werden. Diese Hoständerung übernimmt absichtlich noch keine Legacy-Quelle.
+Für jeden Fall Commit, Windows-Version, Gerät/TPM-Status, Profil, Ergebnis
+`PASS`/`FAIL`/`SKIP`/`NOT_RUN`/`BLOCKED`, Grund und Nachweis protokollieren.
+M2 ist erst nach dieser praktischen Abnahme durch Daniel abgeschlossen.

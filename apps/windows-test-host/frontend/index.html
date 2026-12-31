@@ -3,52 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="SecureLifeLedger Development/Test Host – nicht für den Produktiveinsatz"
-    />
-    <title>SecureLifeLedger Development/Test</title>
-    <link rel="stylesheet" href="/styles.css" />
+    <meta name="theme-color" content="#f6f7f9" />
+    <title>SecureLifeLedger M2 Development Test</title>
   </head>
   <body>
-    <header>
-      <p class="eyebrow">R1 · Windows-x64-Testhost</p>
-      <h1>SecureLifeLedger</h1>
-      <p class="warning">
-        Development/Test Build – Not for Production Use
-      </p>
-    </header>
-
-    <main>
-      <section aria-labelledby="overview-title">
-        <div class="section-heading">
-          <div>
-            <h2 id="overview-title">Komponentenstatus</h2>
-            <p>
-              Nicht integrierte Legacy-Funktionen werden nicht als Erfolg
-              dargestellt.
-            </p>
-          </div>
-          <button id="refresh" type="button">Status aktualisieren</button>
-        </div>
-        <p id="load-state" role="status">Hoststatus wird geladen …</p>
-        <div id="components" class="component-grid" aria-live="polite"></div>
-      </section>
-
-      <section aria-labelledby="limits-title">
-        <h2 id="limits-title">Aktive Grenzen</h2>
-        <ul>
-          <li>Es werden ausschließlich synthetische oder leere Testzustände erwartet.</li>
-          <li>Keine produktiven Credentials oder Gesundheitsdaten verwenden.</li>
-          <li>Identity-, Nostr/Marmot-, Geräte- und SQLCipher-Funktionen sind in diesem Meilenstein nicht aktiviert.</li>
-          <li>Installer und Anwendung sind nicht signiert und vor Produktivverteilung gesperrt.</li>
-        </ul>
-      </section>
-    </main>
-
-    <footer>
-      SecureLifeLedger R1 · lokaler Hoststatus · keine externe Datenübertragung
-    </footer>
-    <script src="/status.js"></script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

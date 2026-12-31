@@ -1,0 +1,1 @@
+{"root":["./src/App.tsx","./src/CausalDevices.tsx","./src/DevicePairing.tsx","./src/M2Status.tsx","./src/NostrSettings.tsx","./src/SyncWorker.tsx","./src/api.ts","./src/backup.ts","./src/countries.ts","./src/documents.ts","./src/i18n.ts","./src/main.tsx"],"version":"5.8.3"}
