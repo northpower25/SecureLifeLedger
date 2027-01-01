@@ -79,6 +79,23 @@ PYTHONPATH=backend python -m pytest backend/tests/test_functional_baseline.py -q
 These static checks do not replace SQLCipher preflight or the complete backend
 suite.
 
+## Dokumentensynchronisation v2
+
+Der Entwicklungsclient synchronisiert Dokumente ausschließlich mit signierten
+`lifeledger.document.v2`-Metadaten- und Inhaltsereignissen. Überschreitet ein
+Dokument das Quelllimit, wird trotzdem ein autorisiertes, über Marmot
+verschlüsseltes Metadatenereignis übertragen. Das Ziel speichert einen dauerhaften
+Platzhalter und eine persistente Backfill-Anforderung. Die Übertragung startet
+erst, wenn beide Geräte nach Wiederverbindung oder Limitänderung das Dokument
+zulassen.
+
+Die Inhaltsantwort ist an Geräte-Epoche und Request-ID gebunden, verwendet den
+verschlüsselten Transferblob-Pfad und wird nur nach AEAD-, Größen- und
+SHA-256-Prüfung übernommen. Gerätewiderruf, Löschung, unbekannte Requester und
+Replay werden fail-closed behandelt. Zustandsautomat und Datenfluss sind in
+[`../../../docs/architecture/document-sync-v2.md`](../../../docs/architecture/document-sync-v2.md)
+dokumentiert.
+
 Regenerate the checked-in OpenAPI contract after changing routes or schemas:
 
 ```sh

@@ -58,9 +58,25 @@ interpretiert werden.
 | Unter Grenze | Dokument mit weniger als dem aktuellen Limit importieren. | Keine Warnung; reguläre Synchronisation. | `NOT_RUN` |
 | Exakt am Limit | Dokument mit exakt dem eingestellten Rohdateilimit importieren. | Bestehende Grenzregel bleibt gültig; keine pauschale Überschreitung. | `NOT_RUN` |
 | Über Grenze | Dokument oberhalb des Limits importieren. | Warnung nennt Dateigröße, Grenze, lokale Folge und Einstellungspfad; „Lokal importieren“, „Abbrechen“ und Einstellungen sind möglich. | `NOT_RUN` |
-| Status nach Neustart | Zu großes Dokument lokal importieren und Client neu starten. | Warnsymbol und verständlicher Text bleiben bestehen. | `NOT_RUN` |
-| Grenze erhöhen | Limit erhöhen und manuell synchronisieren. | Status wird neu bewertet; keine Übertragung erfolgt allein durch das Öffnen der Einstellung. | `NOT_RUN` |
+| Platzhalter auf Zielgerät | Dokument oberhalb des Quelllimits importieren und synchronisieren. | Zielgerät zeigt Dateiname, Größe, Warnsymbol und „Inhalt nicht synchronisiert“; Dateiinhalt und lokale Vorschau fehlen. | `NOT_RUN` |
+| Status nach Neustart | Zu großes Dokument und Ziel-Platzhalter speichern, beide Clients neu starten. | Platzhalter und persistenter Backfill-Auftrag bleiben bestehen. | `NOT_RUN` |
+| Ziel-Limit erhöhen | Nur auf dem Zielgerät erhöhen. | Anfrage bleibt für das niedrigere Quelllimit blockiert; kein Quellinhalt wird übertragen. | `NOT_RUN` |
+| Beide Limits erhöhen | Danach auch das Quelllimit zulässig erhöhen und synchronisieren lassen. | Inhalt wird automatisch, verschlüsselt und integritätsgeprüft übertragen; Platzhalter verschwindet ohne Duplikat. | `NOT_RUN` |
+| Offline-Wiederverbindung | Quellgerät offline nehmen, Ziel-Platzhalter erneut prüfen, dann wieder verbinden. | Ausstehender Auftrag bleibt erhalten und wird nach Wiederverbindung verarbeitet. | `NOT_RUN` |
+| Widerruf während Backfill | Zielgerät widerrufen, solange Inhalt noch fehlt. | Keine spätere Inhaltsantwort wird veröffentlicht oder übernommen. | `NOT_RUN` |
+| Replay und Doppelklick | Sync und identisches Event mehrfach ausführen. | Genau ein Dokument und kein doppelter Download; Status wird nicht erneut verschlechtert. | `NOT_RUN` |
+| Fehlende oder manipulierte Quelle | Quelldatei entfernen beziehungsweise Testpayload manipulieren. | Sichtbarer Integritätsfehler; vorhandener Platzhalter und lokale Daten bleiben unbeschädigt. | `NOT_RUN` |
 | Grenze senken | Limit für ein bereits übertragenes Dokument senken. | Künftige Einschränkung ist sichtbar; bereits vorhandene Kopien werden nicht zurückgerufen. | `NOT_RUN` |
+
+Automatisierte Ausführung für diesen v2-Entwicklungsstand:
+
+- Untergrenze, v2-Platzhalter, beide Neustarts, Limitserhöhung, idempotente
+  Ersetzung, Gerätewiderruf und gelöschte Quelle sind im Backend-Test
+  `test_nostr_sync.py` abgedeckt.
+- Signatur-, Größen-, Hash-, Replay- und Browser-UI-Fälle sind als Unit- und
+  Integrationstests abgedeckt.
+- Installer, echte Relayzustellung und die oben stehenden Windows-Zwei-PC-Fälle
+  bleiben bis zum finalen CI-Artefakt `NOT_VERIFIED`.
 
 ## Ergebnisdokumentation
 
