@@ -66,10 +66,10 @@ Zwei installierte Clientinstanzen erhalten getrennte lokale Datenbestände, inde
 
 ```powershell
 $env:SLL_PROFILE = "client-a"
-& "$env:LOCALAPPDATA\Programs\SecureLifeLedger M2 Development Test\securelifeledger-test-host.exe"
+& "$env:LOCALAPPDATA\SecureLifeLedger M2 Development Test\securelifeledger-test-host.exe"
 
 $env:SLL_PROFILE = "client-b"
-& "$env:LOCALAPPDATA\Programs\SecureLifeLedger M2 Development Test\securelifeledger-test-host.exe"
+& "$env:LOCALAPPDATA\SecureLifeLedger M2 Development Test\securelifeledger-test-host.exe"
 ```
 
 Der Profilname darf nur 1–32 alphanumerische Zeichen, `-` oder `_` enthalten.

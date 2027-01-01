@@ -5,7 +5,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-$installRoot = Join-Path $env:LOCALAPPDATA "Programs"
+$installRoot = Join-Path $env:LOCALAPPDATA "SecureLifeLedger M2 Development Test"
 $uninstallKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*"
 if ((Get-ChildItem $installRoot -Recurse -Filter "securelifeledger-test-host.exe" -ErrorAction SilentlyContinue) -or
     (Get-ItemProperty $uninstallKey -ErrorAction SilentlyContinue |
@@ -25,6 +25,15 @@ if ($null -eq $installProcess -or $null -eq $installProcess.ExitCode -or $instal
     throw "Installer beendete sich mit ungültigem oder fehlerhaftem Exitcode $($installProcess.ExitCode)."
 }
 
+Write-Host "Installer-Exitcode: $($installProcess.ExitCode); erwarteter Installationspfad: $installRoot"
+$uninstallEntry = Get-ItemProperty $uninstallKey -ErrorAction SilentlyContinue |
+    Where-Object DisplayName -eq "SecureLifeLedger M2 Development Test" |
+    Select-Object -First 1
+if ($uninstallEntry) {
+    Write-Host "HKCU-Uninstall: DisplayName=$($uninstallEntry.DisplayName); InstallLocation=$($uninstallEntry.InstallLocation); UninstallString=$($uninstallEntry.UninstallString)"
+} else {
+    Write-Host "HKCU-Uninstall: kein passender Eintrag gefunden."
+}
 $application = Get-ChildItem $installRoot -Recurse -Filter "securelifeledger-test-host.exe" -ErrorAction SilentlyContinue |
     Sort-Object LastWriteTime -Descending |
     Select-Object -First 1
@@ -42,9 +51,6 @@ if (-not $process.WaitForExit(15000)) {
     throw "Installierte Anwendung wurde nicht beendet."
 }
 
-$uninstallEntry = Get-ItemProperty $uninstallKey -ErrorAction SilentlyContinue |
-    Where-Object DisplayName -eq "SecureLifeLedger M2 Development Test" |
-    Select-Object -First 1
 if (-not $uninstallEntry -or -not $uninstallEntry.UninstallString) {
     throw "Registrierter Deinstallationspfad wurde nicht gefunden."
 }

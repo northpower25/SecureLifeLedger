@@ -3,7 +3,7 @@ $root = Join-Path ([System.IO.Path]::GetTempPath()) "installer-smoke-$([guid]::N
 $previousLocalAppData = $env:LOCALAPPDATA
 $env:LOCALAPPDATA = $root
 $installerDirectory = Join-Path $root "installer"
-$application = Join-Path $root "Programs/SecureLifeLedger/securelifeledger-test-host.exe"
+$application = Join-Path $root "SecureLifeLedger M2 Development Test/securelifeledger-test-host.exe"
 $installer = Join-Path $installerDirectory "setup with spaces.exe"
 $uninstaller = Join-Path $root "uninstall with spaces.exe"
 
@@ -50,7 +50,7 @@ function Start-Sleep { param($Seconds) }
 function Stop-Process { param($Id, $ErrorAction) }
 
 try {
-    New-Item -ItemType Directory -Force $installerDirectory, (Join-Path $root "Programs") | Out-Null
+    New-Item -ItemType Directory -Force $installerDirectory | Out-Null
     New-Item -ItemType File $installer | Out-Null
     foreach ($case in @(
         @{ Name = "success"; Error = $null }
