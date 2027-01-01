@@ -4206,6 +4206,21 @@ components:
         field_count:
           type: integer
           title: Field Count
+        document_size:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Document Size
+        sync_max_bytes:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Sync Max Bytes
+        sync_eligible:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Sync Eligible
       additionalProperties: false
       type: object
       required:
@@ -6346,6 +6361,21 @@ components:
           - $ref: '#/components/schemas/DocumentReferenceResource'
           - $ref: '#/components/schemas/MedicationStatementResource'
           title: Resource
+        sync_eligible:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Sync Eligible
+        sync_max_bytes:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Sync Max Bytes
+        document_size:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Document Size
       type: object
       required:
       - occurred_at
