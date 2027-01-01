@@ -1,0 +1,49 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "SecureLifeLedger M2 Development Test",
+  "version": "0.1.2",
+  "identifier": "dev.securelifeledger.windows-test",
+  "build": {
+    "beforeBuildCommand": "npm --prefix apps/windows-test-host/frontend run build",
+    "frontendDist": "../frontend/dist"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "title": "SecureLifeLedger M2 – Development/Test – Not for Production Use",
+        "width": 1100,
+        "height": 760,
+        "resizable": true,
+        "fullscreen": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' asset: data: blob:; frame-src blob:; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "publisher": "northpower25",
+    "shortDescription": "Installierbarer Development-/Test-Host, nicht für den Produktiveinsatz.",
+    "longDescription": "SecureLifeLedger M2 Development/Test Build mit synthetischen Identity-, Nostr/Marmot-, SQLCipher- und Recovery-Funktionen. Nicht für den Produktiveinsatz.",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
+    "windows": {
+      "certificateThumbprint": null,
+      "digestAlgorithm": "sha256",
+      "timestampUrl": null,
+      "webviewInstallMode": {
+        "type": "embedBootstrapper",
+        "silent": true
+      },
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": ["German"]
+      }
+    },
+    "resources": {
+      "binaries/lifeledger-api/": "lifeledger-api/"
+    }
+  }
+}

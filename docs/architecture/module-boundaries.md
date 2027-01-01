@@ -37,8 +37,10 @@ flowchart LR
 ```
 
 Gestrichelte Kanten sind ausdrücklich verbotene Direktzugriffe. Eine positive
-Kante begründet noch keinen implementierten Vertrag; Schnittstelle und
-Freigabeentscheidung bleiben Prototyp- oder ADR-Arbeit.
+Kante begründet noch keinen implementierten Vertrag. Der kleine, in R1
+ergänzte Windows-Testhost besitzt ausschließlich den im
+[Windows-Testhost](../development/WINDOWS_TEST_HOST.md) dokumentierten
+Statuspfad. Identity, Storage, Transport und Plugin bleiben nicht integriert.
 
 ## Modul: Benutzeroberfläche
 

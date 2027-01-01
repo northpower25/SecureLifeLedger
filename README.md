@@ -10,10 +10,11 @@ Kommunikation und Synchronisation vorgesehen.
 
 ## Status: Repository Foundation R0
 
-Dieses Repository enthält Architektur und Planung, **kein verwendbares
-Produkt**. Verschlüsselung, Anmeldung, Synchronisation, Backups und Plugins
-sind hier nicht implementiert. Keine echten personenbezogenen Daten oder
-Geheimnisse einbringen.
+Dieses Repository enthält Architektur, Planung und einen kleinen
+Windows-x64-Entwicklungshost, **kein verwendbares Produkt**. Der Host zeigt nur
+den tatsächlichen Integrationsstatus. Verschlüsselung, Anmeldung,
+Synchronisation, Backups und Plugins sind weiterhin nicht implementiert. Keine
+echten personenbezogenen Daten oder Geheimnisse einbringen.
 
 - [Vision und Funktionsumfang](docs/vision/vision.md)
 - [Systemarchitektur](docs/architecture/system-overview.md)
@@ -25,11 +26,12 @@ Geheimnisse einbringen.
 - [Mitwirken](CONTRIBUTING.md), [Governance](GOVERNANCE.md) und
   [Sicherheitsmeldungen](SECURITY.md)
 
-Der leere Rust-Workspace in `Cargo.toml` und `Cargo.lock` schafft ausschließlich
-eine Grundlage für spätere Rust-Crates. Er enthält weder Implementierung noch
-Abhängigkeiten und bestätigt die vorgeschlagene Rust-Architektur nicht als
-abschließend entschieden. Die Metadaten lassen sich mit
-`cargo metadata --format-version 1 --no-deps` prüfen.
+Der Rust-Workspace enthält den ausschließlich für Entwicklung und Tests
+gedachten Tauri-Windows-Host. Sein Umfang, seine Grenzen und der
+NSIS-Buildpfad sind im
+[Windows-Testhost](docs/development/WINDOWS_TEST_HOST.md) beschrieben. Das
+Artefakt übernimmt keine Legacy-Produktfunktionen und besitzt keine
+Produktionsfreigabe.
 
 Der reproduzierbare R0-Einstieg ist
 [`python scripts/bootstrap.py`](docs/development/BOOTSTRAP.md). Er prüft
@@ -64,8 +66,9 @@ für relevante Legacy-Übernahme oder öffentliche Distribution
 - Die in diesem Arbeitsstand ergänzten Lizenz- und Dokumentationsänderungen
   benötigen eigene PR-/Merge-CI. Historische lokale oder `action_required`-
   Läufe werden dafür nicht verwendet.
-- Der leere Rust-Workspace wurde mit Cargo validiert. Es gibt weiterhin keinen
-  ausführbaren Rust- oder Desktop-Produktcode.
+- Der neue Windows-Testhost stellt ausschließlich Status und eine
+  grafische R1-Startfläche bereit. Es gibt weiterhin keinen ausführbaren
+  Identity-, Storage-, Sync- oder Desktop-Produktpfad.
 
 ## R0-Abschlussprüfung
 

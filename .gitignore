@@ -11,6 +11,9 @@ Thumbs.db
 target/
 node_modules/
 dist/
+apps/windows-test-host/src-tauri/gen/
+apps/windows-test-host/src-tauri/binaries/lifeledger-api/*
+!apps/windows-test-host/src-tauri/binaries/lifeledger-api/.gitkeep
 
 # Reproduzierbare, isolierte Bootstrap-Arbeitsstände.
 .bootstrap/
