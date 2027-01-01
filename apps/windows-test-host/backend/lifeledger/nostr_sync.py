@@ -5767,12 +5767,11 @@ def install_nostr(app: FastAPI, deps: SimpleNamespace) -> None:
                                 != request["source_device_epoch"]
                             ):
                                 continue
-                            if (
+                            document_enabled = (
                                 _state_get(
                                     connection, "document_sync_enabled"
-                                ) != "1"
-                            ):
-                                raise ValueError("document_sync_not_enabled")
+                                ) == "1"
+                            )
                             if management_gate(
                                 connection, session.owner_id
                             ) != "AUTHORIZED":
@@ -5843,7 +5842,7 @@ def install_nostr(app: FastAPI, deps: SimpleNamespace) -> None:
                                 "size, sha256, requester_limit_bytes, state, "
                                 "attempts, last_error, received_at, updated_at) "
                                 "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, "
-                                "NULL, ?, ?)",
+                                "?, ?, ?)",
                                 (
                                     request["request_id"], session.owner_id,
                                     request["document_id"],
@@ -5855,8 +5854,16 @@ def install_nostr(app: FastAPI, deps: SimpleNamespace) -> None:
                                     request["requester_limit_bytes"],
                                     (
                                         "pending"
-                                        if request["size"] <= source_limit
+                                        if (
+                                            document_enabled
+                                            and request["size"] <= source_limit
+                                        )
                                         else "blocked_limit"
+                                    ),
+                                    (
+                                        None
+                                        if document_enabled
+                                        else "document_sync_not_enabled"
                                     ),
                                     _now(), _now(),
                                 ),

@@ -954,7 +954,19 @@ def test_document_backfill_rejects_revocation_and_deleted_source(
         ).json()["documents"]["enabled"] is False
     received = source.post("/api/v1/nostr/sync/run")
     assert received.json()["sent"] == 0
-    assert received.json()["rejected"] >= 1
+    if blocker == "disabled":
+        assert received.json()["rejected"] == 0
+        assert source.get(
+            "/api/v1/nostr/status"
+        ).json()["documents"]["pending"] == 1
+        resumed = source.post(
+            "/api/v1/nostr/documents/settings",
+            json={**GOOD, "enabled": True, "max_mib": 2},
+        )
+        assert resumed.json()["enabled"] is True
+        assert source.post("/api/v1/nostr/sync/run").json()["sent"] == 1
+    else:
+        assert received.json()["rejected"] >= 1
     placeholder = target.get(
         f"/api/v1/documents/{created.json()['id']}"
     ).json()
