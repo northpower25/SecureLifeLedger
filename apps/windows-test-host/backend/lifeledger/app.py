@@ -101,6 +101,7 @@ from .sqlcipher_driver import sqlite
 from .totp import totp_step as _totp_step
 from .hello_challenge import HelloChallenges
 from .identity_store import IdentityStore, IdentityStoreError
+from .passkey_challenge import correlation_id as passkey_correlation_id
 from .passkey_verification import PasskeyCeremonies, PasskeyCredential
 from . import nostr_sync
 from .windows_key_wrapper import (
@@ -2612,9 +2613,13 @@ def create_app(
                 hardware_id = identity.passkey_hardware_id(
                     request.passkey_credential_id if request else None
                 )
-                result["passkey_challenge"] = b64encode(passkey_ceremonies.issue(
+                challenge = passkey_ceremonies.issue(
                     session.owner_id, "reauthenticate", hardware_id
-                ))
+                )
+                result["passkey_challenge"] = b64encode(challenge)
+                result["passkey_correlation_id"] = passkey_correlation_id(
+                    challenge
+                )
                 result["passkey_credential_id"] = (
                     request.passkey_credential_id
                     or next(
@@ -2784,6 +2789,7 @@ def create_app(
         return {
             "credential_id": b64encode(credential_id),
             "challenge": b64encode(challenge),
+            "correlation_id": passkey_correlation_id(challenge),
             "credentials": identity.passkeys(),
         }
 
@@ -3136,6 +3142,9 @@ def create_app(
             )
             response["passkey_credential_id"] = b64encode(passkey_id)
             response["passkey_challenge"] = b64encode(passkey_challenge)
+            response["passkey_correlation_id"] = passkey_correlation_id(
+                passkey_challenge
+            )
         except IdentityStoreError:
             pass
         return response
@@ -3233,7 +3242,11 @@ def create_app(
             raise HTTPException(
                 status.HTTP_429_TOO_MANY_REQUESTS, "credential_challenge_limit"
             ) from exc
-        return {"owner_id": session.owner_id, "challenge": b64encode(challenge)}
+        return {
+            "owner_id": session.owner_id,
+            "challenge": b64encode(challenge),
+            "correlation_id": passkey_correlation_id(challenge),
+        }
 
     @app.post("/api/v1/owner/security/passkeys", tags=["Owner"])
     @serialized_database_state
@@ -3382,6 +3395,7 @@ def create_app(
         return {
             "credential_id": b64encode(credential_id),
             "challenge": b64encode(challenge),
+            "correlation_id": passkey_correlation_id(challenge),
         }
 
     @app.post("/api/v1/owner/security/passkeys/restore", tags=["Owner"])
@@ -3817,6 +3831,7 @@ def create_app(
         return {
             "credential_id": b64encode(credential_id),
             "challenge": b64encode(challenge),
+            "correlation_id": passkey_correlation_id(challenge),
             "credentials": identity.passkeys(),
         }
 
@@ -4142,6 +4157,7 @@ def create_app(
         return {
             "owner_id": owner_id,
             "challenge": b64encode(challenge),
+            "correlation_id": passkey_correlation_id(challenge),
             **({"credential_id": b64encode(
                 AttestedCredentialData(credential.data).credential_id
             )} if request.recovery_key else {}),

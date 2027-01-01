@@ -1,6 +1,6 @@
 import { QRCodeSVG } from "qrcode.react";
 import jsQR from "jsqr";
-import { ReactNode, useEffect, useRef, useState } from "react";
+import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { api } from "./api";
 import type { Locale } from "./i18n";
 
@@ -36,6 +36,7 @@ export function DevicePairing({
   const [peerCode, setPeerCode] = useState("");
   const [inviterCode, setInviterCode] = useState("");
   const [invites, setInvites] = useState<PendingInvite[]>([]);
+  const [inviteRefreshError, setInviteRefreshError] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [camera, setCamera] = useState(false);
@@ -49,11 +50,25 @@ export function DevicePairing({
   const video = useRef<HTMLVideoElement>(null);
   const canvas = useRef<HTMLCanvasElement | null>(null);
   const stream = useRef<MediaStream | null>(null);
+  const inviteRefreshInFlight = useRef(false);
 
-  async function refreshInvites() {
-    const result = await api<{ invites: PendingInvite[] }>("/nostr/pairing/invites", {}, token);
-    setInvites(result.invites ?? []);
-  }
+  const refreshInvites = useCallback(async () => {
+    if (inviteRefreshInFlight.current) return;
+    inviteRefreshInFlight.current = true;
+    try {
+      const result = await api<{ invites: PendingInvite[] }>(
+        "/nostr/pairing/invites", {}, token,
+      );
+      setInvites(result.invites ?? []);
+      setInviteRefreshError("");
+    } catch {
+      setInviteRefreshError(de
+        ? "Eingegangene Einladungen konnten nicht aktualisiert werden. Die Verbindung wird erneut geprüft."
+        : "Incoming invitations could not be refreshed. The connection will be retried.");
+    } finally {
+      inviteRefreshInFlight.current = false;
+    }
+  }, [de, token]);
 
   useEffect(() => {
     void api<{
@@ -81,13 +96,22 @@ export function DevicePairing({
           })
           .catch(() => undefined);
       });
-    void refreshInvites().catch(() => undefined);
-    const timer = window.setInterval(() => void refreshInvites().catch(() => undefined), 5000);
+    void refreshInvites();
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === "visible") void refreshInvites();
+    };
+    window.addEventListener("focus", refreshWhenVisible);
+    window.addEventListener("online", refreshWhenVisible);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
+    const timer = window.setInterval(() => void refreshInvites(), 5000);
     return () => {
       window.clearInterval(timer);
+      window.removeEventListener("focus", refreshWhenVisible);
+      window.removeEventListener("online", refreshWhenVisible);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
       stream.current?.getTracks().forEach((track) => track.stop());
     };
-  }, [token]);
+  }, [refreshInvites, token]);
 
   async function refreshCameras() {
     if (!navigator.mediaDevices?.enumerateDevices) return;
@@ -487,6 +511,7 @@ export function DevicePairing({
       <p>{de
         ? "Die Einladung bleibt bestehen, bis sie angenommen oder abgelehnt wird; eine frühere QR-Ablaufzeit löscht sie nicht. Die neueste Einladung steht zuerst."
         : "The invitation remains until accepted or declined; QR expiry does not remove it. The newest invitation appears first."}</p>
+      {inviteRefreshError && <p className="error" role="alert">{inviteRefreshError}</p>}
       {offer && <p><strong>{de ? "Sicherheitscode dieses Geräts" : "This device security code"}:</strong>{" "}
         <code>{offer.verification_code}</code>
       </p>}

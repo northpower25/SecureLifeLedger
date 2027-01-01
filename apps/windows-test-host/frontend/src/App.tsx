@@ -779,7 +779,10 @@ export default function App() {
     setWindowsBusy(true);
     setError("");
     try {
-      const challenge = await api<{ owner_id: string; challenge: string; credential_id?: string }>(
+      const challenge = await api<{
+        owner_id: string; challenge: string; correlation_id: string;
+        credential_id?: string;
+      }>(
         "/owner/setup/passkey/challenge",
         {
           method: "POST",
@@ -797,10 +800,12 @@ export default function App() {
           ? {
               credentialId: challenge.credential_id,
               challenge: challenge.challenge,
+              correlationId: challenge.correlation_id,
             }
           : {
               ownerId: challenge.owner_id,
               challenge: challenge.challenge,
+              correlationId: challenge.correlation_id,
             },
       );
       const session = await api<{ access_token: string; security_warning?: string | null }>(
@@ -926,7 +931,9 @@ export default function App() {
           || loginSecondFactor === "passkey");
       let session: { access_token: string; security_warning?: string | null };
       if (passkey) {
-        const challenge = await api<{ credential_id: string; challenge: string }>(
+        const challenge = await api<{
+          credential_id: string; challenge: string; correlation_id: string;
+        }>(
           "/owner/passkey/login/challenge",
           {
             method: "POST",
@@ -936,6 +943,7 @@ export default function App() {
         const response = await invoke<unknown>("passkey_authenticate", {
           credentialId: challenge.credential_id,
           challenge: challenge.challenge,
+          correlationId: challenge.correlation_id,
         });
         session = await api("/owner/passkey/login", {
           method: "POST",
@@ -982,7 +990,9 @@ export default function App() {
         && (ownerStatus.mfa_policy !== "passkey_totp_any"
           || loginSecondFactor === "passkey")
       ) {
-        const passkeyChallenge = await api<{ credential_id: string; challenge: string }>(
+        const passkeyChallenge = await api<{
+          credential_id: string; challenge: string; correlation_id: string;
+        }>(
           "/owner/passkey/login/challenge",
           {
             method: "POST",
@@ -992,6 +1002,7 @@ export default function App() {
         const response = await invoke<unknown>("passkey_authenticate", {
           credentialId: passkeyChallenge.credential_id,
           challenge: passkeyChallenge.challenge,
+          correlationId: passkeyChallenge.correlation_id,
         });
         passkeyProof = {
           passkey_challenge: passkeyChallenge.challenge,
@@ -1057,7 +1068,9 @@ export default function App() {
         && (statusOverride.mfa_policy !== "passkey_totp_any"
           || loginSecondFactor === "passkey")
       ) {
-        const passkeyChallenge = await api<{ credential_id: string; challenge: string }>(
+        const passkeyChallenge = await api<{
+          credential_id: string; challenge: string; correlation_id: string;
+        }>(
           "/backup/passkey/challenge",
           {
             method: "POST",
@@ -1068,6 +1081,7 @@ export default function App() {
         const response = await invoke<unknown>("passkey_authenticate", {
           credentialId: passkeyChallenge.credential_id,
           challenge: passkeyChallenge.challenge,
+          correlationId: passkeyChallenge.correlation_id,
         });
         passkeyProof = {
           passkey_challenge: passkeyChallenge.challenge,
@@ -1165,6 +1179,7 @@ export default function App() {
       windows_challenge?: string;
       windows_credential_id?: string;
       passkey_challenge?: string;
+      passkey_correlation_id?: string;
       mfa_policy?: "totp" | "passkey" | "passkey_totp_any" | "passkey_totp";
     }>("/owner/security/reauth/challenge", {
       method: "POST",
@@ -1194,6 +1209,7 @@ export default function App() {
       const response = await invoke<unknown>("passkey_authenticate", {
         credentialId: selected?.credential_id ?? "",
         challenge: challenge.passkey_challenge,
+        correlationId: challenge.passkey_correlation_id ?? "",
       });
       passkeyProof = {
         passkey_credential_id: selectedPasskeyId || undefined,
@@ -1214,7 +1230,9 @@ export default function App() {
     setCredentialDialogError("");
     try {
       if (restoreCredential) {
-        const recovery = await api<{ credential_id: string; challenge: string }>(
+        const recovery = await api<{
+          credential_id: string; challenge: string; correlation_id: string;
+        }>(
           "/owner/security/passkeys/restore/challenge",
           {
             method: "POST",
@@ -1227,6 +1245,7 @@ export default function App() {
         const response = await invoke<unknown>("passkey_authenticate", {
           credentialId: recovery.credential_id,
           challenge: recovery.challenge,
+          correlationId: recovery.correlation_id,
         });
         setPreparedPasskeyRegistration({
           challenge: recovery.challenge,
@@ -1235,12 +1254,15 @@ export default function App() {
         });
         return;
       }
-      const registrationChallenge = await api<{ owner_id: string; challenge: string }>(
+      const registrationChallenge = await api<{
+        owner_id: string; challenge: string; correlation_id: string;
+      }>(
         "/owner/security/passkey/challenge", { method: "POST" }, token,
       );
       const response = await invoke<unknown>("passkey_register", {
         ownerId: registrationChallenge.owner_id,
         challenge: registrationChallenge.challenge,
+        correlationId: registrationChallenge.correlation_id,
       });
       setPreparedPasskeyRegistration({
         challenge: registrationChallenge.challenge,
@@ -2133,7 +2155,9 @@ export default function App() {
         && (ownerStatus.mfa_policy !== "passkey_totp_any"
           || loginSecondFactor === "passkey")
       ) {
-        const challenge = await api<{ credential_id: string; challenge: string }>(
+        const challenge = await api<{
+          credential_id: string; challenge: string; correlation_id: string;
+        }>(
           "/backup/passkey/challenge",
           {
             method: "POST",
@@ -2144,6 +2168,7 @@ export default function App() {
         const response = await invoke<unknown>("passkey_authenticate", {
           credentialId: challenge.credential_id,
           challenge: challenge.challenge,
+          correlationId: challenge.correlation_id,
         });
         passkeyProof = {
           passkey_credential_id: selectedPasskeyId || undefined,

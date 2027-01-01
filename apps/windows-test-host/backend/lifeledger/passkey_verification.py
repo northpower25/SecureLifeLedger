@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import logging
 import time
-import uuid
 from dataclasses import dataclass
 from typing import Any, Literal, Mapping
 
@@ -24,7 +23,7 @@ from fido2.webauthn import (
     UserVerificationRequirement,
 )
 
-from .passkey_challenge import PasskeyChallenges, Purpose
+from .passkey_challenge import PasskeyChallenges, Purpose, correlation_id
 
 LOGGER = logging.getLogger(__name__)
 
@@ -100,22 +99,23 @@ class PasskeyCeremonies:
         self._challenges = PasskeyChallenges()
 
     def issue(self, owner_id: str, purpose: Purpose, binding: bytes) -> bytes:
-        correlation_id, started_at = uuid.uuid4().hex, time.monotonic()
+        started_at = time.monotonic()
         try:
             challenge = self._challenges.issue(owner_id, purpose, binding)
         except Exception as exc:
             LOGGER.warning(
-                "PASSKEY_EVENT correlation_id=%s operation=challenge status=error "
-                "error_class=%s duration_ms=%s",
-                correlation_id,
+                "PASSKEY_EVENT correlation_id=- phase=challenge_issue operation=%s "
+                "status=error error_code=%s duration_ms=%s",
+                purpose,
                 type(exc).__name__,
                 round((time.monotonic() - started_at) * 1000),
             )
             raise
         LOGGER.info(
-            "PASSKEY_EVENT correlation_id=%s operation=challenge status=issued "
-            "error_class=- duration_ms=%s",
-            correlation_id,
+            "PASSKEY_EVENT correlation_id=%s phase=challenge_issue operation=%s "
+            "status=issued error_code=- duration_ms=%s",
+            correlation_id(challenge),
+            purpose,
             round((time.monotonic() - started_at) * 1000),
         )
         return challenge
@@ -129,6 +129,7 @@ class PasskeyCeremonies:
             lambda: verify_registration(
                 response, challenge=challenge, rp_id=self.rp_id, origin=self.origin,
             ),
+            challenge=challenge,
             consumed=lambda: self._challenges.consume(
                 challenge, owner_id, "register", binding
             ),
@@ -147,32 +148,35 @@ class PasskeyCeremonies:
                 response, challenge=challenge, rp_id=self.rp_id, origin=self.origin,
                 credential=credential,
             ),
+            challenge=challenge,
             consumed=lambda: self._challenges.consume(
                 challenge, owner_id, purpose, binding
             ),
         )
 
     @staticmethod
-    def _verified(operation: str, verify: Any, *, consumed: Any) -> Any:
-        correlation_id, started_at = uuid.uuid4().hex, time.monotonic()
+    def _verified(
+        operation: str, verify: Any, *, challenge: bytes, consumed: Any
+    ) -> Any:
+        challenge_id, started_at = correlation_id(challenge), time.monotonic()
         try:
             if not consumed():
                 raise ValueError("Invalid or expired passkey challenge.")
             result = verify()
         except Exception as exc:
             LOGGER.warning(
-                "PASSKEY_EVENT correlation_id=%s operation=%s status=error "
-                "error_class=%s duration_ms=%s",
-                correlation_id,
+                "PASSKEY_EVENT correlation_id=%s phase=backend_verification "
+                "operation=%s status=error error_code=%s duration_ms=%s",
+                challenge_id,
                 operation,
                 type(exc).__name__,
                 round((time.monotonic() - started_at) * 1000),
             )
             raise
         LOGGER.info(
-            "PASSKEY_EVENT correlation_id=%s operation=%s status=verified "
-            "error_class=- duration_ms=%s",
-            correlation_id,
+            "PASSKEY_EVENT correlation_id=%s phase=backend_verification "
+            "operation=%s status=verified error_code=- duration_ms=%s",
+            challenge_id,
             operation,
             round((time.monotonic() - started_at) * 1000),
         )

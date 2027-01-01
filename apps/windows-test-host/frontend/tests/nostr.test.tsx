@@ -405,6 +405,52 @@ test("requires the inviting device code before accepting an invitation", async (
   });
 });
 
+test("refreshes an incoming pairing invitation after returning to the window", async () => {
+  let invitations: Array<{
+    group_id_hex: string; welcomer_npub: string; welcomer_account_id_hex: string;
+    verification_code: string;
+  }> = [];
+  let unavailable = false;
+  mocks.api.mockImplementation(async (path: string) => {
+    if (path === "/nostr/status") return {
+      ...status(true),
+      sync: { ...status(true).sync, enabled: true, authorization: "AUTHORIZED" },
+    };
+    if (path === "/nostr/pairing/invites") {
+      if (unavailable) throw new Error("relay_offline");
+      return { invites: invitations };
+    }
+    return {};
+  });
+  render(<DevicePairing
+    locale="de"
+    token="t"
+    securityProof={async () => ({})}
+    reauthFields={null}
+    onPaired={async () => {}}
+  />);
+  fireEvent.click(await screen.findByRole("button", {
+    name: /Ein weiteres Gerät zu diesem Sync hinzufügen/,
+  }));
+  fireEvent.click(await screen.findByRole("button", {
+    name: "2. Einladung bestätigen",
+  }));
+  invitations = [{
+    group_id_hex: "ab".repeat(16),
+    welcomer_npub: "npub1incoming",
+    welcomer_account_id_hex: "12".repeat(32),
+    verification_code: "A1B2C3",
+  }];
+  window.dispatchEvent(new Event("focus"));
+  expect(await screen.findByText("npub1incoming")).toBeTruthy();
+
+  unavailable = true;
+  window.dispatchEvent(new Event("online"));
+  expect((await screen.findByRole("alert")).textContent).toContain(
+    "Eingegangene Einladungen konnten nicht aktualisiert werden.",
+  );
+});
+
 test("revoking another device asks for confirmation and fresh proof", async () => {
   const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
   const proof = setup(true);

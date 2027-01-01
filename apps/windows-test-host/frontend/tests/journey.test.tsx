@@ -129,6 +129,7 @@ test("setup registers the selected passkey policy without asking for TOTP", asyn
     };
     if (path === "/owner/setup/passkey/challenge") return {
       owner_id: "owner", challenge: "setup-challenge",
+      correlation_id: "a".repeat(24),
     };
     if (path === "/owner/setup/passkey/confirm") {
       confirmed = true;
@@ -169,7 +170,10 @@ test("setup registers the selected passkey policy without asking for TOTP", asyn
   ));
   expect(mocks.invoke).toHaveBeenCalledWith(
     "passkey_register",
-    { ownerId: "owner", challenge: "setup-challenge" },
+    {
+      ownerId: "owner", challenge: "setup-challenge",
+      correlationId: "a".repeat(24),
+    },
   );
   expect(screen.queryByLabelText("Authenticator-Code")).toBeNull();
   await waitFor(() => expect(screen.queryByText(
@@ -190,6 +194,7 @@ test("passkey login requests a Windows assertion and uses TOTP only for combined
     };
     if (path === "/owner/passkey/login/challenge") return {
       credential_id: "credential", challenge: "login-challenge",
+      correlation_id: "b".repeat(24),
     };
     if (path === "/owner/passkey/login") return { access_token: "passkey-token" };
     if (path === "/backup/history" || path === "/patients") return [];
@@ -217,7 +222,10 @@ test("passkey login requests a Windows assertion and uses TOTP only for combined
   ));
   expect(mocks.invoke).toHaveBeenCalledWith(
     "passkey_authenticate",
-    { credentialId: "credential", challenge: "login-challenge" },
+    {
+      credentialId: "credential", challenge: "login-challenge",
+      correlationId: "b".repeat(24),
+    },
   );
 });
 
@@ -304,6 +312,7 @@ test("2FA uses one credential dropdown and 3FA restricts the second to the other
     };
     if (path === "/owner/passkey/login/challenge") return {
       credential_id: "new", challenge: "challenge",
+      correlation_id: "c".repeat(24),
     };
     if (path === "/owner/passkey/login") return { access_token: "token" };
     if (path === "/patients" || path === "/backup/history") return [];
@@ -342,13 +351,17 @@ test("prepares a new TOTP before freshly proving existing 3FA factors", async ()
       ],
     };
     if (path === "/owner/passkey/login/challenge")
-      return { credential_id: "hardware", challenge: "login-challenge" };
+      return {
+        credential_id: "hardware", challenge: "login-challenge",
+        correlation_id: "d".repeat(24),
+      };
     if (path === "/owner/passkey/login") return { access_token: "token" };
     if (path === "/owner/security/totp/options") return {
       credential_id: "new-totp", secret: "NEWSECRET", uri: "otpauth://totp/new",
     };
     if (path === "/owner/security/reauth/challenge") return {
       passkey_challenge: "reauth-challenge",
+      passkey_correlation_id: "e".repeat(24),
       mfa_policy: "passkey_totp",
     };
     if (path === "/owner/security/totps") return { credential_id: "new-totp" };
@@ -429,6 +442,7 @@ test("prepares a new passkey before requesting the current authenticator code", 
     if (path === "/owner/unlock") return { access_token: "token" };
     if (path === "/owner/security/passkey/challenge") return {
       owner_id: "owner", challenge: "registration-challenge",
+      correlation_id: "f".repeat(24),
     };
     if (path === "/owner/security/reauth/challenge") return {
       mfa_policy: "totp",
@@ -575,6 +589,7 @@ test("reconnects a provider passkey from its recovery key", async () => {
     if (path === "/owner/unlock") return { access_token: "token" };
     if (path === "/owner/security/passkeys/restore/challenge") return {
       credential_id: "provider-hardware-id", challenge: "restore-challenge",
+      correlation_id: "1".repeat(24),
     };
     if (path === "/owner/security/reauth/challenge") return { mfa_policy: "totp" };
     if (path === "/owner/security/passkeys/restore") return {
@@ -789,7 +804,10 @@ test("successful restore closes the settings dialog after Passkey and Windows He
     if (
       path === "/owner/passkey/login/challenge"
       || path === "/backup/passkey/challenge"
-    ) return { credential_id: "hardware", challenge: "passkey-challenge" };
+    ) return {
+      credential_id: "hardware", challenge: "passkey-challenge",
+      correlation_id: "2".repeat(24),
+    };
     if (path === "/owner/windows/login") return { access_token: "windows-token" };
     if (path === "/backup/history") return [
       { path: "C:\\current.llbackup", saved_at: "2026-01-01T00:00:00Z" },
