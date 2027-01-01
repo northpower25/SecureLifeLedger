@@ -39,6 +39,11 @@ type TimelineEntry = {
   document_size?: number | null;
   sync_max_bytes?: number | null;
   sync_eligible?: boolean | null;
+  sync_status?:
+    | "complete"
+    | "local_only_size_limited"
+    | "content_missing_size_limited"
+    | null;
 };
 type PatientDto = {
   id: string;
@@ -131,9 +136,18 @@ function errorCode(error: unknown): string {
 }
 
 function documentSyncWarning(
-  entry: Pick<TimelineEntry, "document_size" | "sync_max_bytes" | "sync_eligible">,
+  entry: Pick<
+    TimelineEntry,
+    "document_size" | "sync_max_bytes" | "sync_eligible" | "sync_status"
+  >,
   locale: Locale,
 ): string | undefined {
+  if (entry.sync_status === "content_missing_size_limited") {
+    const size = ((entry.document_size ?? 0) / 1024 / 1024).toFixed(1);
+    return locale === "de"
+      ? `Dieses ${size}-MiB-Dokument wurde auf einem anderen Gerät gespeichert. Der Dateiinhalt wurde wegen der eingestellten maximalen Syncgröße noch nicht übertragen und ist lokal nicht verfügbar. Du kannst die Grenze unter Einstellungen → Synchronisation → Dokumente und Limit anpassen.`
+      : `This ${size} MiB document was stored on another device. Its file content has not been transferred because of the configured synchronization limit and is not available locally. Change the limit under Settings → Synchronization → Documents and limit.`;
+  }
   if (entry.sync_eligible !== false) return undefined;
   const size = ((entry.document_size ?? 0) / 1024 / 1024).toFixed(1);
   const limit = ((entry.sync_max_bytes ?? 0) / 1024 / 1024).toFixed(1);
@@ -3541,11 +3555,24 @@ export default function App() {
                 const attachment = getDocumentAttachment(entry.resource);
                 const rawAttachment = ((entry.resource.content as Array<{ attachment?: { title?: string; url?: string } }> | undefined)?.[0]?.attachment);
                 const localBlob = rawAttachment?.url?.startsWith("urn:lifeledger:blob:");
+                const placeholder = entry.sync_status === "content_missing_size_limited";
                 return (
                   <li key={entry.resource.id}>
                     <time>{new Date(entry.occurred_at).toLocaleString(locale)}</time>
                     <strong>{entry.resource_type}</strong>
-                    {attachment || localBlob
+                    {placeholder
+                      ? <details className="timeline-document-placeholder">
+                        <summary
+                          title={documentSyncWarning(entry, locale)}
+                          aria-label={`${rawAttachment?.title ?? text("document")}. ${locale === "de" ? "Inhalt nicht synchronisiert" : "Content not synchronized"}. ${documentSyncWarning(entry, locale)}`}
+                        >
+                          {rawAttachment?.title ?? text("document")}
+                          <span aria-hidden="true"> ⚠ </span>
+                          <strong>{locale === "de" ? "Inhalt nicht synchronisiert" : "Content not synchronized"}</strong>
+                        </summary>
+                        <p>{documentSyncWarning(entry, locale)}</p>
+                      </details>
+                      : attachment || localBlob
                       ? <button
                         type="button"
                         className="timeline-document"

@@ -760,40 +760,67 @@ def test_encrypted_document_syncs_between_approved_causal_devices(tmp_path):
     }
 
 
-def test_document_over_configured_limit_stays_local_and_is_reported(tmp_path):
-    client = make_device(tmp_path, "a")
-    assert client.post("/api/v1/nostr/identity/create", json=GOOD).status_code == 200
-    enable_causal_devices(client)
-    enable_sync(client)
-    assert client.post("/api/v1/nostr/documents/settings", json={
-        **GOOD, "enabled": True, "max_mib": 1,
+def test_document_over_configured_limit_sends_persistent_placeholder(tmp_path):
+    source, target = make_device(tmp_path, "a"), make_device(tmp_path, "b")
+    assert source.post("/api/v1/nostr/identity/create", json=GOOD).status_code == 200
+    exported = source.post("/api/v1/nostr/identity/export", json={
+        **GOOD, "export_passphrase": "correct horse battery",
+    }).json()["ncryptsec"]
+    assert target.post("/api/v1/nostr/identity/import", json={
+        **GOOD, "ncryptsec": exported, "export_passphrase": "correct horse battery",
     }).status_code == 200
-    patient_id = client.post("/api/v1/patients", json=patient_request("Large Document")).json()["id"]
+    enable_causal_devices(source, target)
+    enable_sync(source)
+    enable_sync(target, "join")
+    for client in (source, target):
+        assert client.post("/api/v1/nostr/documents/settings", json={
+            **GOOD, "enabled": True, "max_mib": 1,
+        }).status_code == 200
+    patient_id = source.post(
+        "/api/v1/patients", json=patient_request("Large Document")
+    ).json()["id"]
+    source.post("/api/v1/nostr/sync/run")
+    target.post("/api/v1/nostr/sync/run")
     content = b"x" * (1024 * 1024 + 1)
-    created = client.post(f"/api/v1/patients/{patient_id}/documents", json={
+    created = source.post(f"/api/v1/patients/{patient_id}/documents", json={
         "patient_id": patient_id, "title": "Too large for Nostr",
         "content_type": "text/plain",
         "content_base64": base64.b64encode(content).decode(), "synthetic": True,
     })
     assert created.status_code == 201
-    status = client.get("/api/v1/nostr/status").json()["documents"]
+    assert source.post("/api/v1/nostr/sync/run").json()["sent"] == 1
+    assert target.post("/api/v1/nostr/sync/run").json()["applied"] == 1
+    status = source.get("/api/v1/nostr/status").json()["documents"]
     assert status["pending"] == 0
     assert status["last_error"] == "document_exceeds_configured_limit"
-    timeline = client.get(f"/api/v1/patients/{patient_id}/timeline").json()
+    timeline = source.get(f"/api/v1/patients/{patient_id}/timeline").json()
     document_entry = next(
         item for item in timeline if item["resource_type"] == "DocumentReference"
     )
     assert document_entry["sync_eligible"] is False
+    assert document_entry["sync_status"] == "local_only_size_limited"
     assert document_entry["document_size"] == len(content)
     assert document_entry["sync_max_bytes"] == 1024 * 1024
-    assert client.post("/api/v1/nostr/documents/settings", json={
+    remote_timeline = target.get(f"/api/v1/patients/{patient_id}/timeline").json()
+    placeholder = next(
+        item for item in remote_timeline
+        if item["resource_type"] == "DocumentReference"
+    )
+    assert placeholder["sync_status"] == "content_missing_size_limited"
+    assert placeholder["sync_eligible"] is False
+    assert placeholder["resource"]["content"][0]["attachment"]["url"] is None
+    assert placeholder["resource"]["content"][0]["attachment"]["data"] is None
+    assert target.get(
+        f"/api/v1/documents/{created.json()['id']}"
+    ).status_code == 200
+    assert source.post("/api/v1/nostr/documents/settings", json={
         **GOOD, "enabled": True, "max_mib": 2,
     }).status_code == 200
-    timeline = client.get(f"/api/v1/patients/{patient_id}/timeline").json()
+    timeline = source.get(f"/api/v1/patients/{patient_id}/timeline").json()
     assert next(
         item for item in timeline if item["resource_type"] == "DocumentReference"
     )["sync_eligible"] is True
-    assert client.get("/api/v1/nostr/status").json()["documents"]["pending"] == 0
+    assert target.get(f"/api/v1/patients/{patient_id}/timeline").json()
 
 
 def test_revoked_causal_device_cannot_apply_patient_event(tmp_path):

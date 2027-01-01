@@ -6376,6 +6376,15 @@ components:
           - type: integer
           - type: 'null'
           title: Document Size
+        sync_status:
+          anyOf:
+          - type: string
+            enum:
+            - complete
+            - local_only_size_limited
+            - content_missing_size_limited
+          - type: 'null'
+          title: Sync Status
       type: object
       required:
       - occurred_at

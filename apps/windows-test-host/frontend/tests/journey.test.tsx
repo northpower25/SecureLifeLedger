@@ -1359,6 +1359,66 @@ test("a new patient can immediately receive a document and medication even while
   ));
 });
 
+test("shows an accessible placeholder for a document whose remote content is missing", async () => {
+  const patient = {
+    id: "patient", active: true, current_name: "Testperson",
+    previous_names: [], birth_date: "1985-03-10", gender: "unknown",
+    telecom: [], addresses: [],
+  };
+  mocks.api.mockImplementation(async (path: string) => {
+    if (path === "/owner/status") return {
+      owner_exists: true, owner_confirmed: true, credential_kind: "password",
+    };
+    if (path === "/owner/unlock") return { access_token: "synthetic-token" };
+    if (path === "/patients") return [patient];
+    if (path === "/coverages?beneficiary_id=patient" || path.endsWith("/coverage-dates")) {
+      return [];
+    }
+    if (path === "/patients/patient/timeline") return [{
+      occurred_at: "2026-01-01T00:00:00Z",
+      resource_type: "DocumentReference",
+      document_size: 7 * 1024 * 1024,
+      sync_max_bytes: 4 * 1024 * 1024,
+      sync_eligible: false,
+      sync_status: "content_missing_size_limited",
+      resource: {
+        resourceType: "DocumentReference",
+        id: "document",
+        content: [{ attachment: {
+          contentType: "application/pdf",
+          title: "Beispiel.pdf",
+          size: 7 * 1024 * 1024,
+          hash: "synthetic-hash",
+        } }],
+      },
+    }];
+    if (path === "/backup/history") return [];
+    if (path === "/nostr/status") return {
+      sync: { enabled: true, authorization: "AUTHORIZED" },
+    };
+    if (path === "/nostr/sync/run") return {
+      applied: 0, authorization: "AUTHORIZED",
+    };
+    throw new Error(`Unexpected request: ${path}`);
+  });
+
+  render(<App />);
+  fireEvent.change(await screen.findByLabelText("Passwort (mindestens 14 Zeichen)"), {
+    target: { value: "synthetic-password" },
+  });
+  fireEvent.change(screen.getByLabelText("Authenticator-Code"), {
+    target: { value: "123456" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Entsperren" }));
+  const placeholder = await screen.findByLabelText(
+    /Beispiel\.pdf\. Inhalt nicht synchronisiert/,
+  );
+  expect(placeholder.textContent).toContain("Beispiel.pdf");
+  fireEvent.click(placeholder);
+  expect(screen.getByText(/Einstellungen → Synchronisation → Dokumente und Limit/))
+    .toBeTruthy();
+});
+
 test("a delayed timeline response cannot replace the newly selected patient's records", async () => {
   let resolveFirst!: (value: unknown) => void;
   const firstTimeline = new Promise((resolve) => { resolveFirst = resolve; });

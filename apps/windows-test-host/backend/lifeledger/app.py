@@ -1281,6 +1281,9 @@ class TimelineEntry(BaseModel):
     sync_eligible: bool | None = None
     sync_max_bytes: int | None = None
     document_size: int | None = None
+    sync_status: Literal[
+        "complete", "local_only_size_limited", "content_missing_size_limited"
+    ] | None = None
 
 
 class BackupResponse(BaseModel):
@@ -5800,6 +5803,18 @@ def create_app(
                             isinstance(document_url, str)
                             and document_url.startswith(LOCAL_BLOB_URL_PREFIX)
                         )
+                        content_status = next(
+                            (
+                                extension.get("valueString")
+                                for extension in resource.get("extension", [])
+                                if extension.get("url")
+                                == "urn:lifeledger:sync-status"
+                            ),
+                            None,
+                        )
+                        placeholder = (
+                            content_status == "content_missing_size_limit"
+                        )
                         entry.update({
                             "document_size": document_size,
                             "sync_max_bytes": document_max_bytes,
@@ -5807,7 +5822,18 @@ def create_app(
                                 isinstance(document_size, int)
                                 and document_size <= document_max_bytes
                                 if local_document
-                                else None
+                                else False if placeholder else None
+                            ),
+                            "sync_status": (
+                                "content_missing_size_limited"
+                                if placeholder
+                                else (
+                                    "local_only_size_limited"
+                                    if local_document
+                                    and isinstance(document_size, int)
+                                    and document_size > document_max_bytes
+                                    else "complete"
+                                )
                             ),
                         })
                     records.append(entry)

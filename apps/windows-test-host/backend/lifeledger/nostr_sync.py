@@ -456,7 +456,7 @@ def record_document_change(
     connection: Any, session: Any, resource: dict[str, Any], patient_id: str,
     blobs_dir: Path, *, database_path: Path | None = None,
 ) -> bool:
-    """Re-encrypt and queue one local document within the configured transport limit."""
+    """Queue encrypted v2 metadata and content when the configured limit permits."""
     ensure_tables(connection)
     if (
         _state_get(connection, "sync_enabled") != "1"
@@ -473,32 +473,57 @@ def record_document_change(
         "device_id": identity.device_id, "device_epoch": identity.device_epoch,
     }):
         raise HTTPException(status.HTTP_409_CONFLICT, "local_causal_device_not_approved")
-    if attachment["size"] > max_bytes:
-        _state_set(connection, "document_sync_last_error", "document_exceeds_configured_limit")
-        return False
-    transfer_directory = Path(f"{blobs_dir}.transfer")
-    transfer = export_transfer_blob(
-        blobs_dir, session.key, url.removeprefix("urn:lifeledger:blob:"),
-        transfer_directory,
-    )
-    transfer_path = blob_path(transfer_directory, transfer.object_id)
-    try:
-        ciphertext = transfer_path.read_bytes()
-    finally:
-        transfer_path.unlink(missing_ok=True)
     metadata = json.loads(json.dumps(resource))
     metadata_attachment = metadata["content"][0]["attachment"]
     metadata_attachment.pop("url", None)
     metadata_attachment.pop("data", None)
-    event = {
-        "version": 1, "kind": DOCUMENT_KIND, "event_id": str(uuid.uuid4()),
+    size = attachment["size"]
+    sha256 = base64.b64decode(attachment["hash"], validate=True).hex()
+    document_version = str(uuid.uuid5(
+        uuid.NAMESPACE_URL,
+        f"lifeledger:document:{resource['id']}:{sha256}",
+    ))
+    common = {
+        "version": 2, "kind": DOCUMENT_KIND, "event_id": str(uuid.uuid4()),
         "device_id": identity.device_id, "device_epoch": identity.device_epoch,
-        "document_id": resource["id"], "patient_id": patient_id, "resource": metadata,
-        "object_id": transfer.object_id, "size": transfer.size, "sha256": transfer.sha256,
-        "transfer_key": base64.b64encode(transfer.key).decode("ascii"),
-        "ciphertext": base64.b64encode(ciphertext).decode("ascii"), "synthetic": True,
-        "created_at": resource.get("date") or _now(),
+        "document_id": resource["id"], "document_version": document_version,
+        "patient_id": patient_id, "resource": metadata,
+        "size": size, "sha256": sha256, "source_limit_bytes": max_bytes,
+        "synthetic": True, "created_at": resource.get("date") or _now(),
     }
+    if size > max_bytes:
+        event = {
+            **common,
+            "object_id": str(uuid.uuid5(
+                uuid.NAMESPACE_URL,
+                f"lifeledger:transfer:{document_version}",
+            )),
+            "content_status": "size_limited",
+        }
+        _state_set(
+            connection,
+            "document_sync_last_error",
+            "document_exceeds_configured_limit",
+        )
+    else:
+        transfer_directory = Path(f"{blobs_dir}.transfer")
+        transfer = export_transfer_blob(
+            blobs_dir, session.key, url.removeprefix("urn:lifeledger:blob:"),
+            transfer_directory,
+        )
+        transfer_path = blob_path(transfer_directory, transfer.object_id)
+        try:
+            ciphertext = transfer_path.read_bytes()
+        finally:
+            transfer_path.unlink(missing_ok=True)
+        event = {
+            **common,
+            "object_id": transfer.object_id,
+            "content_status": "complete",
+            "transfer_key": base64.b64encode(transfer.key).decode("ascii"),
+            "ciphertext": base64.b64encode(ciphertext).decode("ascii"),
+        }
+        _state_set(connection, "document_sync_last_error", "")
     envelope = sign_document_event(event, identity.private_key)
     event_id = event["event_id"]
     connection.execute(
@@ -507,7 +532,6 @@ def record_document_change(
         (event_id, session.owner_id, resource["id"], _now(),
          encrypt_json(session.key, envelope, f"nostr_document_outbox:{event_id}".encode())),
     )
-    _state_set(connection, "document_sync_last_error", "")
     return True
 
 
@@ -3718,6 +3742,31 @@ def install_nostr(app: FastAPI, deps: SimpleNamespace) -> None:
                         "DELETE FROM nostr_document_inbox WHERE event_id = ?", (row["event_id"],)
                     )
                     continue
+                resource = json.loads(json.dumps(event["resource"]))
+                if event["content_status"] == "size_limited":
+                    resource["extension"].append({
+                        "url": "urn:lifeledger:sync-status",
+                        "valueString": "content_missing_size_limit",
+                    })
+                    deps.record_resource(
+                        connection, session, "DocumentReference", event["document_id"],
+                        event["patient_id"], resource,
+                        created_at=event.get("created_at"),
+                    )
+                    connection.execute(
+                        "DELETE FROM nostr_document_inbox WHERE event_id = ?",
+                        (row["event_id"],),
+                    )
+                    deps.audit(
+                        connection, session.owner_id, session.key,
+                        "NOSTR_DOCUMENT_PLACEHOLDER_APPLIED", {
+                            "resource_id": event["document_id"],
+                            "event_id": event["event_id"],
+                            "source_device_id": event["device_id"],
+                        },
+                    )
+                    applied += 1
+                    continue
                 ciphertext = base64.b64decode(event["ciphertext"], validate=True)
                 transfer = TransferBlob(
                     event["object_id"], event["size"], event["sha256"],
@@ -3732,7 +3781,6 @@ def install_nostr(app: FastAPI, deps: SimpleNamespace) -> None:
                     )
                     if digest != event["sha256"]:
                         raise ValueError("document_digest_mismatch")
-                    resource = json.loads(json.dumps(event["resource"]))
                     resource["content"][0]["attachment"]["url"] = (
                         "urn:lifeledger:blob:" + local_id
                     )
@@ -4790,7 +4838,10 @@ def install_nostr(app: FastAPI, deps: SimpleNamespace) -> None:
                     f"nostr_document_outbox:{row['event_id']}".encode(),
                 )
                 event = verify_document_event(envelope)
-                if event["size"] > document_max_bytes:
+                if (
+                    event["content_status"] == "complete"
+                    and event["size"] > document_max_bytes
+                ):
                     with transaction(db_path) as connection:
                         _state_set(
                             connection, "document_sync_last_error",
@@ -5105,10 +5156,15 @@ def install_nostr(app: FastAPI, deps: SimpleNamespace) -> None:
                             enabled = _state_get(connection, "document_sync_enabled") == "1"
                         if not enabled:
                             raise ValueError("document_sync_not_enabled")
-                        if len(text.encode()) > (max_bytes * 4 // 3) + 32_768:
-                            raise ValueError("too_large")
                         document_event = verify_document_event(event)
-                        if document_event["size"] > max_bytes:
+                        if (
+                            document_event["content_status"] == "complete"
+                            and (
+                                document_event["size"] > max_bytes
+                                or len(text.encode())
+                                > (max_bytes * 4 // 3) + 32_768
+                            )
+                        ):
                             raise ValueError("document_exceeds_configured_limit")
                         with transaction(db_path) as connection:
                             deps.authorize_resource(connection, session, "DocumentReference", "write")

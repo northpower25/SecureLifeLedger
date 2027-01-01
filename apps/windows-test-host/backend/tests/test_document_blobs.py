@@ -122,19 +122,22 @@ def test_document_transport_envelope_rejects_tampering():
     document_id, patient_id = str(uuid.uuid4()), str(uuid.uuid4())
     digest = hashlib.sha256(content).digest()
     envelope = sign({
-        "version": 1, "kind": KIND, "event_id": str(uuid.uuid4()),
+        "version": 2, "kind": KIND, "event_id": str(uuid.uuid4()),
         "device_id": public_id(identity), "device_epoch": str(uuid.uuid4()),
-        "document_id": document_id, "patient_id": patient_id,
+        "document_id": document_id, "document_version": str(uuid.uuid4()),
+        "patient_id": patient_id,
         "resource": {
             "resourceType": "DocumentReference", "id": document_id, "status": "current",
             "subject": {"reference": f"Patient/{patient_id}"}, "content": [{"attachment": {
-                "contentType": "text/plain", "size": len(content),
+                "contentType": "text/plain", "title": "Synthetic.txt",
+                "size": len(content),
                 "hash": base64.b64encode(digest).decode(),
             }}], "extension": [
                 {"url": "urn:lifeledger:synthetic-data", "valueBoolean": True},
             ],
         },
         "object_id": str(uuid.uuid4()), "size": len(content), "sha256": hashlib.sha256(content).hexdigest(),
+        "content_status": "complete", "source_limit_bytes": len(content),
         "transfer_key": base64.b64encode(os.urandom(32)).decode(),
         "ciphertext": base64.b64encode(os.urandom(len(content) + 61)).decode(),
         "synthetic": True,
@@ -144,6 +147,43 @@ def test_document_transport_envelope_rejects_tampering():
     altered = json.loads(json.dumps(envelope))
     altered["event"]["resource"]["content"][0]["attachment"]["title"] = "tampered"
     with pytest.raises(ValueError, match="signature"):
+        verify(altered)
+
+
+def test_size_limited_document_envelope_contains_only_metadata():
+    identity = Ed25519PrivateKey.generate()
+    content = b"x" * 11
+    document_id, patient_id = str(uuid.uuid4()), str(uuid.uuid4())
+    event = {
+        "version": 2, "kind": KIND, "event_id": str(uuid.uuid4()),
+        "device_id": public_id(identity), "device_epoch": str(uuid.uuid4()),
+        "document_id": document_id, "document_version": str(uuid.uuid4()),
+        "patient_id": patient_id,
+        "resource": {
+            "resourceType": "DocumentReference", "id": document_id,
+            "status": "current",
+            "subject": {"reference": f"Patient/{patient_id}"},
+            "content": [{"attachment": {
+                "contentType": "text/plain", "title": "Large.txt",
+                "size": len(content),
+                "hash": base64.b64encode(hashlib.sha256(content).digest()).decode(),
+            }}],
+            "extension": [{
+                "url": "urn:lifeledger:synthetic-data", "valueBoolean": True,
+            }],
+        },
+        "object_id": str(uuid.uuid4()), "size": len(content),
+        "sha256": hashlib.sha256(content).hexdigest(),
+        "content_status": "size_limited", "source_limit_bytes": 10,
+        "synthetic": True,
+    }
+    envelope = sign(event, identity)
+    assert verify(envelope)["content_status"] == "size_limited"
+    assert "transfer_key" not in envelope["event"]
+    assert "ciphertext" not in envelope["event"]
+    with pytest.raises(ValueError, match="complete event exceeds source limit"):
+        altered = json.loads(json.dumps(envelope))
+        altered["event"]["content_status"] = "complete"
         verify(altered)
 
 
