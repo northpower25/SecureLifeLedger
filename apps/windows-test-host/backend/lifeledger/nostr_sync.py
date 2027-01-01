@@ -2552,6 +2552,11 @@ def install_nostr(app: FastAPI, deps: SimpleNamespace) -> None:
                 "SELECT COUNT(*) FROM nostr_document_outbox WHERE sent_at IS NULL "
                 "AND owner_id = ?", (session.owner_id,)
             ).fetchone()[0]
+            fhir_pending = connection.execute(
+                "SELECT COUNT(*) FROM nostr_fhir_resource_outbox WHERE sent_at IS NULL "
+                "AND owner_id = ?", (session.owner_id,)
+            ).fetchone()[0]
+            pending += document_pending + fhir_pending
             document_last_error = _state_get(connection, "document_sync_last_error")
             authorization = management_gate(connection, session.owner_id)
             import_status = _state_get(connection, "sync_import_status")
@@ -4786,9 +4791,13 @@ def install_nostr(app: FastAPI, deps: SimpleNamespace) -> None:
                 )
                 event = verify_document_event(envelope)
                 if event["size"] > document_max_bytes:
-                    raise HTTPException(
-                        status.HTTP_409_CONFLICT, "document_exceeds_configured_limit"
-                    )
+                    with transaction(db_path) as connection:
+                        _state_set(
+                            connection, "document_sync_last_error",
+                            "document_exceeds_configured_limit",
+                        )
+                    summary["ignored"] += 1
+                    continue
                 with transaction(db_path) as connection:
                     targets = import_targets(
                         connection, "document", event["document_id"]

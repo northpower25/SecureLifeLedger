@@ -7,6 +7,9 @@ before enabling the credential or issuing a session.
 
 from __future__ import annotations
 
+import logging
+import time
+import uuid
 from dataclasses import dataclass
 from typing import Any, Literal, Mapping
 
@@ -22,6 +25,8 @@ from fido2.webauthn import (
 )
 
 from .passkey_challenge import PasskeyChallenges, Purpose
+
+LOGGER = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -95,16 +100,38 @@ class PasskeyCeremonies:
         self._challenges = PasskeyChallenges()
 
     def issue(self, owner_id: str, purpose: Purpose, binding: bytes) -> bytes:
-        return self._challenges.issue(owner_id, purpose, binding)
+        correlation_id, started_at = uuid.uuid4().hex, time.monotonic()
+        try:
+            challenge = self._challenges.issue(owner_id, purpose, binding)
+        except Exception as exc:
+            LOGGER.warning(
+                "PASSKEY_EVENT correlation_id=%s operation=challenge status=error "
+                "error_class=%s duration_ms=%s",
+                correlation_id,
+                type(exc).__name__,
+                round((time.monotonic() - started_at) * 1000),
+            )
+            raise
+        LOGGER.info(
+            "PASSKEY_EVENT correlation_id=%s operation=challenge status=issued "
+            "error_class=- duration_ms=%s",
+            correlation_id,
+            round((time.monotonic() - started_at) * 1000),
+        )
+        return challenge
 
     def register(
         self, response: Mapping[str, Any], *, challenge: bytes, owner_id: str,
         binding: bytes,
     ) -> PasskeyCredential:
-        if not self._challenges.consume(challenge, owner_id, "register", binding):
-            raise ValueError("Invalid or expired passkey challenge.")
-        return verify_registration(
-            response, challenge=challenge, rp_id=self.rp_id, origin=self.origin,
+        return self._verified(
+            "register",
+            lambda: verify_registration(
+                response, challenge=challenge, rp_id=self.rp_id, origin=self.origin,
+            ),
+            consumed=lambda: self._challenges.consume(
+                challenge, owner_id, "register", binding
+            ),
         )
 
     def authenticate(
@@ -114,9 +141,39 @@ class PasskeyCeremonies:
     ) -> int:
         if purpose not in ("login", "reauthenticate"):
             raise ValueError("Invalid authentication purpose.")
-        if not self._challenges.consume(challenge, owner_id, purpose, binding):
-            raise ValueError("Invalid or expired passkey challenge.")
-        return verify_assertion(
-            response, challenge=challenge, rp_id=self.rp_id, origin=self.origin,
-            credential=credential,
+        return self._verified(
+            purpose,
+            lambda: verify_assertion(
+                response, challenge=challenge, rp_id=self.rp_id, origin=self.origin,
+                credential=credential,
+            ),
+            consumed=lambda: self._challenges.consume(
+                challenge, owner_id, purpose, binding
+            ),
         )
+
+    @staticmethod
+    def _verified(operation: str, verify: Any, *, consumed: Any) -> Any:
+        correlation_id, started_at = uuid.uuid4().hex, time.monotonic()
+        try:
+            if not consumed():
+                raise ValueError("Invalid or expired passkey challenge.")
+            result = verify()
+        except Exception as exc:
+            LOGGER.warning(
+                "PASSKEY_EVENT correlation_id=%s operation=%s status=error "
+                "error_class=%s duration_ms=%s",
+                correlation_id,
+                operation,
+                type(exc).__name__,
+                round((time.monotonic() - started_at) * 1000),
+            )
+            raise
+        LOGGER.info(
+            "PASSKEY_EVENT correlation_id=%s operation=%s status=verified "
+            "error_class=- duration_ms=%s",
+            correlation_id,
+            operation,
+            round((time.monotonic() - started_at) * 1000),
+        )
+        return result

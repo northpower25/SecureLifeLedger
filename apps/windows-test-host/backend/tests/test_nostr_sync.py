@@ -326,6 +326,55 @@ def test_patient_changes_sync_between_two_devices(tmp_path):
     assert b.get(f"/api/v1/patients/{existing}").json()["active"] is False
 
 
+def test_fhir_import_changes_sync_in_both_directions_without_a_remote_edit(tmp_path):
+    a = make_device(tmp_path, "fhir-a")
+    b = make_device(tmp_path, "fhir-b")
+    assert a.post("/api/v1/nostr/identity/create", json=GOOD).status_code == 200
+    exported = a.post(
+        "/api/v1/nostr/identity/export",
+        json={**GOOD, "export_passphrase": "correct horse battery"},
+    )
+    assert b.post("/api/v1/nostr/identity/import", json={
+        **GOOD,
+        "ncryptsec": exported.json()["ncryptsec"],
+        "export_passphrase": "correct horse battery",
+    }).status_code == 200
+    enable_causal_devices(a, b)
+    enable_sync(a, import_mode="FULL")
+    enable_sync(b, "join")
+
+    def import_patient(client, name):
+        resource = {
+            "resourceType": "Patient",
+            "name": [{"use": "official", "text": name}],
+            "birthDate": "1985-03-10",
+            "gender": "unknown",
+        }
+        preview = client.post(
+            "/api/v1/import/fhir/preview", json={"content": json.dumps(resource)}
+        )
+        assert preview.status_code == 200, preview.text
+        candidate = preview.json()["resources"][0]
+        committed = client.post("/api/v1/import/fhir/commit", json={
+            "preview_id": preview.json()["preview_id"],
+            "decisions": [{"candidate_key": candidate["key"], "action": "new"}],
+        })
+        assert committed.status_code == 200, committed.text
+        assert client.get("/api/v1/nostr/status").json()["sync"]["pending_outbound"] == 1
+        return name
+
+    first = import_patient(a, "Von Gerät A")
+    assert a.post("/api/v1/nostr/sync/run").status_code == 200
+    assert b.post("/api/v1/nostr/sync/run").json()["applied"] == 1
+    assert first in {item["current_name"] for item in b.get("/api/v1/patients").json()}
+    assert b.post("/api/v1/nostr/sync/run").json()["applied"] == 0
+
+    second = import_patient(b, "Von Gerät B")
+    assert b.post("/api/v1/nostr/sync/run").status_code == 200
+    assert a.post("/api/v1/nostr/sync/run").json()["applied"] == 1
+    assert second in {item["current_name"] for item in a.get("/api/v1/patients").json()}
+
+
 def test_oversized_outbox_event_is_visible_and_remains_pending(tmp_path, monkeypatch):
     a = make_device(tmp_path, "a")
     assert a.post("/api/v1/nostr/identity/create", json=GOOD).status_code == 200
@@ -730,6 +779,21 @@ def test_document_over_configured_limit_stays_local_and_is_reported(tmp_path):
     status = client.get("/api/v1/nostr/status").json()["documents"]
     assert status["pending"] == 0
     assert status["last_error"] == "document_exceeds_configured_limit"
+    timeline = client.get(f"/api/v1/patients/{patient_id}/timeline").json()
+    document_entry = next(
+        item for item in timeline if item["resource_type"] == "DocumentReference"
+    )
+    assert document_entry["sync_eligible"] is False
+    assert document_entry["document_size"] == len(content)
+    assert document_entry["sync_max_bytes"] == 1024 * 1024
+    assert client.post("/api/v1/nostr/documents/settings", json={
+        **GOOD, "enabled": True, "max_mib": 2,
+    }).status_code == 200
+    timeline = client.get(f"/api/v1/patients/{patient_id}/timeline").json()
+    assert next(
+        item for item in timeline if item["resource_type"] == "DocumentReference"
+    )["sync_eligible"] is True
+    assert client.get("/api/v1/nostr/status").json()["documents"]["pending"] == 0
 
 
 def test_revoked_causal_device_cannot_apply_patient_event(tmp_path):

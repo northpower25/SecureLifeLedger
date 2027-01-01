@@ -43,7 +43,7 @@ export function DevicePairing({
   const [cameras, setCameras] = useState<MediaDeviceInfo[]>([]);
   const [purpose, setPurpose] = useState<"choose" | "new" | "join" | "invite">("choose");
   const [step, setStep] = useState<"show" | "scan" | "incoming">("show");
-  const [identityReady, setIdentityReady] = useState(false);
+  const [syncReady, setSyncReady] = useState(false);
   const [sentInvite, setSentInvite] = useState(false);
   const [rotateRequired, setRotateRequired] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
@@ -56,24 +56,18 @@ export function DevicePairing({
   }
 
   useEffect(() => {
-    void api<{ identity_configured: boolean; sync: { enabled: boolean } }>("/nostr/status", {}, token)
+    void api<{
+      identity_configured: boolean;
+      sync: { enabled: boolean; authorization?: string };
+    }>("/nostr/status", {}, token)
       .then((status) => {
-        setIdentityReady(status.identity_configured);
-        if (status.identity_configured && status.sync.enabled) {
-          setPurpose("invite");
-          setStep("scan");
-          void api<PairingOffer>("/nostr/pairing/offer", {
-            method: "POST", body: JSON.stringify({ creator: false }),
-          }, token).then(setOffer).catch((cause) => {
-            const code = String((cause as Error).message);
-            if (code === "device_epoch_revoked" || code === "device_authorization_revoked") {
-              setPurpose("join");
-              setStep("show");
-              setRotateRequired(true);
-            }
-          });
-        } else if (status.identity_configured) {
-          setPurpose("choose");
+        setSyncReady(
+          status.identity_configured
+          && status.sync.enabled
+          && status.sync.authorization !== "REVOKED",
+        );
+        if (status.sync.authorization === "REVOKED") {
+          setRotateRequired(true);
         }
       })
       .catch(() => {
@@ -153,7 +147,7 @@ export function DevicePairing({
         method: "POST", body: JSON.stringify(await securityProof()),
       }, token);
       setRotateRequired(false);
-      setIdentityReady(true);
+      setSyncReady(true);
       await createOffer(true);
       await onPaired();
     } catch (cause) {
@@ -171,7 +165,7 @@ export function DevicePairing({
       await api("/nostr/pairing/bootstrap", {
         method: "POST", body: JSON.stringify(proof),
       }, token);
-      setIdentityReady(true);
+      setSyncReady(true);
       setPurpose("invite");
       setStep("scan");
       await onPaired();
@@ -352,22 +346,34 @@ export function DevicePairing({
         ? "Was möchten Sie mit diesem Gerät tun?"
         : "What would you like to do with this device?"}</p>
       <div className="pairing-choices">
-        <button type="button" onClick={() => setPurpose("new")}>
+        <button type="button" disabled={syncReady} onClick={() => setPurpose("new")}>
           <strong>{de ? "Erstes Gerät / neuen Sync erstellen" : "Set up first device / create new sync"}</strong>
-          <span>{de ? "Dieses Gerät startet den gemeinsamen Nostr/Marmot-Eventbus." : "This device starts the shared Nostr/Marmot event bus."}</span>
+          <span>{de
+            ? syncReady
+              ? "Nicht verfügbar: Dieses Gerät gehört bereits zu einem aktiven Sync."
+              : "Dieses Gerät startet den gemeinsamen Nostr/Marmot-Eventbus."
+            : syncReady
+              ? "Unavailable: this device already belongs to an active sync."
+              : "This device starts the shared Nostr/Marmot event bus."}</span>
         </button>
         <button type="button" onClick={() => { setPurpose("join"); setStep("show"); }}>
           <strong>{de ? "Dieses neue Gerät an einen bestehenden Sync koppeln" : "Connect this new device to an existing sync"}</strong>
           <span>{de ? "Dieses Gerät zeigt seinen QR; ein bereits gekoppeltes Gerät scannt ihn." : "This device shows its QR; an already paired device scans it."}</span>
         </button>
-        {identityReady && <button type="button" onClick={() => {
+        <button type="button" disabled={!syncReady} onClick={() => {
           setPurpose("invite");
           setStep("scan");
           void createOffer();
         }}>
           <strong>{de ? "Ein weiteres Gerät zu diesem Sync hinzufügen" : "Add another device to this sync"}</strong>
-          <span>{de ? "Dieses Gerät scannt den QR des neuen Geräts." : "This device scans the new device QR."}</span>
-        </button>}
+          <span>{de
+            ? syncReady
+              ? "Dieses Gerät scannt den QR des neuen Geräts."
+              : "Nicht verfügbar: Zuerst einen Sync erstellen oder diesem Gerät beitreten."
+            : syncReady
+              ? "This device scans the new device QR."
+              : "Unavailable: create a sync or join one on this device first."}</span>
+        </button>
       </div>
       <details className="option-explanation">
         <summary>{de ? "Wie funktioniert das?" : "How does it work?"}</summary>

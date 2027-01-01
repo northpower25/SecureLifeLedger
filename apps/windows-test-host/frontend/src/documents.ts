@@ -10,6 +10,10 @@ export type DocumentPreview =
   | { kind: "pdf" | "image"; url: string }
   | { kind: "text"; text: string };
 
+export function exceedsDocumentSyncLimit(size: number, limit: number): boolean {
+  return size > limit;
+}
+
 export function documentContentType(file: Pick<File, "name" | "type">): DocumentAttachment["contentType"] | undefined {
   if (file.type === "application/pdf" || file.type === "image/png" || file.type === "text/plain") {
     return file.type;

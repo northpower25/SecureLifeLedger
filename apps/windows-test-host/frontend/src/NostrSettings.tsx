@@ -268,8 +268,7 @@ export function NostrSettings({
       </section>
     )}
 
-    {status.sync.mode === "join"
-      && activeDevices.length > 0 && (
+    {activeDevices.length > 0 && (
       <section className="card import-card">
         <h3>{de ? "Bestand erneut anfordern" : "Request complete inventory again"}</h3>
         <p>{de
@@ -297,8 +296,7 @@ export function NostrSettings({
       </section>
     )}
 
-    {status.sync.mode === "create"
-      && importStatus?.manifest_id
+    {importStatus?.manifest_id
       && importStatus.direction === "outbound"
       && importStatus.request_status === "request_pending" && (
       <section className="card import-card">

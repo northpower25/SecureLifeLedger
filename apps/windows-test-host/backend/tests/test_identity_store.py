@@ -124,11 +124,16 @@ def test_passkey_policy_is_persisted_and_totp_cannot_bypass_it(tmp_path, local_p
             assertion(key, challenge, counter=1), challenge=challenge,
             ceremonies=ceremonies, purpose="login", code="invalid", now=now,
         )
-    challenge = ceremonies.issue(store.owner_id, "login", b"credential")
-    assert store.verify_passkey_factors(
-        assertion(key, challenge, counter=1), challenge=challenge,
-        ceremonies=ceremonies, purpose="login", code=code, now=now,
-    )
+        assert store.verify_passkey_factors(
+            assertion(key, challenge, counter=1), challenge=challenge,
+            ceremonies=ceremonies, purpose="login", code=code, now=now,
+        )
+    else:
+        challenge = ceremonies.issue(store.owner_id, "login", b"credential")
+        assert store.verify_passkey_factors(
+            assertion(key, challenge, counter=1), challenge=challenge,
+            ceremonies=ceremonies, purpose="login", code=code, now=now,
+        )
     reloaded = IdentityStore(store.path, store.owner_id)
     challenge = ceremonies.issue(store.owner_id, "login", b"credential")
     with pytest.raises(ValueError):
