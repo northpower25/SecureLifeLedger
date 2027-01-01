@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.metadata
+import importlib.util
 import json
 import os
 import shutil
@@ -25,6 +27,56 @@ SQLCIPHER3_SHA256 = TOOLCHAIN["sqlcipher3"]["archive_sha256"]
 
 def _checked_run(command: list[str], *, cwd: Path | None = None) -> None:
     subprocess.run(command, cwd=cwd, check=True)
+
+
+def _python_environment_diagnostics() -> str:
+    lines = [
+        f"Python executable: {sys.executable}",
+        f"Python version: {sys.version.split()[0]}",
+        f"Python prefix: {sys.prefix}",
+        f"Python base prefix: {sys.base_prefix}",
+        f"Virtual environment: {os.environ.get('VIRTUAL_ENV', 'not set')}",
+    ]
+    for package in ("pip", "setuptools", "wheel"):
+        try:
+            version = importlib.metadata.version(package)
+        except importlib.metadata.PackageNotFoundError:
+            version = "MISSING"
+        try:
+            module = importlib.util.find_spec(package)
+        except ModuleNotFoundError:
+            module = None
+        location = module.origin if module else "MISSING"
+        lines.append(f"Build dependency {package}: {version}; module: {location}")
+    return "\n".join(lines) + "\n"
+
+
+def _run_logged(command: list[str]) -> None:
+    result = subprocess.run(
+        command,
+        capture_output=True,
+        check=False,
+        encoding="utf-8",
+        errors="replace",
+    )
+    output = (
+        "=== pip wheel stdout ===\n"
+        + result.stdout
+        + "\n=== pip wheel stderr ===\n"
+        + result.stderr
+    )
+    log_path = os.environ.get("LIFELEDGER_SQLCIPHER_BUILD_LOG")
+    if log_path:
+        path = Path(log_path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("a", encoding="utf-8") as log:
+            log.write(output)
+    sys.stdout.write(output)
+    sys.stdout.flush()
+    if result.returncode:
+        raise subprocess.CalledProcessError(
+            result.returncode, command, output=result.stdout, stderr=result.stderr
+        )
 
 
 def _download_source(destination: Path) -> Path:
@@ -99,6 +151,15 @@ def main() -> None:
 
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
+    diagnostics = _python_environment_diagnostics()
+    sys.stdout.write(diagnostics)
+    sys.stdout.flush()
+    log_path = os.environ.get("LIFELEDGER_SQLCIPHER_BUILD_LOG")
+    if log_path:
+        path = Path(log_path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(diagnostics, encoding="utf-8")
+
     with tempfile.TemporaryDirectory(prefix="lifeledger-sqlcipher3-") as directory:
         work = Path(directory)
         current_cflags = os.environ.get("CFLAGS", "")
@@ -130,7 +191,7 @@ def main() -> None:
                 os.pathsep + current if current else ""
             )
 
-        _checked_run(
+        _run_logged(
             [
                 sys.executable,
                 "-m",
