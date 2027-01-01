@@ -138,11 +138,14 @@ async fn passkey_register(
     #[cfg(windows)]
     {
         let result = match window.hwnd() {
-            Ok(hwnd) => tauri::async_runtime::spawn_blocking(move || {
-                windows_passkey::register(hwnd.0 as isize, &owner_id, &challenge)
-            })
-            .await
-            .unwrap_or_else(|_| Err("passkey_worker_failed".into())),
+            Ok(hwnd) => {
+                let hwnd = hwnd.0 as isize;
+                tauri::async_runtime::spawn_blocking(move || {
+                    windows_passkey::register(hwnd, &owner_id, &challenge)
+                })
+                .await
+                .unwrap_or_else(|_| Err("passkey_worker_failed".into()))
+            }
             Err(_) => Err("passkey_window_unavailable".into()),
         };
         log_passkey_event("register", &correlation_id, started.elapsed(), &result);
@@ -171,11 +174,14 @@ async fn passkey_authenticate(
     #[cfg(windows)]
     {
         let result = match window.hwnd() {
-            Ok(hwnd) => tauri::async_runtime::spawn_blocking(move || {
-                windows_passkey::authenticate(hwnd.0 as isize, &credential_id, &challenge)
-            })
-            .await
-            .unwrap_or_else(|_| Err("passkey_worker_failed".into())),
+            Ok(hwnd) => {
+                let hwnd = hwnd.0 as isize;
+                tauri::async_runtime::spawn_blocking(move || {
+                    windows_passkey::authenticate(hwnd, &credential_id, &challenge)
+                })
+                .await
+                .unwrap_or_else(|_| Err("passkey_worker_failed".into()))
+            }
             Err(_) => Err("passkey_window_unavailable".into()),
         };
         log_passkey_event("authenticate", &correlation_id, started.elapsed(), &result);
