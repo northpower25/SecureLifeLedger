@@ -1,107 +1,33 @@
-# Hinweise für Copilot
+# SecureLifeLedger – zentrale Copilot-Anweisungen
 
-- R0 ist ein leeres Repository-Fundament, kein fertiges Produkt. Erfinde keine
-  Implementierungen oder Architekturgrenzen, die nicht belegt sind.
-- Dokumentiere Modulgrenzen und Verantwortlichkeiten, wenn sie eingeführt oder
-  geändert werden.
-- Halte Änderungen und Pull Requests klein und auf den angefragten Bereich
-  begrenzt. Ersetze Legacy-Bestandteile nicht ungefragt.
-- Ändere Protokoll- oder Speicherformate nie stillschweigend; beschreibe
-  Kompatibilität, Migration und Auswirkungen ausdrücklich.
-- Erkläre sicherheitskritische Entscheidungen direkt am relevanten Code.
-  Verwende keine echten Geheimnisse oder personenbezogenen Daten und entwickle
-  keine eigene Kryptografie.
-- Ergänze bei Sicherheitsverhalten passende Negativ- und Missbrauchstests.
-- Formatiere nur geänderte Bereiche; nimm keine stillen oder repositoryweiten
-  Formatänderungen vor.
-- Führe keine unnötigen Dependency-Upgrades oder Dokumentations-Builds aus.
-  Commits sollen nachvollziehbar und thematisch zusammenhängend sein. PR-
-  Beschreibungen sollen Ziel, Umfang, Risiken und tatsächlich ausgeführte
-  Prüfungen aussagekräftig zusammenfassen.
-- Schreibe Dokumentation und Benutzeroberflächen standardmäßig auf Deutsch.
-  Denke bei sichtbaren Texten und Datenformaten an Internationalisierung.
+## Repository-Realität
+- Dieses Repository ist in R0 ein Architektur- und Planungsfundament, kein nutzbares Produkt. Der Rust-Workspace beweist keine fertige Runtime. Windows Desktop ist das erste Ziel; weitere Plattformen sind geplant.
+- Prüfe vor der Arbeit README.md, GOVERNANCE.md, docs/vision/vision.md, docs/architecture/system-overview.md, docs/roadmap/ROADMAP.md, einschlägige ADRs, das Bedrohungsmodell und den tatsächlichen Code. Erfinde keine implementierten Funktionen, Entscheidungen oder Prüfungen.
+- Die ursprüngliche LifeLedger-Implementierung für Nostr/Marmot und Authentifizierung ist ein Migrationskandidat, kein freigegebener Bestand. Nutze docs/migration/legacy-inventory.md und reuse-matrix.md.
+- Die Lizenz ist laut R0-README noch ungeklärt. Übernehme keinen Legacy-/Drittcode, dessen Lizenznutzung nicht geklärt ist.
 
-## Freigabegrenzen für Copilot
+## Auftrag: eigenverantwortliche End-to-End-Lieferung
+- Ein klar umrissenes Produktziel ist ein Auftrag zur zusammenhängenden Konzeption, Implementierung, Integration, Prüfung, Dokumentation und PR-Erstellung. Stoppe nicht nach einem Gerüst oder einem kosmetischen Mini-Fortschritt.
+- Triff reversible technische Detailentscheidungen selbst, solange Scope, angenommene Architektur und Sicherheitsgrenzen eingehalten werden. Dokumentiere die Begründung knapp im PR.
+- Organisiere intern sinnvolle Arbeitspakete und liefere nutzbare vertikale Produktabschnitte. Teile PRs nur bei substanzieller Größe, unabhängigen Abhängigkeiten oder Sicherheits-/Review-Risiken. Setze nicht blockierte Arbeit selbstständig fort.
+- Keine wiederholten Freigaben für gewöhnliche UI-, Implementierungs-, Test- oder Dokumentationsentscheidungen. Bei einer wirklich reservierten Entscheidung: sichere unabhängige Arbeit abschließen und einmalig Optionen mit Empfehlung vorlegen.
+- Die Produktvision umfasst Secure Vault, Messaging, Office/Collaboration, Passwort-/Passkey-Manager, Tor/Private Browsing, VPN, Identity und spätere Gesundheitsmodule. Diese sind Optionen, kein Auftrag zur gleichzeitigen Implementierung.
 
-- Governance-Rollen, RFC-/ADR-Status und die verbindlichen Übergänge sind in
-  [`GOVERNANCE.md`](../GOVERNANCE.md) definiert.
-- Für normale Dokumentations- und Entwicklungs-PRs genügen relevante
-  erfolgreiche CI und der menschliche PR-Merge; kein zusätzliches formales
-  Sign-off ausarbeiten.
-- Wesentliche Architekturentscheidungen erhalten eine versionierte ADR und
-  eine nachvollziehbare menschliche Maintainer-Entscheidung, beispielsweise
-  als dauerhafter PR-Kommentar.
-- Copilot erstellt Vorschläge, Evidenz, Tests, Dokumentation und Review-
-  Zusammenfassungen. Er ist kein unabhängiger menschlicher Reviewer.
-- Copilot setzt keine RFC oder ADR auf `Accepted`, `Rejected` oder
-  `Superseded`, erteilt kein Gate-, Produktions- oder Security-Sign-off und
-  akzeptiert keine Risiken für den menschlichen Maintainer.
-- Unabhängige Prüfungen sind nur an tatsächlich einschlägigen Sicherheits-,
-  Release- oder Rechts-Gates zu verlangen. Fehlen sie dort, sind sie als
-  `BLOCKED` oder `PENDING INDEPENDENT REVIEW` auszuweisen; mehrere
-  KI-Durchläufe sind kein Ersatz.
-- Die qualifizierte Rechtsprüfung aus Issue #21 bleibt verpflichtend. R0 und R1
-  benötigen jeweils genau eine ausdrückliche Maintainer-Phasenentscheidung;
-  keine wiederholten Einzelunterschriften erzeugen.
-- Bestandene CI oder ein eigener Copilot-PR-Self-Check begründen keine
-  Architektur-, Release- oder Sicherheitsfreigabe.
+## Produktqualität
+- Security und Privacy müssen technisch durchgesetzt und für Laien intuitiv bedienbar sein. Standard- und Expertenansicht nutzen dasselbe Sicherheitsmodell.
+- Erkläre Berechtigungen in Alltagssprache, mit technischen Details auf Wunsch. Nutze sichere Defaults, progressive Offenlegung, bedarfsorientierte Assistenten und lokale, datensparsame Empfehlungen.
+- Entwickle keine eigene Kryptografie, verwende keine echten Secrets oder personenbezogenen Testdaten, und behaupte keine nicht nachgewiesenen Sicherheitsgarantien.
+- Standardsprachen für Nutzeroberflächen und Dokumentation: Deutsch; Übersetzbarkeit vorsehen.
 
-## Architecture Diagrams and Mermaid Documentation Standard
+## Dokumentation ist Teil des Produkts
+- Für jede neue oder wesentlich veränderte Nutzerfunktion aktualisiere im selben PR eine verständliche Bedienanleitung mit Zweck, Voraussetzungen, Schrittfolge, Ergebnis, Fehlerbehebung, Datenverarbeitung und Grenzen.
+- Ergänze bei wesentlichen technischen Änderungen eine nachvollziehbare Expertenbeschreibung mit Architektur, Schnittstellen, Vertrauensgrenzen, Berechtigungen, Fehlerpfaden und tatsächlich geprüften Eigenschaften.
+- Nutze passende Mermaid-Diagramme und bei visuellen Workflows geeignete Screenshots/Illustrationen. Keine erfundenen UI-Screenshots als Implementierungsnachweis.
+- Verlinke die Dokumentation vom passenden Einstiegspunkt und halte Beispiele mit Code und Verhalten synchron. Details: `.github/instructions/documentation.instructions.md`.
 
-- Prüfe bei neuen oder wesentlich geänderten technischen Dokumenten, ob eine
-  grafische Darstellung das Verständnis verbessert. Architekturübersichten,
-  Komponentenbeschreibungen, RFCs und ADRs, Security- und
-  Threat-Model-Dokumente, API-, Datenfluss- und Eventbus-Spezifikationen,
-  Nostr/Marmot-Synchronisation, Geräte-Lifecycle, Authentifizierung,
-  Verschlüsselung und Key Management, Plugin-Isolation und Capabilities,
-  Storage, Backup und Restore, Deployment und Netzwerkkommunikation sowie
-  komplexe Workflows und technische Roadmaps erhalten grundsätzlich ein
-  passendes Diagramm. Kurze ADRs oder reine Textentscheidungen bleiben ohne
-  Diagramm, wenn es keinen zusätzlichen Informationswert liefert; diese
-  Ausnahme darf nicht durch ein bedeutungsloses Diagramm umgangen werden.
-- Wähle den Mermaid-Typ nach dem fachlichen Zweck:
-
-  | Anwendungsfall | Mermaid-Typ |
-  | --- | --- |
-  | Systemarchitektur | `flowchart` |
-  | Komponenten und Abhängigkeiten | `flowchart` |
-  | Kommunikation zwischen Diensten | `sequenceDiagram` |
-  | Geräte- und Authentifizierungszustände | `stateDiagram-v2` |
-  | Abläufe und Entscheidungswege | `flowchart` |
-  | Datenmodelle | `erDiagram` |
-  | Roadmaps und Meilensteine | `gantt`, wenn fachlich sinnvoll |
-  | Bedrohungs- und Sicherheitsgrenzen | `flowchart` mit Subgraphs |
-  | Modulabhängigkeiten | `flowchart` |
-
-- Jedes Diagramm benötigt einen eindeutigen Titel, eine kurze Erklärung, einen
-  klaren fachlichen Zweck und eine verständliche Leserichtung. Bezeichne
-  Komponenten und Verbindungen aussagekräftig. Stelle relevante Vertrauens- und
-  Sicherheitsgrenzen, Fehlerpfade, Widerrufe und Offline-Zustände dar, wenn sie
-  zum Zweck gehören. Die Bedeutung muss auch ohne Farbe verständlich sein.
-- Diagramme dürfen ausschließlich Aussagen wiedergeben, die zum Text und zum
-  belegten Stand passen. Trenne ausdrücklich zwischen „implementiert und durch
-  Code nachgewiesen“, „implementiert, aber noch nicht ausreichend getestet“,
-  „Architekturentwurf“, „geplant“ und „noch offen“. Ein RFC-Draft wird durch ein
-  Diagramm weder akzeptiert noch implementiert.
-- Bilde bei SecureLifeLedger insbesondere diese Grenzen korrekt ab: lokaler
-  Core Eventbus gegenüber externem Nostr/Marmot-Transport, Geräteidentität
-  gegenüber Benutzeridentität, Authentifizierung gegenüber Autorisierung und
-  Consent, lokale verschlüsselte Datenhaltung gegenüber Relay-/Cloud-Speicherung,
-  Klartextverarbeitung gegenüber verschlüsselter Speicherung und Übertragung
-  sowie Plattformhost gegenüber isolierten Community-Plugins. Behandle die
-  Nostr/Marmot- und Authentifizierungsimplementierung des ursprünglichen
-  LifeLedger-Repositorys als priorisierten Migrationskandidaten, nicht als
-  vollständig migriert oder sicherheitsfreigegeben.
-- Ändert Copilot eine technische Architektur, Schnittstelle, einen Datenfluss
-  oder Zustandsübergang, aktualisiert es alle betroffenen Diagramme im selben
-  Pull Request. Ein veraltetes Diagramm gilt als Dokumentationsfehler.
-- Speichere Mermaid-Quelltext direkt in Markdown-Codeblöcken mit der
-  Sprachkennung `mermaid`. Extern gehostete Bilder dürfen nicht die einzige
-  Diagrammquelle sein; SVG/PNG sind nur ergänzende Exporte. Verwende keine
-  manuell gezeichneten ASCII-Architekturbäume als Ersatz. Bestehende
-  ASCII-Diagramme dürfen ohne Informationsverlust durch Mermaid ersetzt oder
-  ergänzt werden.
-- Teile komplexe Darstellungen in mehrere verständliche Diagramme. Vermeide
-  echte Secrets, private Schlüssel, personenbezogene oder vertrauliche Daten
-  und behaupte keine nicht nachgewiesenen Sicherheitsgarantien. Prüfe jedes
-  Mermaid-Diagramm mit der repositoryweit eingerichteten Mermaid-Validierung.
+## Governance und Arbeitsdisziplin
+- GOVERNANCE.md ist verbindlich. Copilot darf keine RFC/ADR-Statusänderung zu Accepted/Rejected/Superseded, kein Security-/Release-/Rechts-Sign-off und keine Risikoakzeptanz für Menschen vornehmen.
+- Normale Entwicklungs-PRs benötigen relevante CI und menschlichen Merge, keine erfundenen Zwischengates. Wesentliche Architekturentscheidungen brauchen ADR und dokumentierte menschliche Entscheidung. Issue #21 und die einmaligen R0-/R1-Phasenentscheidungen bleiben bestehen.
+- Kleine, thematisch zusammenhängende Commits, aber kein künstliches Aufsplitten vollständiger Funktionen. Keine ungefragten Legacy-Ersetzungen, globalen Formatierungen oder Dependency-Upgrades.
+- Für Dokumentations-/Konzeptänderungen keine unnötigen Produkt-Builds; verpflichtende CI nicht umgehen. Teste bei sicherheitsrelevantem Code auch Negativ- und Missbrauchsfälle.
+- PR-Bericht: Nutzerergebnis, geänderte Komponenten, Dokumentation/Grafiken, Tests mit tatsächlichen Ergebnissen, offene Risiken, verbleibende Blocker und sinnvoller Commit-Titel.
