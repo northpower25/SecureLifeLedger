@@ -41,11 +41,15 @@ from .causal_patient_store import (
     receive as receive_causal, resource_heads, retry_pending,
 )
 from .document_blobs import (
-    TransferBlob, blob_path, export_transfer_blob, import_transfer_blob,
+    BlobIntegrityError, TransferBlob, blob_path, export_transfer_blob,
+    import_transfer_blob,
 )
 from .document_transfer_event import KIND as DOCUMENT_KIND
 from .document_transfer_event import sign as sign_document_event
 from .document_transfer_event import verify as verify_document_event
+from .document_request_event import KIND as DOCUMENT_REQUEST_KIND
+from .document_request_event import sign as sign_document_request
+from .document_request_event import verify as verify_document_request
 from .marmot_bridge import MarmotBridge, MarmotHostError
 from .sync_protocol import APP_VERSION, PROTOCOL_MAX, PROTOCOL_MIN, compatibility, local_manifest
 from .windows_key_wrapper import WindowsKeyWrapperError
@@ -87,6 +91,26 @@ CREATE TABLE IF NOT EXISTS nostr_document_inbox (
     authorized_for_import INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS nostr_document_seen (
     event_id TEXT PRIMARY KEY);
+CREATE TABLE IF NOT EXISTS nostr_document_backfill (
+    owner_id TEXT NOT NULL, document_id TEXT NOT NULL,
+    document_version TEXT NOT NULL, source_device_id TEXT NOT NULL,
+    source_device_epoch TEXT NOT NULL, object_id TEXT NOT NULL,
+    size INTEGER NOT NULL, sha256 TEXT NOT NULL, state TEXT NOT NULL
+        CHECK(state IN ('pending_request', 'requested', 'blocked_local_limit',
+                        'completed', 'failed')),
+    attempts INTEGER NOT NULL DEFAULT 0, last_request_id TEXT,
+    last_error TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+    PRIMARY KEY(owner_id, document_version));
+CREATE TABLE IF NOT EXISTS nostr_document_backfill_requests (
+    request_id TEXT PRIMARY KEY, owner_id TEXT NOT NULL,
+    document_id TEXT NOT NULL, document_version TEXT NOT NULL,
+    object_id TEXT NOT NULL, requester_device_id TEXT NOT NULL,
+    requester_device_epoch TEXT NOT NULL, size INTEGER NOT NULL,
+    sha256 TEXT NOT NULL, requester_limit_bytes INTEGER NOT NULL,
+    state TEXT NOT NULL CHECK(state IN ('pending', 'blocked_limit', 'sent',
+                                      'failed', 'revoked')),
+    attempts INTEGER NOT NULL DEFAULT 0, last_error TEXT,
+    received_at TEXT NOT NULL, updated_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS nostr_management_outbox (
     event_id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, kind TEXT NOT NULL,
     created_at TEXT NOT NULL, sent_at TEXT, payload BLOB NOT NULL);
@@ -145,6 +169,7 @@ MAX_SYNC_BYTES = 60_000
 MAX_CHAT_BYTES = 4_096
 DEFAULT_DOCUMENT_MAX_MIB = 4
 MAX_DOCUMENT_MAX_MIB = 16
+MAX_DOCUMENT_BACKFILL_ATTEMPTS = 3
 PAIRING_OFFER_LIFETIME = timedelta(minutes=10)
 PAIRING_OFFER_DOMAIN = b"LifeLedger pairing offer v1\x00"
 PAIRING_REPLACEMENT_DOMAIN = b"LifeLedger pairing replacement v1\x00"
@@ -2576,12 +2601,36 @@ def install_nostr(app: FastAPI, deps: SimpleNamespace) -> None:
                 "SELECT COUNT(*) FROM nostr_document_outbox WHERE sent_at IS NULL "
                 "AND owner_id = ?", (session.owner_id,)
             ).fetchone()[0]
+            document_pending += connection.execute(
+                "SELECT COUNT(*) FROM nostr_document_backfill "
+                "WHERE owner_id = ? AND state NOT IN ('completed', 'failed')",
+                (session.owner_id,),
+            ).fetchone()[0]
+            document_pending += connection.execute(
+                "SELECT COUNT(*) FROM nostr_document_backfill_requests "
+                "WHERE owner_id = ? "
+                "AND state IN ('pending', 'blocked_limit')",
+                (session.owner_id,),
+            ).fetchone()[0]
             fhir_pending = connection.execute(
                 "SELECT COUNT(*) FROM nostr_fhir_resource_outbox WHERE sent_at IS NULL "
                 "AND owner_id = ?", (session.owner_id,)
             ).fetchone()[0]
             pending += document_pending + fhir_pending
             document_last_error = _state_get(connection, "document_sync_last_error")
+            failed_backfill = connection.execute(
+                "SELECT last_error FROM ("
+                "SELECT last_error, updated_at FROM nostr_document_backfill "
+                "WHERE owner_id = ? AND state = 'failed' "
+                "UNION ALL "
+                "SELECT last_error, updated_at "
+                "FROM nostr_document_backfill_requests "
+                "WHERE owner_id = ? AND state IN ('failed', 'revoked')) "
+                "WHERE last_error IS NOT NULL ORDER BY updated_at DESC LIMIT 1",
+                (session.owner_id, session.owner_id),
+            ).fetchone()
+            if failed_backfill and failed_backfill["last_error"]:
+                document_last_error = failed_backfill["last_error"]
             authorization = management_gate(connection, session.owner_id)
             import_status = _state_get(connection, "sync_import_status")
             import_manifest_id = _state_get(connection, "sync_import_manifest_id")
@@ -2619,6 +2668,21 @@ def install_nostr(app: FastAPI, deps: SimpleNamespace) -> None:
             ensure_tables(connection)
             _state_set(connection, "document_sync_enabled", "1")
             _state_set(connection, "document_sync_max_mib", str(request.max_mib))
+            max_bytes = request.max_mib * 1024 * 1024
+            connection.execute(
+                "UPDATE nostr_document_backfill "
+                "SET state = 'pending_request', last_error = NULL, updated_at = ? "
+                "WHERE owner_id = ? AND state = 'blocked_local_limit' "
+                "AND size <= ?",
+                (_now(), session.owner_id, max_bytes),
+            )
+            connection.execute(
+                "UPDATE nostr_document_backfill_requests "
+                "SET state = 'pending', last_error = NULL, updated_at = ? "
+                "WHERE owner_id = ? AND state = 'blocked_limit' "
+                "AND size <= ? AND requester_limit_bytes >= size",
+                (_now(), session.owner_id, max_bytes),
+            )
             deps.audit(connection, session.owner_id, session.key, "NOSTR_DOCUMENT_SETTINGS", {
                 "enabled": request.enabled, "max_mib": request.max_mib,
             })
@@ -3404,8 +3468,13 @@ def install_nostr(app: FastAPI, deps: SimpleNamespace) -> None:
         if not isinstance(event, dict):
             return None
         candidate = event.get("event_id")
+        if candidate is None:
+            candidate = event.get("request_id")
         if candidate is None and isinstance(event.get("event"), dict):
-            candidate = event["event"].get("event_id")
+            candidate = (
+                event["event"].get("event_id")
+                or event["event"].get("request_id")
+            )
         if candidate is None and isinstance(event.get("payload"), dict):
             candidate = event_id_of(event["payload"])
         return candidate if isinstance(candidate, str) and len(candidate) <= 64 else None
@@ -3434,6 +3503,11 @@ def install_nostr(app: FastAPI, deps: SimpleNamespace) -> None:
                 ).fetchone(),
                 connection.execute(
                     "SELECT 1 FROM nostr_fhir_resource_seen WHERE event_id = ?",
+                    (event_id,),
+                ).fetchone(),
+                connection.execute(
+                    "SELECT 1 FROM nostr_document_backfill_requests "
+                    "WHERE request_id = ?",
                     (event_id,),
                 ).fetchone(),
             ))
@@ -3734,16 +3808,59 @@ def install_nostr(app: FastAPI, deps: SimpleNamespace) -> None:
                 if patient is None:
                     continue
                 existing = connection.execute(
-                    "SELECT 1 FROM document_references WHERE owner_id = ? AND resource_id = ?",
+                    "SELECT payload FROM document_references "
+                    "WHERE owner_id = ? AND resource_id = ?",
                     (session.owner_id, event["document_id"]),
                 ).fetchone()
+                existing_resource = None
                 if existing:
-                    connection.execute(
-                        "DELETE FROM nostr_document_inbox WHERE event_id = ?", (row["event_id"],)
+                    existing_resource = deps.open_resource(
+                        session.key, "document_references",
+                        event["document_id"], existing["payload"],
                     )
-                    continue
+                    existing_missing = any(
+                        extension.get("url")
+                        == "urn:lifeledger:sync-status"
+                        and extension.get("valueString")
+                        == "content_missing_size_limit"
+                        for extension in existing_resource.get("extension", [])
+                    )
+                else:
+                    existing_missing = False
+                if existing:
+                    if (
+                        event["content_status"] != "complete"
+                        or not existing_missing
+                    ):
+                        connection.execute(
+                            "DELETE FROM nostr_document_inbox "
+                            "WHERE event_id = ?",
+                            (row["event_id"],),
+                        )
+                        continue
+                    existing_attachment = (
+                        existing_resource["content"][0]["attachment"]
+                    )
+                    if (
+                        existing_attachment.get("size") != event["size"]
+                        or base64.b64decode(
+                            existing_attachment.get("hash", ""), validate=True
+                        ).hex()
+                        != event["sha256"]
+                    ):
+                        raise ValueError(
+                            "document_placeholder_version_mismatch"
+                        )
                 resource = json.loads(json.dumps(event["resource"]))
                 if event["content_status"] == "size_limited":
+                    local_limit = (
+                        int(
+                            _state_get(connection, "document_sync_max_mib")
+                            or DEFAULT_DOCUMENT_MAX_MIB
+                        )
+                        * 1024
+                        * 1024
+                    )
                     resource["extension"].append({
                         "url": "urn:lifeledger:sync-status",
                         "valueString": "content_missing_size_limit",
@@ -3752,6 +3869,25 @@ def install_nostr(app: FastAPI, deps: SimpleNamespace) -> None:
                         connection, session, "DocumentReference", event["document_id"],
                         event["patient_id"], resource,
                         created_at=event.get("created_at"),
+                    )
+                    connection.execute(
+                        "INSERT INTO nostr_document_backfill"
+                        "(owner_id, document_id, document_version, source_device_id, "
+                        "source_device_epoch, object_id, size, sha256, state, "
+                        "attempts, last_error, created_at, updated_at) "
+                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, NULL, ?, ?)",
+                        (
+                            session.owner_id, event["document_id"],
+                            event["document_version"], event["device_id"],
+                            event["device_epoch"], event["object_id"],
+                            event["size"], event["sha256"],
+                            (
+                                "pending_request"
+                                if event["size"] <= local_limit
+                                else "blocked_local_limit"
+                            ),
+                            _now(), _now(),
+                        ),
                     )
                     connection.execute(
                         "DELETE FROM nostr_document_inbox WHERE event_id = ?",
@@ -3784,11 +3920,37 @@ def install_nostr(app: FastAPI, deps: SimpleNamespace) -> None:
                     resource["content"][0]["attachment"]["url"] = (
                         "urn:lifeledger:blob:" + local_id
                     )
-                    deps.record_resource(
-                        connection, session, "DocumentReference", event["document_id"],
-                        event["patient_id"], resource,
-                        created_at=event.get("created_at"),
-                    )
+                    if existing_missing:
+                        connection.execute(
+                            "UPDATE document_references SET payload = ? "
+                            "WHERE owner_id = ? AND resource_id = ?",
+                            (
+                                deps.seal_resource(
+                                    session.key, "document_references",
+                                    event["document_id"], resource,
+                                ),
+                                session.owner_id, event["document_id"],
+                            ),
+                        )
+                    else:
+                        deps.record_resource(
+                            connection, session, "DocumentReference",
+                            event["document_id"], event["patient_id"], resource,
+                            created_at=event.get("created_at"),
+                        )
+                    if event.get("request_id") is not None:
+                        connection.execute(
+                            "UPDATE nostr_document_backfill "
+                            "SET state = 'completed', last_error = NULL, "
+                            "updated_at = ? "
+                            "WHERE owner_id = ? AND document_version = ? "
+                            "AND last_request_id = ?",
+                            (
+                                _now(), session.owner_id,
+                                event["document_version"],
+                                event["request_id"],
+                            ),
+                        )
                     connection.execute(
                         "DELETE FROM nostr_document_inbox WHERE event_id = ?",
                         (row["event_id"],),
@@ -3797,6 +3959,37 @@ def install_nostr(app: FastAPI, deps: SimpleNamespace) -> None:
                         "resource_id": event["document_id"], "event_id": event["event_id"],
                     })
                     applied += 1
+                except (BlobIntegrityError, ValueError, OSError):
+                    if local_id:
+                        blob_path(
+                            deps.blobs_dir, local_id
+                        ).unlink(missing_ok=True)
+                    connection.execute(
+                        "DELETE FROM nostr_document_inbox WHERE event_id = ?",
+                        (row["event_id"],),
+                    )
+                    if event.get("request_id") is not None:
+                        connection.execute(
+                            "UPDATE nostr_document_backfill "
+                            "SET state = 'failed', "
+                            "last_error = 'document_backfill_integrity_failure', "
+                            "updated_at = ? "
+                            "WHERE owner_id = ? AND document_version = ? "
+                            "AND last_request_id = ?",
+                            (
+                                _now(), session.owner_id,
+                                event["document_version"],
+                                event["request_id"],
+                            ),
+                        )
+                    deps.audit(
+                        connection, session.owner_id, session.key,
+                        "NOSTR_DOCUMENT_REJECTED", {
+                            "resource_id": event["document_id"],
+                            "event_id": event["event_id"],
+                            "reason": "document_backfill_integrity_failure",
+                        },
+                    )
                 except BaseException:
                     if local_id:
                         blob_path(deps.blobs_dir, local_id).unlink(missing_ok=True)
@@ -4674,6 +4867,7 @@ def install_nostr(app: FastAPI, deps: SimpleNamespace) -> None:
             return {
                 "sent": 0,
                 "applied": 0,
+                "document_applied": 0,
                 "conflicts": 0,
                 "ignored": len(messages) - applied,
                 "rejected": 0,
@@ -4686,6 +4880,7 @@ def install_nostr(app: FastAPI, deps: SimpleNamespace) -> None:
         summary = {
             "sent": 0, "applied": 0, "conflicts": 0, "ignored": 0, "rejected": 0,
             "rejected_total": 0, "management_sent": 0, "management_applied": 0,
+            "document_applied": 0,
             "authorization": "AUTHORIZED",
         }
 
@@ -4702,6 +4897,9 @@ def install_nostr(app: FastAPI, deps: SimpleNamespace) -> None:
         try:
             if group is None:
                 raise HTTPException(status.HTTP_409_CONFLICT, "sync_group_not_ready")
+            applied_documents = apply_pending_documents(session)
+            summary["applied"] += applied_documents
+            summary["document_applied"] += applied_documents
             with transaction(db_path) as connection:
                 pending_management = connection.execute(
                     "SELECT event_id, payload FROM nostr_management_outbox "
@@ -4880,6 +5078,308 @@ def install_nostr(app: FastAPI, deps: SimpleNamespace) -> None:
                         )
                 summary["sent"] += 1
             with transaction(db_path) as connection:
+                pending_backfills = connection.execute(
+                    "SELECT * FROM nostr_document_backfill "
+                    "WHERE owner_id = ? AND state = 'pending_request' "
+                    "ORDER BY created_at, rowid",
+                    (session.owner_id,),
+                ).fetchall()
+                local_limit = (
+                    int(
+                        _state_get(connection, "document_sync_max_mib")
+                        or DEFAULT_DOCUMENT_MAX_MIB
+                    )
+                    * 1024
+                    * 1024
+                )
+            for row in pending_backfills:
+                if row["size"] > local_limit:
+                    with transaction(db_path) as connection:
+                        connection.execute(
+                            "UPDATE nostr_document_backfill "
+                            "SET state = 'blocked_local_limit', "
+                            "last_error = 'document_exceeds_configured_limit', "
+                            "updated_at = ? "
+                            "WHERE owner_id = ? AND document_version = ?",
+                            (
+                                _now(), session.owner_id,
+                                row["document_version"],
+                            ),
+                        )
+                    continue
+                with transaction(db_path) as connection:
+                    local = _local_causal_identity(session, db_path)
+                    if not causal_device_approval.is_approved(
+                        connection, session.owner_id, {
+                            "device_id": local.device_id,
+                            "device_epoch": local.device_epoch,
+                        },
+                    ):
+                        raise HTTPException(
+                            status.HTTP_409_CONFLICT,
+                            "local_causal_device_not_approved",
+                        )
+                request = {
+                    "version": 2,
+                    "kind": DOCUMENT_REQUEST_KIND,
+                    "request_id": str(uuid.uuid4()),
+                    "requester_device_id": local.device_id,
+                    "requester_device_epoch": local.device_epoch,
+                    "source_device_id": row["source_device_id"],
+                    "source_device_epoch": row["source_device_epoch"],
+                    "document_id": row["document_id"],
+                    "document_version": row["document_version"],
+                    "object_id": row["object_id"],
+                    "size": row["size"],
+                    "sha256": row["sha256"],
+                    "requester_limit_bytes": local_limit,
+                    "created_at": _now(),
+                    "synthetic": True,
+                }
+                envelope = sign_document_request(request, local.private_key)
+                sent = host(
+                    "sync.send",
+                    {
+                        "group_id_hex": group,
+                        "payload": json.dumps(
+                            envelope, separators=(",", ":"), sort_keys=True
+                        ),
+                    },
+                )
+                if not sent.get("published"):
+                    with transaction(db_path) as connection:
+                        connection.execute(
+                            "UPDATE nostr_document_backfill "
+                            "SET attempts = attempts + 1, "
+                            "state = CASE WHEN attempts + 1 >= ? "
+                            "THEN 'failed' ELSE 'pending_request' END, "
+                            "last_error = 'sync_publish_failed', updated_at = ? "
+                            "WHERE owner_id = ? AND document_version = ? "
+                            "AND state = 'pending_request'",
+                            (
+                                MAX_DOCUMENT_BACKFILL_ATTEMPTS, _now(),
+                                session.owner_id, row["document_version"],
+                            ),
+                        )
+                    raise HTTPException(
+                        status.HTTP_503_SERVICE_UNAVAILABLE,
+                        "sync_publish_failed",
+                    )
+                with transaction(db_path) as connection:
+                    connection.execute(
+                        "UPDATE nostr_document_backfill "
+                        "SET state = 'requested', attempts = attempts + 1, "
+                        "last_request_id = ?, last_error = NULL, updated_at = ? "
+                        "WHERE owner_id = ? AND document_version = ? "
+                        "AND state = 'pending_request'",
+                        (
+                            request["request_id"], _now(), session.owner_id,
+                            row["document_version"],
+                        ),
+                    )
+                summary["sent"] += 1
+            with transaction(db_path) as connection:
+                pending_responses = connection.execute(
+                    "SELECT * FROM nostr_document_backfill_requests "
+                    "WHERE owner_id = ? AND state = 'pending' "
+                    "ORDER BY received_at, rowid",
+                    (session.owner_id,),
+                ).fetchall()
+                response_limit = (
+                    int(
+                        _state_get(connection, "document_sync_max_mib")
+                        or DEFAULT_DOCUMENT_MAX_MIB
+                    )
+                    * 1024
+                    * 1024
+                )
+            for request_row in pending_responses:
+                with transaction(db_path) as connection:
+                    if (
+                        not causal_device_approval.is_approved(
+                            connection, session.owner_id, {
+                                "device_id": request_row[
+                                    "requester_device_id"
+                                ],
+                                "device_epoch": request_row[
+                                    "requester_device_epoch"
+                                ],
+                            }
+                        )
+                        or management_gate(
+                            connection, session.owner_id
+                        ) != "AUTHORIZED"
+                    ):
+                        connection.execute(
+                            "UPDATE nostr_document_backfill_requests "
+                            "SET state = 'revoked', "
+                            "last_error = 'device_authorization_revoked', "
+                            "updated_at = ? WHERE request_id = ?",
+                            (_now(), request_row["request_id"]),
+                        )
+                        continue
+                    document = connection.execute(
+                        "SELECT payload, patient_id FROM document_references "
+                        "WHERE owner_id = ? AND resource_id = ?",
+                        (
+                            session.owner_id,
+                            request_row["document_id"],
+                        ),
+                    ).fetchone()
+                    if document is None:
+                        connection.execute(
+                            "UPDATE nostr_document_backfill_requests "
+                            "SET state = 'failed', "
+                            "last_error = 'document_backfill_source_missing', "
+                            "updated_at = ? WHERE request_id = ?",
+                            (_now(), request_row["request_id"]),
+                        )
+                        continue
+                    resource = deps.open_resource(
+                        session.key, "document_references",
+                        request_row["document_id"], document["payload"],
+                    )
+                    attachment = resource["content"][0]["attachment"]
+                    url = attachment.get("url")
+                    valid_source = (
+                        resource.get("status") == "current"
+                        and attachment.get("size") == request_row["size"]
+                        and isinstance(url, str)
+                        and url.startswith("urn:lifeledger:blob:")
+                        and base64.b64decode(
+                            attachment.get("hash", ""), validate=True
+                        ).hex()
+                        == request_row["sha256"]
+                    )
+                    if not valid_source:
+                        connection.execute(
+                            "UPDATE nostr_document_backfill_requests "
+                            "SET state = 'failed', "
+                            "last_error = 'document_backfill_source_changed', "
+                            "updated_at = ? WHERE request_id = ?",
+                            (_now(), request_row["request_id"]),
+                        )
+                        continue
+                    if (
+                        request_row["size"] > response_limit
+                        or request_row["size"]
+                        > request_row["requester_limit_bytes"]
+                    ):
+                        connection.execute(
+                            "UPDATE nostr_document_backfill_requests "
+                            "SET state = 'blocked_limit', "
+                            "last_error = 'document_exceeds_configured_limit', "
+                            "updated_at = ? WHERE request_id = ?",
+                            (_now(), request_row["request_id"]),
+                        )
+                        continue
+                    identity = _local_causal_identity(session, db_path)
+                transfer_directory = Path(f"{deps.blobs_dir}.transfer")
+                try:
+                    transfer = export_transfer_blob(
+                        deps.blobs_dir, session.key,
+                        url.removeprefix("urn:lifeledger:blob:"),
+                        transfer_directory,
+                    )
+                except (BlobIntegrityError, OSError, ValueError):
+                    with transaction(db_path) as connection:
+                        connection.execute(
+                            "UPDATE nostr_document_backfill_requests "
+                            "SET state = 'failed', "
+                            "last_error = 'document_backfill_source_unavailable', "
+                            "updated_at = ? WHERE request_id = ?",
+                            (_now(), request_row["request_id"]),
+                        )
+                    summary["ignored"] += 1
+                    continue
+                transfer_path = blob_path(
+                    transfer_directory, transfer.object_id
+                )
+                try:
+                    ciphertext = transfer_path.read_bytes()
+                finally:
+                    transfer_path.unlink(missing_ok=True)
+                if (
+                    transfer.size != request_row["size"]
+                    or not hmac.compare_digest(
+                        transfer.sha256, request_row["sha256"]
+                    )
+                ):
+                    raise ValueError("document_backfill_digest_mismatch")
+                metadata = json.loads(json.dumps(resource))
+                metadata_attachment = metadata["content"][0]["attachment"]
+                metadata_attachment.pop("url", None)
+                metadata_attachment.pop("data", None)
+                response_event = {
+                    "version": 2,
+                    "kind": DOCUMENT_KIND,
+                    "event_id": str(uuid.uuid4()),
+                    "device_id": identity.device_id,
+                    "device_epoch": identity.device_epoch,
+                    "document_id": request_row["document_id"],
+                    "document_version": request_row["document_version"],
+                    "patient_id": document["patient_id"],
+                    "resource": metadata,
+                    "object_id": transfer.object_id,
+                    "size": transfer.size,
+                    "sha256": transfer.sha256,
+                    "content_status": "complete",
+                    "source_limit_bytes": response_limit,
+                    "transfer_key": base64.b64encode(
+                        transfer.key
+                    ).decode("ascii"),
+                    "ciphertext": base64.b64encode(
+                        ciphertext
+                    ).decode("ascii"),
+                    "request_id": request_row["request_id"],
+                    "recipient_device_id": request_row[
+                        "requester_device_id"
+                    ],
+                    "synthetic": True,
+                    "created_at": resource.get("date") or _now(),
+                }
+                response_envelope = sign_document_event(
+                    response_event, identity.private_key
+                )
+                sent = host(
+                    "sync.send",
+                    {
+                        "group_id_hex": group,
+                        "payload": json.dumps(
+                            response_envelope,
+                            separators=(",", ":"),
+                            sort_keys=True,
+                        ),
+                    },
+                )
+                if not sent.get("published"):
+                    with transaction(db_path) as connection:
+                        connection.execute(
+                            "UPDATE nostr_document_backfill_requests "
+                            "SET attempts = attempts + 1, "
+                            "state = CASE WHEN attempts + 1 >= ? "
+                            "THEN 'failed' ELSE 'pending' END, "
+                            "last_error = 'sync_publish_failed', updated_at = ? "
+                            "WHERE request_id = ? AND state = 'pending'",
+                            (
+                                MAX_DOCUMENT_BACKFILL_ATTEMPTS, _now(),
+                                request_row["request_id"],
+                            ),
+                        )
+                    raise HTTPException(
+                        status.HTTP_503_SERVICE_UNAVAILABLE,
+                        "sync_publish_failed",
+                    )
+                with transaction(db_path) as connection:
+                    connection.execute(
+                        "UPDATE nostr_document_backfill_requests "
+                        "SET state = 'sent', attempts = attempts + 1, "
+                        "last_error = NULL, updated_at = ? "
+                        "WHERE request_id = ? AND state = 'pending'",
+                        (_now(), request_row["request_id"]),
+                    )
+                summary["sent"] += 1
+            with transaction(db_path) as connection:
                 pending_resources = connection.execute(
                     "SELECT event_id, payload FROM nostr_fhir_resource_outbox "
                     "WHERE owner_id = ? AND sent_at IS NULL ORDER BY rowid",
@@ -4998,6 +5498,7 @@ def install_nostr(app: FastAPI, deps: SimpleNamespace) -> None:
                         CHAT_KIND,
                         DOCUMENT_IMPORT_KIND,
                         DOCUMENT_KIND,
+                        DOCUMENT_REQUEST_KIND,
                         fhir_resource_event.KIND,
                     }
                     if (
@@ -5009,6 +5510,7 @@ def install_nostr(app: FastAPI, deps: SimpleNamespace) -> None:
                         and nested_kind not in {
                             *device_management_event.KINDS,
                             DOCUMENT_KIND,
+                            DOCUMENT_REQUEST_KIND,
                             fhir_resource_event.KIND,
                             CHAT_KIND,
                         }
@@ -5178,6 +5680,36 @@ def install_nostr(app: FastAPI, deps: SimpleNamespace) -> None:
                                 connection, session.owner_id, document_event["device_id"]
                             ):
                                 raise PermissionError("incompatible_peer_protocol")
+                            if document_event.get("recipient_device_id") is not None:
+                                local = connection.execute(
+                                    "SELECT device_id FROM causal_local_device "
+                                    "WHERE owner_id = ?", (session.owner_id,)
+                                ).fetchone()
+                                if (
+                                    local is None
+                                    or local["device_id"]
+                                    != document_event["recipient_device_id"]
+                                ):
+                                    continue
+                                pending = connection.execute(
+                                    "SELECT 1 FROM nostr_document_backfill "
+                                    "WHERE owner_id = ? "
+                                    "AND document_version = ? "
+                                    "AND source_device_id = ? "
+                                    "AND sha256 = ? AND state = 'requested' "
+                                    "AND last_request_id = ?",
+                                    (
+                                        session.owner_id,
+                                        document_event["document_version"],
+                                        document_event["device_id"],
+                                        document_event["sha256"],
+                                        document_event.get("request_id"),
+                                    ),
+                                ).fetchone()
+                                if pending is None:
+                                    raise ValueError(
+                                        "document_backfill_request_mismatch"
+                                    )
                             seen = connection.execute(
                                 "SELECT 1 FROM nostr_document_seen WHERE event_id = ?",
                                 (document_event["event_id"],),
@@ -5199,8 +5731,122 @@ def install_nostr(app: FastAPI, deps: SimpleNamespace) -> None:
                                      f"nostr_document_inbox:{document_event['event_id']}".encode(),
                                  ), int(authorized_import_event)),
                             )
-                        summary["applied"] += apply_pending_documents(session)
+                        applied_documents = apply_pending_documents(session)
+                        summary["applied"] += applied_documents
+                        summary["document_applied"] += applied_documents
                         clear_rejection_for_event(session, document_event["event_id"])
+                        continue
+                    if (
+                        isinstance(event, dict)
+                        and event.get("event", {}).get("kind")
+                        == DOCUMENT_REQUEST_KIND
+                    ):
+                        request = verify_document_request(event)
+                        with transaction(db_path) as connection:
+                            local = connection.execute(
+                                "SELECT device_id, device_epoch "
+                                "FROM causal_local_device WHERE owner_id = ?",
+                                (session.owner_id,),
+                            ).fetchone()
+                            if (
+                                local is None
+                                or local["device_id"]
+                                != request["source_device_id"]
+                                or local["device_epoch"]
+                                != request["source_device_epoch"]
+                            ):
+                                continue
+                            if management_gate(
+                                connection, session.owner_id
+                            ) != "AUTHORIZED":
+                                raise PermissionError("device_authorization_revoked")
+                            if not causal_device_approval.is_approved(
+                                connection, session.owner_id, {
+                                    "device_id": request["requester_device_id"],
+                                    "device_epoch": request[
+                                        "requester_device_epoch"
+                                    ],
+                                }
+                            ):
+                                raise PermissionError(
+                                    "document_requester_not_approved"
+                                )
+                            if not source_is_compatible(
+                                connection, session.owner_id,
+                                request["requester_device_id"],
+                            ):
+                                raise PermissionError(
+                                    "incompatible_peer_protocol"
+                                )
+                            document = connection.execute(
+                                "SELECT payload FROM document_references "
+                                "WHERE owner_id = ? AND resource_id = ?",
+                                (session.owner_id, request["document_id"]),
+                            ).fetchone()
+                            if document is None:
+                                raise ValueError(
+                                    "document_backfill_source_missing"
+                                )
+                            resource = deps.open_resource(
+                                session.key, "document_references",
+                                request["document_id"], document["payload"],
+                            )
+                            attachment = resource["content"][0]["attachment"]
+                            if (
+                                resource.get("status") != "current"
+                                or attachment.get("size") != request["size"]
+                                or base64.b64decode(
+                                    attachment.get("hash", ""), validate=True
+                                ).hex()
+                                != request["sha256"]
+                            ):
+                                raise ValueError(
+                                    "document_backfill_source_changed"
+                                )
+                            if request["requester_limit_bytes"] < request["size"]:
+                                raise ValueError(
+                                    "document_requester_limit_bypassed"
+                                )
+                            source_limit = (
+                                int(
+                                    _state_get(
+                                        connection, "document_sync_max_mib"
+                                    )
+                                    or DEFAULT_DOCUMENT_MAX_MIB
+                                )
+                                * 1024
+                                * 1024
+                            )
+                            connection.execute(
+                                "INSERT OR IGNORE INTO "
+                                "nostr_document_backfill_requests"
+                                "(request_id, owner_id, document_id, "
+                                "document_version, object_id, "
+                                "requester_device_id, requester_device_epoch, "
+                                "size, sha256, requester_limit_bytes, state, "
+                                "attempts, last_error, received_at, updated_at) "
+                                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, "
+                                "NULL, ?, ?)",
+                                (
+                                    request["request_id"], session.owner_id,
+                                    request["document_id"],
+                                    request["document_version"],
+                                    request["object_id"],
+                                    request["requester_device_id"],
+                                    request["requester_device_epoch"],
+                                    request["size"], request["sha256"],
+                                    request["requester_limit_bytes"],
+                                    (
+                                        "pending"
+                                        if request["size"] <= source_limit
+                                        else "blocked_limit"
+                                    ),
+                                    _now(), _now(),
+                                ),
+                            )
+                        clear_rejection_for_event(
+                            session, request["request_id"]
+                        )
                         continue
                     if (
                         isinstance(event, dict)

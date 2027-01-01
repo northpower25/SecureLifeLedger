@@ -5006,6 +5006,15 @@ def create_app(
                     "resource_type": "DocumentReference",
                     "resource_id": document_id,
                 })
+                nostr_sync.ensure_tables(connection)
+                connection.execute(
+                    "UPDATE nostr_document_backfill "
+                    "SET state = 'failed', last_error = 'document_deleted', "
+                    "updated_at = ? "
+                    "WHERE owner_id = ? AND document_id = ? "
+                    "AND state NOT IN ('completed', 'failed')",
+                    (nostr_sync._now(), session.owner_id, document_id),
+                )
                 _outbox(connection, session.owner_id, session.key, "fhir.deleted.v1", document_id)
         return Response(status_code=status.HTTP_204_NO_CONTENT)
 

@@ -328,6 +328,7 @@ export function NostrSettings({
         </label>
         <button type="button" disabled={busy} onClick={() => void run(async () => {
           await post("/documents/settings", await withProof({ enabled: true, max_mib: documentMaxMib }));
+          await syncNow();
         })}>{de ? "Speichern" : "Save"}</button>
       </div>
       {status.documents?.last_error && <p className="error">{status.documents.last_error}</p>}

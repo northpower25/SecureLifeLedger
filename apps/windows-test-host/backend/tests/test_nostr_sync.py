@@ -2,6 +2,7 @@ import json
 import hashlib
 import os
 import sys
+import time
 import uuid
 import base64
 from datetime import datetime, timezone
@@ -114,6 +115,25 @@ def make_device(tmp_path, name):
         "password": PASSWORD, "code": pyotp.TOTP(setup.json()["totp_secret"]).now()})
     assert confirmation.status_code == 200
     client.headers["Authorization"] = f"Bearer {confirmation.json()['access_token']}"
+    setattr(client, "_test_totp_secret", setup.json()["totp_secret"])
+    return client
+
+
+def restart_device(tmp_path, name, previous):
+    secret = getattr(previous, "_test_totp_secret")
+    previous.close()
+    client = TestClient(
+        create_app(tmp_path / name / "lifeledger.sqlite3", dev_api=True)
+    )
+    unlocked = client.post("/api/v1/owner/unlock", json={
+        "password": PASSWORD,
+        "code": pyotp.TOTP(secret).at(
+            (int(time.time() // 30) + 1) * 30
+        ),
+    })
+    assert unlocked.status_code == 200, unlocked.text
+    client.headers["Authorization"] = "Bearer " + unlocked.json()["access_token"]
+    setattr(client, "_test_totp_secret", secret)
     return client
 
 
@@ -813,14 +833,106 @@ def test_document_over_configured_limit_sends_persistent_placeholder(tmp_path):
     assert target.get(
         f"/api/v1/documents/{created.json()['id']}"
     ).status_code == 200
+    target = restart_device(tmp_path, "b", target)
+    assert target.get("/api/v1/nostr/status").json()["documents"]["pending"] == 1
+    assert target.post("/api/v1/nostr/documents/settings", json={
+        **GOOD, "enabled": True, "max_mib": 2,
+    }).status_code == 200
+    request_sent = target.post("/api/v1/nostr/sync/run")
+    assert request_sent.status_code == 200
+    assert request_sent.json()["sent"] == 1
+    assert source.post("/api/v1/nostr/sync/run").json()["applied"] == 0
+    assert source.get("/api/v1/nostr/status").json()["documents"]["pending"] == 1
+    source = restart_device(tmp_path, "a", source)
     assert source.post("/api/v1/nostr/documents/settings", json={
         **GOOD, "enabled": True, "max_mib": 2,
     }).status_code == 200
+    assert source.post("/api/v1/nostr/sync/run").json()["sent"] == 1
+    completed = target.post("/api/v1/nostr/sync/run")
+    assert completed.status_code == 200
+    assert completed.json()["applied"] == 1
+    remote = target.get(
+        f"/api/v1/documents/{created.json()['id']}"
+    )
+    assert remote.status_code == 200
+    assert base64.b64decode(
+        remote.json()["content"][0]["attachment"]["data"]
+    ) == content
+    completed_entry = next(
+        item for item in target.get(
+            f"/api/v1/patients/{patient_id}/timeline"
+        ).json()
+        if item["resource_type"] == "DocumentReference"
+    )
+    assert completed_entry["sync_status"] == "complete"
+    assert target.get("/api/v1/nostr/status").json()["documents"]["pending"] == 0
+    assert target.post("/api/v1/nostr/sync/run").json()["sent"] == 0
     timeline = source.get(f"/api/v1/patients/{patient_id}/timeline").json()
     assert next(
         item for item in timeline if item["resource_type"] == "DocumentReference"
     )["sync_eligible"] is True
     assert target.get(f"/api/v1/patients/{patient_id}/timeline").json()
+
+
+@pytest.mark.parametrize("blocker", ["revoked", "deleted"])
+def test_document_backfill_rejects_revocation_and_deleted_source(
+    tmp_path, blocker
+):
+    source, target = make_device(tmp_path, "a"), make_device(tmp_path, "b")
+    assert source.post("/api/v1/nostr/identity/create", json=GOOD).status_code == 200
+    exported = source.post("/api/v1/nostr/identity/export", json={
+        **GOOD, "export_passphrase": "correct horse battery",
+    }).json()["ncryptsec"]
+    assert target.post("/api/v1/nostr/identity/import", json={
+        **GOOD, "ncryptsec": exported,
+        "export_passphrase": "correct horse battery",
+    }).status_code == 200
+    identities = enable_causal_devices(source, target)
+    enable_sync(source)
+    enable_sync(target, "join")
+    assert source.post("/api/v1/nostr/documents/settings", json={
+        **GOOD, "enabled": True, "max_mib": 1,
+    }).status_code == 200
+    assert target.post("/api/v1/nostr/documents/settings", json={
+        **GOOD, "enabled": True, "max_mib": 2,
+    }).status_code == 200
+    patient_id = source.post(
+        "/api/v1/patients", json=patient_request("Revoked backfill")
+    ).json()["id"]
+    source.post("/api/v1/nostr/sync/run")
+    target.post("/api/v1/nostr/sync/run")
+    content = b"x" * (1024 * 1024 + 1)
+    created = source.post(
+        f"/api/v1/patients/{patient_id}/documents",
+        json={
+            "patient_id": patient_id,
+            "title": "Revoked backfill",
+            "content_type": "text/plain",
+            "content_base64": base64.b64encode(content).decode(),
+            "synthetic": True,
+        },
+    )
+    source.post("/api/v1/nostr/sync/run")
+    target.post("/api/v1/nostr/sync/run")
+    request = target.post("/api/v1/nostr/sync/run")
+    assert request.json()["sent"] == 1
+    if blocker == "revoked":
+        assert source.post("/api/v1/nostr/causal/devices/revoke", json={
+            **GOOD,
+            "device_id": identities[1]["device_id"],
+            "device_epoch": identities[1]["device_epoch"],
+        }).status_code == 200
+    else:
+        assert source.delete(
+            f"/api/v1/documents/{created.json()['id']}"
+        ).status_code == 204
+    received = source.post("/api/v1/nostr/sync/run")
+    assert received.json()["sent"] == 0
+    assert received.json()["rejected"] >= 1
+    placeholder = target.get(
+        f"/api/v1/documents/{created.json()['id']}"
+    ).json()
+    assert placeholder["content"][0]["attachment"]["data"] is None
 
 
 def test_revoked_causal_device_cannot_apply_patient_event(tmp_path):

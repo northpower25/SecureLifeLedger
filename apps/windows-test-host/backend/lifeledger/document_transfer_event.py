@@ -27,7 +27,7 @@ COMMON_FIELDS = {
     "size", "sha256", "content_status", "source_limit_bytes", "synthetic",
 }
 CONTENT_FIELDS = {"transfer_key", "ciphertext"}
-OPTIONAL_FIELDS = {"created_at"}
+OPTIONAL_FIELDS = {"created_at", "request_id", "recipient_device_id"}
 
 
 def _uuid(value: Any) -> bool:
@@ -109,6 +109,16 @@ def canonical_event(event: Any) -> bytes:
         not isinstance(created_at, str) or len(created_at) > 64
     ):
         raise ValueError("invalid document timestamp")
+    request_id = event.get("request_id")
+    recipient_device_id = event.get("recipient_device_id")
+    if (request_id is None) != (recipient_device_id is None):
+        raise ValueError("invalid backfill recipient binding")
+    if request_id is not None and (
+        not _uuid(request_id)
+        or not isinstance(recipient_device_id, str)
+        or not KEY.fullmatch(recipient_device_id)
+    ):
+        raise ValueError("invalid backfill recipient binding")
     try:
         if base64.b64decode(
             attachment["hash"], validate=True

@@ -20,6 +20,11 @@ from lifeledger.document_blobs import (
     write_blob,
 )
 from lifeledger.document_transfer_event import KIND, canonical_event, public_id, sign, verify
+from lifeledger.document_request_event import (
+    KIND as REQUEST_KIND,
+    sign as sign_request,
+    verify as verify_request,
+)
 
 
 def test_blob_round_trip_encrypts_content_and_uses_opaque_name(tmp_path):
@@ -185,6 +190,35 @@ def test_size_limited_document_envelope_contains_only_metadata():
         altered = json.loads(json.dumps(envelope))
         altered["event"]["content_status"] = "complete"
         verify(altered)
+
+
+def test_document_request_binds_requester_source_content_and_limit():
+    requester = Ed25519PrivateKey.generate()
+    request = {
+        "version": 2,
+        "kind": REQUEST_KIND,
+        "request_id": str(uuid.uuid4()),
+        "requester_device_id": public_id(requester),
+        "requester_device_epoch": str(uuid.uuid4()),
+        "source_device_id": "a" * 64,
+        "source_device_epoch": str(uuid.uuid4()),
+        "document_id": str(uuid.uuid4()),
+        "document_version": str(uuid.uuid4()),
+        "object_id": str(uuid.uuid4()),
+        "size": 7 * 1024 * 1024,
+        "sha256": hashlib.sha256(b"synthetic").hexdigest(),
+        "requester_limit_bytes": 10 * 1024 * 1024,
+        "created_at": "2027-01-01T00:00:00+00:00",
+        "synthetic": True,
+    }
+    envelope = sign_request(request, requester)
+    assert verify_request(envelope) == request
+    tampered = json.loads(json.dumps(envelope))
+    tampered["event"]["document_id"] = str(uuid.uuid4())
+    with pytest.raises(ValueError, match="request signature"):
+        verify_request(tampered)
+    with pytest.raises(ValueError, match="requester key mismatch"):
+        sign_request(request, Ed25519PrivateKey.generate())
 
 
 @pytest.mark.parametrize("failure", ["key", "ciphertext", "tag", "truncated", "object_id", "digest"])
