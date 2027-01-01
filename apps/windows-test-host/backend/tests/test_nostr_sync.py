@@ -843,10 +843,26 @@ def test_document_over_configured_limit_sends_persistent_placeholder(tmp_path):
     assert request_sent.json()["sent"] == 1
     assert source.post("/api/v1/nostr/sync/run").json()["applied"] == 0
     assert source.get("/api/v1/nostr/status").json()["documents"]["pending"] == 1
+    assert target.post("/api/v1/nostr/documents/settings", json={
+        **GOOD, "enabled": True, "max_mib": 1,
+    }).status_code == 200
     source = restart_device(tmp_path, "a", source)
     assert source.post("/api/v1/nostr/documents/settings", json={
         **GOOD, "enabled": True, "max_mib": 2,
     }).status_code == 200
+    assert source.post("/api/v1/nostr/sync/run").json()["sent"] == 1
+    lowered_limit = target.post("/api/v1/nostr/sync/run")
+    assert lowered_limit.status_code == 200
+    assert lowered_limit.json()["applied"] == 0
+    still_missing = target.get(
+        f"/api/v1/documents/{created.json()['id']}"
+    ).json()
+    assert still_missing["content"][0]["attachment"]["data"] is None
+    assert target.post("/api/v1/nostr/documents/settings", json={
+        **GOOD, "enabled": True, "max_mib": 2,
+    }).status_code == 200
+    assert target.post("/api/v1/nostr/sync/run").json()["sent"] == 1
+    source.post("/api/v1/nostr/sync/run")
     assert source.post("/api/v1/nostr/sync/run").json()["sent"] == 1
     completed = target.post("/api/v1/nostr/sync/run")
     assert completed.status_code == 200
@@ -874,7 +890,7 @@ def test_document_over_configured_limit_sends_persistent_placeholder(tmp_path):
     assert target.get(f"/api/v1/patients/{patient_id}/timeline").json()
 
 
-@pytest.mark.parametrize("blocker", ["revoked", "deleted"])
+@pytest.mark.parametrize("blocker", ["revoked", "deleted", "disabled"])
 def test_document_backfill_rejects_revocation_and_deleted_source(
     tmp_path, blocker
 ):
@@ -922,10 +938,20 @@ def test_document_backfill_rejects_revocation_and_deleted_source(
             "device_id": identities[1]["device_id"],
             "device_epoch": identities[1]["device_epoch"],
         }).status_code == 200
-    else:
+    elif blocker == "deleted":
         assert source.delete(
             f"/api/v1/documents/{created.json()['id']}"
         ).status_code == 204
+    else:
+        disabled = source.post(
+            "/api/v1/nostr/documents/settings",
+            json={**GOOD, "enabled": False, "max_mib": 2},
+        )
+        assert disabled.status_code == 200
+        assert disabled.json()["enabled"] is False
+        assert source.get(
+            "/api/v1/nostr/status"
+        ).json()["documents"]["enabled"] is False
     received = source.post("/api/v1/nostr/sync/run")
     assert received.json()["sent"] == 0
     assert received.json()["rejected"] >= 1
@@ -933,6 +959,55 @@ def test_document_backfill_rejects_revocation_and_deleted_source(
         f"/api/v1/documents/{created.json()['id']}"
     ).json()
     assert placeholder["content"][0]["attachment"]["data"] is None
+
+
+def test_complete_event_above_target_limit_becomes_persistent_placeholder(tmp_path):
+    source, target = make_device(tmp_path, "a"), make_device(tmp_path, "b")
+    assert source.post("/api/v1/nostr/identity/create", json=GOOD).status_code == 200
+    exported = source.post("/api/v1/nostr/identity/export", json={
+        **GOOD, "export_passphrase": "correct horse battery",
+    }).json()["ncryptsec"]
+    assert target.post("/api/v1/nostr/identity/import", json={
+        **GOOD, "ncryptsec": exported,
+        "export_passphrase": "correct horse battery",
+    }).status_code == 200
+    enable_causal_devices(source, target)
+    enable_sync(source)
+    enable_sync(target, "join")
+    for client, limit in ((source, 2), (target, 1)):
+        assert client.post("/api/v1/nostr/documents/settings", json={
+            **GOOD, "enabled": True, "max_mib": limit,
+        }).status_code == 200
+    patient_id = source.post(
+        "/api/v1/patients", json=patient_request("Target limit")
+    ).json()["id"]
+    source.post("/api/v1/nostr/sync/run")
+    target.post("/api/v1/nostr/sync/run")
+    content = b"x" * (1024 * 1024 + 1)
+    created = source.post(
+        f"/api/v1/patients/{patient_id}/documents",
+        json={
+            "patient_id": patient_id,
+            "title": "Target limited",
+            "content_type": "text/plain",
+            "content_base64": base64.b64encode(content).decode(),
+            "synthetic": True,
+        },
+    )
+    assert source.post("/api/v1/nostr/sync/run").json()["sent"] == 1
+    assert target.post("/api/v1/nostr/sync/run").json()["applied"] == 1
+    timeline = target.get(
+        f"/api/v1/patients/{patient_id}/timeline"
+    ).json()
+    placeholder = next(
+        item for item in timeline
+        if item["resource_type"] == "DocumentReference"
+    )
+    assert placeholder["sync_status"] == "content_missing_size_limited"
+    assert target.get(
+        f"/api/v1/documents/{created.json()['id']}"
+    ).json()["content"][0]["attachment"]["data"] is None
+    assert target.get("/api/v1/nostr/status").json()["documents"]["pending"] == 1
 
 
 def test_revoked_causal_device_cannot_apply_patient_event(tmp_path):

@@ -2666,27 +2666,32 @@ def install_nostr(app: FastAPI, deps: SimpleNamespace) -> None:
         with transaction(db_path) as connection:
             deps.check_session(connection, session)
             ensure_tables(connection)
-            _state_set(connection, "document_sync_enabled", "1")
+            _state_set(
+                connection,
+                "document_sync_enabled",
+                "1" if request.enabled else "0",
+            )
             _state_set(connection, "document_sync_max_mib", str(request.max_mib))
             max_bytes = request.max_mib * 1024 * 1024
-            connection.execute(
-                "UPDATE nostr_document_backfill "
-                "SET state = 'pending_request', last_error = NULL, updated_at = ? "
-                "WHERE owner_id = ? AND state = 'blocked_local_limit' "
-                "AND size <= ?",
-                (_now(), session.owner_id, max_bytes),
-            )
-            connection.execute(
-                "UPDATE nostr_document_backfill_requests "
-                "SET state = 'pending', last_error = NULL, updated_at = ? "
-                "WHERE owner_id = ? AND state = 'blocked_limit' "
-                "AND size <= ? AND requester_limit_bytes >= size",
-                (_now(), session.owner_id, max_bytes),
-            )
+            if request.enabled:
+                connection.execute(
+                    "UPDATE nostr_document_backfill "
+                    "SET state = 'pending_request', last_error = NULL, updated_at = ? "
+                    "WHERE owner_id = ? AND state = 'blocked_local_limit' "
+                    "AND size <= ?",
+                    (_now(), session.owner_id, max_bytes),
+                )
+                connection.execute(
+                    "UPDATE nostr_document_backfill_requests "
+                    "SET state = 'pending', last_error = NULL, updated_at = ? "
+                    "WHERE owner_id = ? AND state = 'blocked_limit' "
+                    "AND size <= ? AND requester_limit_bytes >= size",
+                    (_now(), session.owner_id, max_bytes),
+                )
             deps.audit(connection, session.owner_id, session.key, "NOSTR_DOCUMENT_SETTINGS", {
                 "enabled": request.enabled, "max_mib": request.max_mib,
             })
-        return {"enabled": True, "max_mib": request.max_mib}
+        return {"enabled": request.enabled, "max_mib": request.max_mib}
 
     @app.get("/api/v1/nostr/diagnostics", tags=["NOSTR"])
     def diagnostic_status(session: SessionDependency) -> dict[str, Any]:
@@ -3807,6 +3812,18 @@ def install_nostr(app: FastAPI, deps: SimpleNamespace) -> None:
                 ).fetchone()
                 if patient is None:
                     continue
+                local_limit = (
+                    int(
+                        _state_get(connection, "document_sync_max_mib")
+                        or DEFAULT_DOCUMENT_MAX_MIB
+                    )
+                    * 1024
+                    * 1024
+                )
+                needs_placeholder = (
+                    event["content_status"] == "size_limited"
+                    or event["size"] > local_limit
+                )
                 existing = connection.execute(
                     "SELECT payload FROM document_references "
                     "WHERE owner_id = ? AND resource_id = ?",
@@ -3828,10 +3845,25 @@ def install_nostr(app: FastAPI, deps: SimpleNamespace) -> None:
                 else:
                     existing_missing = False
                 if existing:
-                    if (
-                        event["content_status"] != "complete"
-                        or not existing_missing
-                    ):
+                    if existing_missing and needs_placeholder:
+                        connection.execute(
+                            "UPDATE nostr_document_backfill "
+                            "SET state = 'blocked_local_limit', "
+                            "last_error = 'document_exceeds_configured_limit', "
+                            "updated_at = ? "
+                            "WHERE owner_id = ? AND document_version = ?",
+                            (
+                                _now(), session.owner_id,
+                                event["document_version"],
+                            ),
+                        )
+                        connection.execute(
+                            "DELETE FROM nostr_document_inbox "
+                            "WHERE event_id = ?",
+                            (row["event_id"],),
+                        )
+                        continue
+                    if not existing_missing:
                         connection.execute(
                             "DELETE FROM nostr_document_inbox "
                             "WHERE event_id = ?",
@@ -3852,15 +3884,7 @@ def install_nostr(app: FastAPI, deps: SimpleNamespace) -> None:
                             "document_placeholder_version_mismatch"
                         )
                 resource = json.loads(json.dumps(event["resource"]))
-                if event["content_status"] == "size_limited":
-                    local_limit = (
-                        int(
-                            _state_get(connection, "document_sync_max_mib")
-                            or DEFAULT_DOCUMENT_MAX_MIB
-                        )
-                        * 1024
-                        * 1024
-                    )
+                if needs_placeholder:
                     resource["extension"].append({
                         "url": "urn:lifeledger:sync-status",
                         "valueString": "content_missing_size_limit",
@@ -5017,17 +5041,17 @@ def install_nostr(app: FastAPI, deps: SimpleNamespace) -> None:
                         )
                 summary["sent"] += 1
             with transaction(db_path) as connection:
+                document_enabled = (
+                    _state_get(connection, "document_sync_enabled") == "1"
+                )
                 pending_documents = connection.execute(
                     "SELECT event_id, payload FROM nostr_document_outbox WHERE sent_at IS NULL "
                     "AND owner_id = ? ORDER BY created_at, rowid", (session.owner_id,)
-                ).fetchall() if import_ready else []
+                ).fetchall() if import_ready and document_enabled else []
                 document_max_bytes = (
                     int(_state_get(connection, "document_sync_max_mib") or DEFAULT_DOCUMENT_MAX_MIB)
                     * 1024 * 1024
                 )
-                document_enabled = _state_get(connection, "document_sync_enabled") == "1"
-            if pending_documents and not document_enabled:
-                raise HTTPException(status.HTTP_409_CONFLICT, "document_sync_not_enabled")
             for row in pending_documents:
                 with transaction(db_path) as connection:
                     deps.authorize_resource(connection, session, "DocumentReference", "read")
@@ -5083,7 +5107,7 @@ def install_nostr(app: FastAPI, deps: SimpleNamespace) -> None:
                     "WHERE owner_id = ? AND state = 'pending_request' "
                     "ORDER BY created_at, rowid",
                     (session.owner_id,),
-                ).fetchall()
+                ).fetchall() if document_enabled else []
                 local_limit = (
                     int(
                         _state_get(connection, "document_sync_max_mib")
@@ -5184,7 +5208,7 @@ def install_nostr(app: FastAPI, deps: SimpleNamespace) -> None:
                     "WHERE owner_id = ? AND state = 'pending' "
                     "ORDER BY received_at, rowid",
                     (session.owner_id,),
-                ).fetchall()
+                ).fetchall() if document_enabled else []
                 response_limit = (
                     int(
                         _state_get(connection, "document_sync_max_mib")
@@ -5651,23 +5675,10 @@ def install_nostr(app: FastAPI, deps: SimpleNamespace) -> None:
                         continue
                     if isinstance(event, dict) and event.get("event", {}).get("kind") == DOCUMENT_KIND:
                         with transaction(db_path) as connection:
-                            max_bytes = int(
-                                _state_get(connection, "document_sync_max_mib")
-                                or DEFAULT_DOCUMENT_MAX_MIB
-                            ) * 1024 * 1024
                             enabled = _state_get(connection, "document_sync_enabled") == "1"
                         if not enabled:
                             raise ValueError("document_sync_not_enabled")
                         document_event = verify_document_event(event)
-                        if (
-                            document_event["content_status"] == "complete"
-                            and (
-                                document_event["size"] > max_bytes
-                                or len(text.encode())
-                                > (max_bytes * 4 // 3) + 32_768
-                            )
-                        ):
-                            raise ValueError("document_exceeds_configured_limit")
                         with transaction(db_path) as connection:
                             deps.authorize_resource(connection, session, "DocumentReference", "write")
                             if management_gate(connection, session.owner_id) != "AUTHORIZED":
@@ -5756,6 +5767,12 @@ def install_nostr(app: FastAPI, deps: SimpleNamespace) -> None:
                                 != request["source_device_epoch"]
                             ):
                                 continue
+                            if (
+                                _state_get(
+                                    connection, "document_sync_enabled"
+                                ) != "1"
+                            ):
+                                raise ValueError("document_sync_not_enabled")
                             if management_gate(
                                 connection, session.owner_id
                             ) != "AUTHORIZED":
