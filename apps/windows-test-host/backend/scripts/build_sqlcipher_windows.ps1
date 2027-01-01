@@ -94,6 +94,8 @@ try {
     $diagnostic.environment = $developerEnvironment
     $diagnostic.tools = $resolvedTools
     $diagnostic | ConvertTo-Json -Depth 8 | Set-Content -Encoding ascii -LiteralPath $diagnosticPath
+    Write-Host "Pinned Python tools: Python $($toolchain.python.version), pip $($toolchain.python.pip), setuptools $($toolchain.python.setuptools), wheel $($toolchain.python.wheel)."
+    Write-Host "Pinned SQLCipher $($toolchain.sqlcipher.version); OpenSSL $($toolchain.openssl.version); sqlcipher3 $($toolchain.sqlcipher3.version)."
     Write-Host "Selected Visual Studio 2022 $vsVersion at '$vsPath'."
     Write-Host "MSVC $($developerEnvironment.VCToolsVersion); Windows SDK $($developerEnvironment.WindowsSDKVersion)."
     Write-Host ("Resolved tools: " + ($resolvedTools.GetEnumerator() | Sort-Object Name | ForEach-Object { "$($_.Name)=$($_.Value)" } | Join-String -Separator "; "))
@@ -115,6 +117,12 @@ try {
         if ($LASTEXITCODE -ne 0) { throw "Building OpenSSL failed ($LASTEXITCODE)." }
         nmake install_sw
         if ($LASTEXITCODE -ne 0) { throw "Installing OpenSSL failed ($LASTEXITCODE)." }
+        $opensslExecutable = Join-Path $opensslInstall "bin/openssl.exe"
+        $opensslVersion = & $opensslExecutable version
+        if ($LASTEXITCODE -ne 0 -or -not $opensslVersion.StartsWith("OpenSSL $($toolchain.openssl.version)")) {
+            throw "The built OpenSSL version does not match the pinned version."
+        }
+        Write-Host "Built OpenSSL: $opensslVersion"
     }
     finally {
         Pop-Location

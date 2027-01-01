@@ -77,13 +77,37 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "OpenSSL-Buildwerkzeuge konnten nicht installiert werden." }
       - name: Gepinnte SQLCipher- und Backend-Abhängigkeiten installieren
         run: |
+          $env:LIFELEDGER_SQLCIPHER_BUILD_LOG = Join-Path $env:RUNNER_TEMP "sqlcipher-build.log"
+          Write-Host "Python executable: $(& python -c 'import sys; print(sys.executable)')"
+          Write-Host "Python version: $(& python --version)"
+          if ($LASTEXITCODE -ne 0) { throw "Der gepinnte Python-Interpreter konnte nicht gestartet werden." }
           python -m pip install --no-cache-dir --require-hashes `
             --requirement apps/windows-test-host/backend/requirements-build.lock.txt
+          if ($LASTEXITCODE -ne 0) { throw "Die gehashten Python-Build-Abhängigkeiten konnten nicht installiert werden." }
+          python -m pip --version
+          if ($LASTEXITCODE -ne 0) { throw "pip konnte nicht aus der gepinnten Umgebung gestartet werden." }
+          python -c 'import importlib.metadata as m, setuptools, wheel; print("setuptools", m.version("setuptools"), setuptools.__file__); print("wheel", m.version("wheel"), wheel.__file__)'
+          if ($LASTEXITCODE -ne 0) { throw "setuptools oder wheel fehlt in der gepinnten Build-Umgebung." }
+          python -m pip list --format=freeze
+          if ($LASTEXITCODE -ne 0) { throw "Die Build-Abhängigkeiten konnten nicht inventarisiert werden." }
           apps/windows-test-host/backend/scripts/build_sqlcipher_windows.ps1
           python -m pip install --no-cache-dir --require-hashes `
             --requirement apps/windows-test-host/backend/requirements-test.lock.txt
+          if ($LASTEXITCODE -ne 0) { throw "Die gehashten Backend-Testabhängigkeiten konnten nicht installiert werden." }
           python -m pip install --no-cache-dir --no-deps --no-build-isolation `
             --editable "./apps/windows-test-host/backend[test]"
+          if ($LASTEXITCODE -ne 0) { throw "Das Backend konnte nicht ohne Build-Isolation installiert werden." }
+      - name: SQLCipher-Builddiagnose sichern
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: securelifeledger-windows-sqlcipher-diagnostics-${{ github.sha }}
+          if-no-files-found: ignore
+          retention-days: 14
+          path: |
+            ${{ runner.temp }}/sqlcipher-build.log
+            ${{ runner.temp }}/lifeledger-windows-toolchain-diagnostic.json
+            ${{ runner.temp }}/lifeledger-sqlcipher/build-inventory.json
       - name: M2-Backend-Funktions-Gate ausführen
         run: |
           python apps/windows-test-host/backend/scripts/sqlcipher_preflight.py `
