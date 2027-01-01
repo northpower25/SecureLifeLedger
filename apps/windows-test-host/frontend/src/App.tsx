@@ -3525,14 +3525,15 @@ export default function App() {
                         type="button"
                         className="timeline-document"
                         onClick={() => { void showDocument(entry.resource, entry); }}
+                        title={documentSyncWarning(entry, locale)}
+                        aria-label={entry.sync_eligible === false
+                          ? `${attachment?.title ?? rawAttachment?.title ?? text("document")}. ${documentSyncWarning(entry, locale)}`
+                          : undefined}
                       >
                         {attachment?.title ?? rawAttachment?.title ?? text("document")}
                         {entry.sync_eligible === false && <span
                           className="sync-size-warning"
-                          role="img"
-                          tabIndex={0}
-                          aria-label={locale === "de" ? "Dokument ist nicht synchronisierbar" : "Document cannot be synchronized"}
-                          title={documentSyncWarning(entry, locale)}
+                          aria-hidden="true"
                         > ⚠</span>}
                       </button>
                       : <span>{entry.resource_type === "Patient"

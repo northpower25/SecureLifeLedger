@@ -136,11 +136,17 @@ def test_passkey_policy_is_persisted_and_totp_cannot_bypass_it(tmp_path, local_p
         )
     reloaded = IdentityStore(store.path, store.owner_id)
     challenge = ceremonies.issue(store.owner_id, "login", b"credential")
-    with pytest.raises(ValueError):
-        reloaded.verify_passkey_factors(
+    if policy == "passkey_totp":
+        assert not reloaded.verify_passkey_factors(
             assertion(key, challenge, counter=1), challenge=challenge,
             ceremonies=ceremonies, purpose="login", code=code, now=now,
         )
+    else:
+        with pytest.raises(ValueError):
+            reloaded.verify_passkey_factors(
+                assertion(key, challenge, counter=1), challenge=challenge,
+                ceremonies=ceremonies, purpose="login", code=code, now=now,
+            )
     if policy == "passkey_totp":
         challenge = ceremonies.issue(store.owner_id, "login", b"credential")
         assert not reloaded.verify_passkey_factors(
@@ -307,11 +313,17 @@ def test_portable_identity_backup_preserves_policy_and_replay_counters(
     )
     restored.restore_backup_state(state, merge_existing=True)
     fresh = ceremonies.issue(owner, "login", b"credential")
-    with pytest.raises(ValueError):
-        restored.verify_passkey_factors(
+    if policy == "passkey_totp":
+        assert not restored.verify_passkey_factors(
             assertion(key, fresh, counter=3), challenge=fresh, ceremonies=ceremonies,
             purpose="login", code=code, now=now,
         )
+    else:
+        with pytest.raises(ValueError):
+            restored.verify_passkey_factors(
+                assertion(key, fresh, counter=3), challenge=fresh, ceremonies=ceremonies,
+                purpose="login", code=code, now=now,
+            )
     with pytest.raises(FileExistsError):
         restored.restore_backup_state(state)
 

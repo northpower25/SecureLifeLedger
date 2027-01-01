@@ -133,7 +133,15 @@ export function DevicePairing({
     } catch (cause) {
       const code = String((cause as Error).message);
       setError(code);
-      setRotateRequired(code === "device_epoch_revoked" || code === "device_authorization_revoked");
+      const revoked = (
+        code === "device_epoch_revoked"
+        || code === "device_authorization_revoked"
+      );
+      setRotateRequired(revoked);
+      if (revoked) {
+        setPurpose("join");
+        setStep("show");
+      }
     } finally {
       setBusy(false);
     }

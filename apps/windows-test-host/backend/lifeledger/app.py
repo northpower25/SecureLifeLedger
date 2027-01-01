@@ -5264,7 +5264,11 @@ def create_app(
                         * 1024
                     )
                 sync_eligible = (
-                    isinstance(document_size, int) and document_size <= sync_max_bytes
+                    not isinstance(resource["content"][0]["attachment"].get("data"), str)
+                    or (
+                        isinstance(document_size, int)
+                        and document_size <= sync_max_bytes
+                    )
                 )
             item["matches"] = match_data
             candidates.append({
@@ -5543,10 +5547,25 @@ def create_app(
                         },
                     )
                     if resource_type == "DocumentReference":
-                        nostr_sync.record_document_change(
-                            connection, session, resource, patient_id, blobs_dir,
-                            database_path=db_path,
-                        )
+                        attachment = resource["content"][0]["attachment"]
+                        if str(attachment.get("url", "")).startswith(
+                            LOCAL_BLOB_URL_PREFIX
+                        ):
+                            nostr_sync.record_document_change(
+                                connection, session, resource, patient_id, blobs_dir,
+                                database_path=db_path,
+                            )
+                        else:
+                            created_at = connection.execute(
+                                'SELECT created_at FROM "document_references" '
+                                "WHERE owner_id = ? AND resource_id = ?",
+                                (session.owner_id, resource_id),
+                            ).fetchone()["created_at"]
+                            nostr_sync.record_fhir_resource_change(
+                                connection, session, resource_type, resource_id,
+                                patient_id, resource, created_at,
+                                database_path=db_path,
+                            )
                     else:
                         created_at = connection.execute(
                             f'SELECT created_at FROM "{TABLES[resource_type][0]}" '
@@ -5621,10 +5640,20 @@ def create_app(
                 })
                 _outbox(connection, session.owner_id, session.key, "fhir.updated.v1", decision.target_id)
                 if resource_type == "DocumentReference":
-                    nostr_sync.record_document_change(
-                        connection, session, resource, patient_id, blobs_dir,
-                        database_path=db_path,
-                    )
+                    attachment = resource["content"][0]["attachment"]
+                    if str(attachment.get("url", "")).startswith(
+                        LOCAL_BLOB_URL_PREFIX
+                    ):
+                        nostr_sync.record_document_change(
+                            connection, session, resource, patient_id, blobs_dir,
+                            database_path=db_path,
+                        )
+                    else:
+                        nostr_sync.record_fhir_resource_change(
+                            connection, session, resource_type, decision.target_id,
+                            patient_id, resource, row["created_at"],
+                            database_path=db_path,
+                        )
                 else:
                     nostr_sync.record_fhir_resource_change(
                         connection, session, resource_type, decision.target_id,
@@ -5746,12 +5775,23 @@ def create_app(
                             .get("attachment", {})
                             .get("size")
                         )
+                        document_url = (
+                            resource.get("content", [{}])[0]
+                            .get("attachment", {})
+                            .get("url")
+                        )
+                        local_document = (
+                            isinstance(document_url, str)
+                            and document_url.startswith(LOCAL_BLOB_URL_PREFIX)
+                        )
                         entry.update({
                             "document_size": document_size,
                             "sync_max_bytes": document_max_bytes,
                             "sync_eligible": (
                                 isinstance(document_size, int)
                                 and document_size <= document_max_bytes
+                                if local_document
+                                else None
                             ),
                         })
                     records.append(entry)
