@@ -2,7 +2,11 @@
 applyTo: "**/*.{rs,py,ts,tsx,js,jsx,dart,go,json,yml,yaml,toml,md}"
 ---
 # Architektur und Migration
-Prüfe docs/architecture/system-overview.md, docs/adr/, docs/threat-model/initial-threat-model.md und tatsächliche Implementierungen. Der leere Rust-Workspace ist keine fertige Architektur. Windows Desktop ist erstes Ziel, weitere Plattformen sind nicht automatisch verfügbar.
+Prüfe `docs/architecture/`, `docs/adr/`, `docs/threat-model/` und die
+tatsächlichen Implementierungen. Der vorhandene Tauri-/Python-Testhost ist ein
+entwicklungsorientierter Integrationspfad, keine fertige Produktarchitektur.
+Windows Desktop ist erstes Ziel; weitere Plattformen sind nicht automatisch
+unterstützt.
 
 Trenne Geräte- und Benutzeridentität, Authentifizierung, Autorisierung, Consent, Capabilities, Audit und Schlüsselbesitz. Trenne lokalen Eventbus von externem Nostr/Marmot-Transport, Klartextverarbeitung von verschlüsselter Speicherung und lokales System von Relays/Cloud. Community-Plugins sind nicht vertrauenswürdig und dürfen Host-Enforcement nicht umgehen.
 

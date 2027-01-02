@@ -1,15 +1,19 @@
 # Coding-Agent-Workflow: Checkliste
 
-> Diese Checkliste ist eine einmalige Konfigurations- und Abnahmehilfe für zusammenhängende Entwicklungsaufträge. Sie soll **nicht** als manuell zu unterschreibendes Formular pro Commit dienen. Status bei Prüfung des Repositorys verifizieren, nicht aus der Existenz dieser Datei ableiten.
+> Diese Checkliste ist eine Konfigurations- und Abnahmehilfe für
+> zusammenhängende Entwicklungsaufträge. Sie ist kein manuell zu
+> unterschreibendes Formular pro Commit. Der nachgewiesene Setup-Stand und
+> verbleibende Administrationsbedarf stehen im
+> [Repository-Setup-Audit](REPOSITORY_SETUP_AUDIT.md).
 
 ## A. Einmalig für das Repository einrichten
-- [ ] Copilot Cloud Agent für das Repository aktiviert und mit passenden Schreibrechten ausgestattet.
-- [ ] `.github/copilot-instructions.md` und thematische `.github/instructions/*.instructions.md` committed und im verwendeten Copilot-Client wirksam.
+- [x] Copilot Cloud Agent als Actions-Laufzeit anhand eines erfolgreichen Runs nachgewiesen.
+- [x] `.github/copilot-instructions.md` und sechs thematische `.github/instructions/*.instructions.md` konsistent benannt und im PR enthalten.
 - [ ] `GOVERNANCE.md`, R0/R1-Phasengrenzen, Issue #21 und Branch Protection bleiben verbindlich.
-- [ ] Agent kann Rust-Toolchain, erforderliche Validatoren und Tests im gewählten Runner ausführen; falls nötig `.github/workflows/copilot-setup-steps.yml` einrichten.
+- [x] `.github/workflows/copilot-setup-steps.yml` mit Ubuntu, gepinnter Toolchain und minimalen Rechten eingerichtet.
 - [ ] Actions-Berechtigungen und externe Netzwerkzugriffe auf das Notwendige beschränkt; keine produktiven Secrets/Testdaten im Agent-Workspace.
 - [ ] CI trennt Dokumentations-/Mermaid-/Linkchecks von späteren Rust-/Desktop-/Mobile-Builds; nur relevante Jobs, außer bei Pflichtgates.
-- [ ] Mermaid-Validierung und Markdown-Linkprüfung funktionieren für betroffene Dokumente.
+- [x] Mermaid-Validierung und Markdown-Linkprüfung mit Negativtests funktionieren für betroffene Dokumente.
 - [ ] Dokumentationsnavigation für Einsteiger, Experten, Architektur, Sicherheit und Entwicklung ist im README auffindbar.
 - [ ] PR-Vorlage oder Agentenbericht enthält Nutzerergebnis, Dokumentation/Grafiken, tatsächlich ausgeführte Tests, Risiken und offene Blocker.
 - [ ] Eindeutige menschliche Merge-/Release-/Security-Verantwortung festgelegt; Copilot ersetzt keine unabhängige Prüfung.

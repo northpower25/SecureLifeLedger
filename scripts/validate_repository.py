@@ -16,15 +16,25 @@ REQUIRED = (
     ".github/CODEOWNERS",
     ".github/PULL_REQUEST_TEMPLATE.md",
     ".github/copilot-instructions.md",
+    ".github/instructions/architecture.instructions.md",
+    ".github/instructions/delivery.instructions.md",
+    ".github/instructions/documentation.instructions.md",
+    ".github/instructions/experience.instructions.md",
+    ".github/instructions/product.instructions.md",
+    ".github/instructions/security-privacy.instructions.md",
     ".github/dependabot.yml",
     ".github/ISSUE_TEMPLATE/arbeitsaufgabe.yml",
     ".github/ISSUE_TEMPLATE/fehlerbericht.yml",
     ".github/ISSUE_TEMPLATE/vorschlag.yml",
+    ".github/workflows/copilot-setup-steps.yml",
+    ".github/workflows/codeql.yml",
     ".gitignore",
     "package.json",
     "package-lock.json",
     "Cargo.toml",
     "Cargo.lock",
+    "docs/development/COPILOT_SETUP.md",
+    "docs/development/REPOSITORY_SETUP_AUDIT.md",
 )
 
 
@@ -60,6 +70,22 @@ def validate(root: Path = ROOT) -> list[str]:
                 errors.append(
                     f"{path.relative_to(root)} pinnt Action nicht auf Commit: {reference}"
                 )
+
+    setup = root / ".github" / "workflows" / "copilot-setup-steps.yml"
+    if setup.is_file():
+        text = setup.read_text(encoding="utf-8")
+        jobs = text.partition("jobs:")[2]
+        names = re.findall(r"^  ([A-Za-z0-9_-]+):\s*$", jobs, flags=re.MULTILINE)
+        if names != ["copilot-setup-steps"]:
+            errors.append(
+                "Copilot-Setup muss genau den Job copilot-setup-steps enthalten."
+            )
+        if re.search(r"\$\{\{\s*secrets\.", text):
+            errors.append("Copilot-Setup darf keine Secrets referenzieren.")
+        if "pull_request_target" in text:
+            errors.append("Copilot-Setup darf pull_request_target nicht verwenden.")
+        if not re.search(r"^\s+contents:\s+read\s*$", text, flags=re.MULTILINE):
+            errors.append("Copilot-Setup muss contents: read verwenden.")
 
     codeowners = root / ".github" / "CODEOWNERS"
     if codeowners.is_file() and "@northpower25" not in codeowners.read_text():

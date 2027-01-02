@@ -2,8 +2,14 @@
 applyTo: "**"
 ---
 # Produktvision und Module
-SecureLifeLedger ist eine breite, modulare, local-first Privacy- und Security-Plattform, keine primäre Gesundheitsakte. Ausgangspunkt sind Nutzerziele statt technischer Tool-Listen. Neue Module sind optional und benötigen klare Daten-, Berechtigungs- und Lebenszyklusgrenzen.
-
-Plane einen vollständigen Nutzerablauf von Entdeckung und Einrichtung über sichere Nutzung bis Fehlerbehandlung, Export und Deinstallation. Frage nur notwendige Informationen ab; zusätzliche Module werden schrittweise und ohne Druck angeboten. Einfache Standardansicht und detaillierte Expertenansicht dürfen unterschiedliche Informationstiefe, aber keine unterschiedlichen Sicherheitsregeln besitzen.
-
-Vor einem Modul: kompakter Feature-Vertrag mit Nutzerziel, unterstütztem Gerät, Offline-Grenzen, Daten/Metadaten, Vertrauensgrenzen, Berechtigungen, Recovery, Dokumentation und testbaren Abnahmekriterien. Kein eigenes Genehmigungsritual für Routineentscheidungen.
+- Beginne mit einem Nutzerproblem und einem vollständigen Ablauf von Entdeckung,
+  Einrichtung und Nutzung bis Fehler, Export, Recovery und Deinstallation.
+- Die breite Plattformvision ist optionaler Scope. Ein neues Modul braucht Ziel,
+  Gerät, Offline-Grenzen, Daten/Metadaten, Trust Boundaries, Berechtigungen,
+  Consent, Recovery, Dokumentation und testbare Akzeptanzkriterien.
+- Sichere Standardansicht und progressive Expertenansicht nutzen dieselben
+  Regeln. Fragen nur auf, was für den aktuellen Schritt nötig ist; zusätzliche
+  Module schrittweise und ohne Druck anbieten.
+- VitaFabric dient nur dem bestätigten Gesundheitsdatenbereich. LifeWeaver/KI
+  ist optional, arbeitet nach Möglichkeit lokal und darf keine
+  sicherheitskritische Freigabe erteilen oder sensible Daten still übertragen.

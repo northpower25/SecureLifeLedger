@@ -4,11 +4,18 @@
 
 Ziel-Contract für die vollständige VitaFabric-Dokumentverwaltung.
 
-Authoritative Quellen:
+Aktuelle Quellen im Repository:
 
-- RFC-0013
-- RFC-0015
-- `../contract_documentreference_v1.md`
+- der generierte
+  [OpenAPI-Vertrag](../../../docs/implementation/openapi.yaml);
+- die maschinenlesbare
+  [funktionale Baseline](../../../backend/tests/fixtures/functional-baseline/v1/document-reference.json);
+- der prüfbare
+  [Konformitätsnachweis](../../../backend/tests/test_functional_baseline.py).
+
+RFC-0013 und RFC-0015 sind historische Designreferenzen, aber in diesem
+Repository nicht vorhanden. Sie werden daher nicht als aktuelle, verbindliche
+Spezifikation behandelt.
 
 ## FHIR-Basis
 
@@ -46,6 +53,7 @@ Authoritative Quellen:
 
 Inline-Dateien gelten als Zielablage für den aktuellen Slice, nicht als
 langfristige Speicherarchitektur. Keine Datei darf ohne Provenienz, synthetische
-kennzeichnung im Slice oder Consent/Capability persistiert werden. Für die
-Sprint-02-Ausnahme und den eingeschränkten Konformitätsanspruch siehe
-[`validator_configuration.md`](../../fhir/validators/validator_configuration.md).
+kennzeichnung im Slice oder Consent/Capability persistiert werden. Die
+Sprint-02-Ausnahme wird durch den versionierten synthetischen Fixture- und
+Konformitätsnachweis beschrieben; ein weitergehender Produktionsanspruch
+besteht nicht.

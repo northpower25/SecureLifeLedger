@@ -2,10 +2,11 @@
 
 ## Geltungsbereich und Projektstand
 
-SecureLifeLedger ist ein leeres R0-Fundament. Dieses Dokument ist die
+SecureLifeLedger ist ein R0-Fundament mit einem internen, nur für synthetische
+Tests bestimmten Windows-M2-Entwicklungs-/Testhost. Dieses Dokument ist die
 verbindliche Prozessquelle für Verantwortung, Reviews, Entscheidungen,
-Freigaben und deren Widerruf. Es beschreibt keine bereits eingerichteten
-GitHub-Schutzregeln und stellt keine Sicherheitszertifizierung dar.
+Freigaben und deren Widerruf. Der Entwicklungsstand begründet kein
+verwendbares Produkt, keine Phasenentscheidung und keine Sicherheitszertifizierung.
 
 Die hier beschriebenen Regeln gelten für alle künftigen RFCs, ADRs,
 Gate-Bewertungen, Entwicklungs- und Releasefreigaben. Technische Inhalte

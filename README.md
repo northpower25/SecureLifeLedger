@@ -8,13 +8,15 @@ verpflichtende Cloud oder zentrales Benutzerkonto. Windows Desktop ist das
 erste Ziel; weitere Plattformen sind geplant. Nostr ist für verschlüsselte
 Kommunikation und Synchronisation vorgesehen.
 
-## Status: Repository Foundation R0
+## Status: R0-Fundament mit internem Windows-Testhost
 
-Dieses Repository enthält Architektur, Planung und einen kleinen
-Windows-x64-Entwicklungshost, **kein verwendbares Produkt**. Der Host zeigt nur
-den tatsächlichen Integrationsstatus. Verschlüsselung, Anmeldung,
-Synchronisation, Backups und Plugins sind weiterhin nicht implementiert. Keine
-echten personenbezogenen Daten oder Geheimnisse einbringen.
+Dieses Repository enthält Architektur, Planung, Prüfinfrastruktur und einen
+Windows-x64-Entwicklungs-/Testhost, **kein freigegebenes oder verteilbares
+Produkt**. Der Host integriert ausschließlich synthetische Testpfade für
+Identity, SQLCipher-Speicherung, Backup, Gerätepairing und Nostr/Marmot. Er
+belegt weder Produktionsreife noch eine R0-/R1-, Security-, Rechts- oder
+Releasefreigabe. Keine echten personenbezogenen Daten oder Geheimnisse
+einbringen.
 
 - [Vision und Funktionsumfang](docs/vision/vision.md)
 - [Systemarchitektur](docs/architecture/system-overview.md)
@@ -25,6 +27,9 @@ echten personenbezogenen Daten oder Geheimnisse einbringen.
 - [Roadmap](docs/roadmap/ROADMAP.md) und [Backlog](docs/roadmap/backlog.md)
 - [Mitwirken](CONTRIBUTING.md), [Governance](GOVERNANCE.md) und
   [Sicherheitsmeldungen](SECURITY.md)
+- [Copilot-Setup](docs/development/COPILOT_SETUP.md),
+  [Entwicklungsworkflow](docs/development/CODING_AGENT_WORKFLOW_CHECKLIST.md)
+  und [Repository-Audit](docs/development/REPOSITORY_SETUP_AUDIT.md)
 
 Der Rust-Workspace enthält den ausschließlich für Entwicklung und Tests
 gedachten Tauri-Windows-Host. Sein Umfang, seine Grenzen und der
@@ -33,7 +38,7 @@ NSIS-Buildpfad sind im
 Artefakt übernimmt keine Legacy-Produktfunktionen und besitzt keine
 Produktionsfreigabe.
 
-Der reproduzierbare R0-Einstieg ist
+Der reproduzierbare Repository-Einstieg ist
 [`python scripts/bootstrap.py`](docs/development/BOOTSTRAP.md). Er prüft
 gepinntes Node/npm/Python/Rust, installiert ausschließlich per `npm ci` und
 führt Mermaid-, Struktur- und Cargo-Prüfungen aus. Der

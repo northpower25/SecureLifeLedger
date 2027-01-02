@@ -11,15 +11,18 @@ Standardwerkzeuge sichtbar.
 | Node.js | `22.13.0` | vorhandener Engine-Bereich `>=22.13.0 <23`; `.nvmrc`, `.node-version` |
 | npm | `10.9.2` | Version des für Node 22.13.0 eingerichteten Paketanbieters; `packageManager` |
 | Python | `3.12.3` | Legacy-Manifest `backend/toolchain/sqlcipher.json` im Referenzcommit |
-| Rust / Cargo | `1.100.1` | `rust-toolchain.toml`, minimal profile, keine zusätzlichen Komponenten |
+| Rust / Cargo | `1.100.1` | `rust-toolchain.toml`, minimales Profil |
+| rustfmt / Clippy | Komponenten von Rust `1.100.1` | gleiche Rust-Version; in `rust-toolchain.toml` festgelegt |
 | Linux-Runner | Ubuntu 24.04, x86_64 | Legacy-Toolchain-Manifest |
 | GCC | `13.3.0` | Linux-Toolchain des Referenzstands |
 | Windows-Runner | Windows Server 2022, x64 | vorhandener Legacy-Buildpfad |
 | Visual Studio | 2022 / Major 17 | vorhandener Legacy-Buildpfad und VS-Selektor |
 
-Der Rust-Pin macht die vorhandene Prüfung des leeren R0-Workspaces
-reproduzierbar. Er bestätigt weder die vorgeschlagene Rust-Architektur noch
-eine spätere Produkttoolchain.
+Der Rust-Pin macht die Prüfung des aktuellen Tauri-Workspaces reproduzierbar.
+`rustfmt` und `clippy` sind für Agenten- und Entwicklungsarbeiten verfügbar,
+werden aber nicht als neuer Pflichtcheck für den vorhandenen, noch nicht
+formatbereinigten Produktcode behauptet. Der Pin bestätigt weder die
+vorgeschlagene Rust-Architektur noch eine spätere Produkttoolchain.
 
 ## Legacy-native Komponenten
 

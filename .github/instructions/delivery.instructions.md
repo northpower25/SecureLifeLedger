@@ -1,15 +1,23 @@
 ---
 applyTo: "**"
 ---
-# Durchgängige Entwicklung statt Mini-Aufträge
-Ein klarer Feature-/Meilensteinauftrag umfasst Planung, Umsetzung, Integration, Tests, Dokumentation und einen zusammenhängenden PR. Der Agent plant intern und arbeitet weiter, solange kein echter Governance-/Security-/Rechtsblocker besteht.
+# Vollständige, zusammenhängende Lieferung
+1. Auftrag, Repository, geltende Verträge und überprüfbare Akzeptanzkriterien
+   verstehen.
+2. Routineentscheidungen eigenständig treffen; bestehende Architektur und
+   Governance nicht durch stille Vertragsänderungen umgehen.
+3. Einen nutzbaren vertikalen Abschnitt mit realer Integration und
+   Fehlerbehandlung liefern, nicht nur Gerüste, Stubs oder isolierte Klassen.
+4. Positive, negative, Integrations-, Offline-, Security-, UX- und
+   Accessibility-Tests nach tatsächlichem Risiko ausführen.
+5. Laienanleitung, Expertenreferenz und erforderliche Diagramme/Screenshots im
+   selben PR aktualisieren.
+6. Nur relevante CI ausführen; verpflichtende Gates nicht deaktivieren und
+   fehlende Checks nie als Erfolg ausgeben.
+7. Einen zusammenhängenden PR mit tatsächlicher Evidenz, Risiken, Dokumentation,
+   Einschränkungen und verbleibenden menschlichen Entscheidungen erstellen.
 
-1. Repository-Stand und Scope prüfen; Nutzerergebnis und überprüfbare Akzeptanzkriterien festlegen.
-2. Bestehende Verträge verwenden, Routineentscheidungen selbst treffen; keine zusätzlichen RFCs für Kleinigkeiten.
-3. Nutzbaren vertikalen Funktionsumfang implementieren, nicht nur Gerüste.
-4. Positive, negative, Integrations-, Offline- und UX-Tests nach tatsächlichem Risiko ausführen.
-5. Anfängeranleitung, Expertenreferenz und erforderliche Diagramme/Screenshots im selben PR erstellen.
-6. Nur relevante Builds und CI ausführen; verpflichtende Gates nicht deaktivieren.
-7. PR mit Ergebnissen, Risiken, Testevidenz, Dokumentationslinks und verbleibenden Aufgaben abschließen.
-
-Nicht nach jedem Teilschritt um Freigabe bitten. Wenn eine menschliche Entscheidung wirklich nötig ist, nicht blockierte Arbeit fertigstellen und eine einzige konkrete Frage mit Empfehlung formulieren. Kein eigenständiges Merge, keine Gate- oder Risikoakzeptanz.
+Nicht nach Routineentscheidungen oder jedem Teilschritt um Freigabe bitten.
+Bei einem echten Blocker sichere unabhängige Arbeit abschließen und einmalig
+eine konkrete Frage mit Empfehlung stellen. Copilot mergt, zertifiziert oder
+gibt kein Gate frei.
