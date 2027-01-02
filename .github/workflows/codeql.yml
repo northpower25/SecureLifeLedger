@@ -5,6 +5,7 @@ on:
     paths:
       - "apps/windows-test-host/backend/**"
       - "apps/windows-test-host/frontend/**"
+      - "!apps/windows-test-host/**/*.md"
       - ".github/workflows/codeql.yml"
   push:
     branches:
@@ -12,6 +13,7 @@ on:
     paths:
       - "apps/windows-test-host/backend/**"
       - "apps/windows-test-host/frontend/**"
+      - "!apps/windows-test-host/**/*.md"
       - ".github/workflows/codeql.yml"
   schedule:
     - cron: "17 4 * * 1"

@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - "apps/windows-test-host/**"
+      - "!apps/windows-test-host/**/*.md"
+      - "!apps/windows-test-host/docs/**"
       - "scripts/test_windows_installer.ps1"
       - "scripts/test_windows_installer_smoke_tests.ps1"
       - "Cargo.toml"
@@ -16,6 +18,8 @@ on:
       - main
     paths:
       - "apps/windows-test-host/**"
+      - "!apps/windows-test-host/**/*.md"
+      - "!apps/windows-test-host/docs/**"
       - "scripts/test_windows_installer.ps1"
       - "scripts/test_windows_installer_smoke_tests.ps1"
       - "Cargo.toml"
