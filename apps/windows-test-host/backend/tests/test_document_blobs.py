@@ -19,7 +19,20 @@ from lifeledger.document_blobs import (
     verify_blob,
     write_blob,
 )
-from lifeledger.document_transfer_event import KIND, canonical_event, public_id, sign, verify
+from lifeledger.document_transfer_event import (
+    CHUNK_KIND,
+    KIND,
+    MAX_SERIALIZED_EVENT_BYTES,
+    RAW_CHUNK_BYTES,
+    canonical_event,
+    check_serialized_size,
+    public_id,
+    serialized_envelope,
+    sign,
+    sign_chunk,
+    verify,
+    verify_chunk,
+)
 from lifeledger.document_request_event import (
     KIND as REQUEST_KIND,
     sign as sign_request,
@@ -257,3 +270,50 @@ def test_export_rejects_modified_local_blob_and_removes_partial_output(tmp_path)
     with pytest.raises(BlobIntegrityError):
         export_transfer_blob(source, key, identifier, objects)
     assert list(objects.iterdir()) == []
+
+
+def test_chunk_events_are_signed_bounded_and_bound_to_transfer():
+    identity = Ed25519PrivateKey.generate()
+    content = b"x" * 7
+    document_id = str(uuid.uuid4())
+    transfer_id = str(uuid.uuid4())
+    chunk = b"z" * RAW_CHUNK_BYTES
+    event = {
+        "version": 2,
+        "kind": CHUNK_KIND,
+        "event_id": str(uuid.uuid4()),
+        "device_id": public_id(identity),
+        "device_epoch": str(uuid.uuid4()),
+        "document_id": document_id,
+        "document_version": str(uuid.uuid4()),
+        "transfer_id": transfer_id,
+        "chunk_index": 0,
+        "chunk_count": 1,
+        "chunk_bytes": len(chunk),
+        "chunk_sha256": hashlib.sha256(chunk).hexdigest(),
+        "total_size": len(content),
+        "document_sha256": hashlib.sha256(content).hexdigest(),
+        "ciphertext": base64.b64encode(chunk).decode("ascii"),
+        "created_at": "2027-01-02T00:00:00+00:00",
+        "synthetic": True,
+    }
+    envelope = sign_chunk(event, identity)
+    assert verify_chunk(envelope) == event
+    assert len(serialized_envelope(envelope)) < MAX_SERIALIZED_EVENT_BYTES
+
+    altered = json.loads(json.dumps(envelope))
+    altered["event"]["chunk_sha256"] = "0" * 64
+    with pytest.raises(ValueError):
+        verify_chunk(altered)
+
+
+def test_serialized_size_is_the_real_json_envelope_length():
+    envelope = {
+        "event": {"kind": "synthetic", "payload": "x" * 700_000},
+        "signature": "0" * 128,
+    }
+    encoded = check_serialized_size(envelope)
+    assert encoded == json.dumps(
+        envelope, ensure_ascii=True, sort_keys=True, separators=(",", ":")
+    ).encode("utf-8")
+    assert len(encoded) < MAX_SERIALIZED_EVENT_BYTES

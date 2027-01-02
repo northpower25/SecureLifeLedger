@@ -176,6 +176,14 @@ def handle(cmd: str, args: dict):
     if cmd == "sync.send":
         if os.environ.get("FAKE_MARMOT_FAIL_SEND") == "1":
             return {"published": 0, "message_ids": []}
+        if (
+            os.environ.get("FAKE_MARMOT_OVER_4_MIB") == "1"
+            and len(args["payload"].encode("utf-8")) > 4 * 1024 * 1024
+        ):
+            raise_error(
+                "over_4_mib",
+                "event too large: application_message (over_4_mib)",
+            )
         with bus.open("a") as handle_:
             handle_.write(json.dumps({
                 "from": str(home), "sender": state.get("account_id_hex"),
@@ -210,12 +218,13 @@ def handle(cmd: str, args: dict):
 
 
 class HostFailure(Exception):
-    def __init__(self, code: str):
+    def __init__(self, code: str, message: str = ""):
         self.code = code
+        self.message = message
 
 
-def raise_error(code: str):
-    raise HostFailure(code)
+def raise_error(code: str, message: str = ""):
+    raise HostFailure(code, message)
 
 
 for line in sys.stdin:
@@ -227,4 +236,7 @@ for line in sys.stdin:
         result = handle(request["cmd"], request.get("args") or {})
         print(json.dumps({"id": request["id"], "ok": True, "result": result}), flush=True)
     except HostFailure as failure:
-        print(json.dumps({"id": request["id"], "ok": False, "error": failure.code, "message": ""}), flush=True)
+        print(json.dumps({
+            "id": request["id"], "ok": False, "error": failure.code,
+            "message": failure.message,
+        }), flush=True)
