@@ -3,8 +3,10 @@
 The offline API has a FastAPI development service under `lifeledger/`. It
 uses SQLite behind the VitaFabric access path and supports only synthetic
 `Patient`, `Coverage`, `DocumentReference`, and `MedicationStatement` data.
-See the [implementation contract](../docs/implementation/first-offline-slice.md)
-for fixed assumptions and security limitations.
+See the generated [OpenAPI contract](../docs/implementation/openapi.yaml) for
+the implemented development endpoints and the checked
+[functional baseline](tests/test_functional_baseline.py) for synthetic-data
+assumptions and security limitations.
 
 ## Pinned test environment
 

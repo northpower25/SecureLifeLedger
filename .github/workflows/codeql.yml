@@ -1,0 +1,57 @@
+name: CodeQL
+
+on:
+  pull_request:
+    paths:
+      - "apps/windows-test-host/backend/**"
+      - "apps/windows-test-host/frontend/**"
+      - ".github/workflows/codeql.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "apps/windows-test-host/backend/**"
+      - "apps/windows-test-host/frontend/**"
+      - ".github/workflows/codeql.yml"
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codeql-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    name: Analyze ${{ matrix.language }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        language:
+          - javascript-typescript
+          - python
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: CodeQL initialisieren
+        uses: github/codeql-action/init@107d1bed955603d0450c957e04541fd3660ec063
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+
+      - name: CodeQL auswerten
+        uses: github/codeql-action/analyze@107d1bed955603d0450c957e04541fd3660ec063
+        with:
+          category: "/language:${{ matrix.language }}"

@@ -1,7 +1,8 @@
 # Mitwirken
 
-SecureLifeLedger ist derzeit ein R0-Fundament ohne implementierte
-Produktfunktionen. Die verbindliche Produktrichtung ist jedoch bereits
+SecureLifeLedger ist derzeit ein R0-Fundament mit einem internen
+Windows-Entwicklungs-/Testhost, aber ohne freigegebene Produktfunktion. Die
+verbindliche Produktrichtung ist jedoch bereits
 festgelegt: unabhängig und Local-first, mit Windows Desktop als erstem Ziel,
 Offlinefähigkeit und Nostr als vorgesehener Richtung für Kommunikation und
 Synchronisation; eine verpflichtende Cloud oder ein zentrales Benutzerkonto

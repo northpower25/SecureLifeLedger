@@ -1,40 +1,42 @@
-## Ziel
+## 1. Gelöstes Nutzerproblem
 
-Was soll diese Änderung erreichen? Auf welches Issue oder welche Entscheidung
-bezieht sie sich?
+Welches konkrete Problem löst dieser PR? Verlinke den beauftragten
+Meilenstein oder das Issue, soweit vorhanden.
 
-## Änderungen
+## 2. Tatsächlich implementierter Umfang
 
-- 
+-
 
-## Umfang und Auswirkungen
+## 3. Betroffene Module und Verträge
 
-- [ ] Keine Produktfunktion wird ohne bestätigte Anforderung vorausgesetzt.
-- [ ] Abhängigkeiten, Datenschutz-, Sicherheits- und Lizenzfolgen sind
-      beschrieben oder als offene Punkte gekennzeichnet.
-- [ ] Vertrauliche Sicherheitsdetails oder personenbezogene Daten sind nicht
-      enthalten.
+-
 
-## Prüfung
+## 4. Ausgeführte Tests und Nachweise
 
-Welche Tests, Builds oder manuellen Prüfungen wurden ausgeführt? Falls keine,
-warum?
+Nenne nur tatsächlich ausgeführte Prüfungen mit Ergebnis und Stand. Fehlende
+oder nicht ausführbare Prüfungen klar als `NOT RUN` oder `BLOCKED` kennzeichnen.
 
-## Risiken und offene Fragen
+## 5. Security, Privacy und Supply Chain
 
-- 
+Betroffene Trust Boundaries, Datenflüsse, Berechtigungen, Abhängigkeiten und
+Negativtests beschreiben. Keine unbewiesenen Sicherheitsgarantien.
 
-## Vor dem Merge
+## 6. Nutzer- und Expertendokumentation
 
-- [ ] Passende Dokumentation wurde aktualisiert.
-- [ ] Die für diesen PR relevanten Prüfungen sind erfolgreich; unbekannte
-      oder nicht eingerichtete Checks sind klar benannt.
-- [ ] Wesentliche Architekturentscheidungen verlinken eine versionierte ADR
-      und eine ausdrückliche menschliche Entscheidung.
-- [ ] Tatsächlich erforderliche unabhängige Sicherheits-, Release- oder
-      Rechtsreviews sind vorhanden oder als `BLOCKED`/`PENDING INDEPENDENT
-      REVIEW` ausgewiesen. Copilot wurde nicht als unabhängiger Reviewer
-      gezählt.
-- [ ] Für einen normalen Dokumentations- oder Entwicklungs-PR ist kein
-      zusätzliches Sign-off-Dokument erforderlich.
-- [ ] Review-Unterhaltungen sind geklärt.
+Verlinke aktualisierte Schrittfolgen, technische Referenzen und Verträge.
+
+## 7. Diagramme und Screenshots
+
+Geänderte Mermaid-Grafiken benennen oder begründen, warum keine nötig sind.
+Screenshots müssen die echte UI mit synthetischen Daten zeigen.
+
+## 8. Risiken, Grenzen und Rückweg
+
+-
+
+## 9. Tatsächlich notwendige menschliche Entscheidungen
+
+Nur wesentliche Architektur-, Governance-, Security-, Produktions-, Rechts-,
+Risiko- oder Administrationsentscheidungen nennen. Für Routinearbeit `keine`.
+Fehlende einschlägige unabhängige Prüfungen als `BLOCKED` oder
+`PENDING INDEPENDENT REVIEW` ausweisen.

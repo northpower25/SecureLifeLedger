@@ -1,0 +1,68 @@
+name: Copilot Setup Steps
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/copilot-setup-steps.yml"
+      - "rust-toolchain.toml"
+      - "toolchain.json"
+      - "package.json"
+      - "package-lock.json"
+      - "scripts/bootstrap.py"
+      - "scripts/preflight.py"
+      - "scripts/validate_repository.py"
+      - "scripts/validate-links.mjs"
+      - "scripts/validate-mermaid.mjs"
+  pull_request:
+    paths:
+      - ".github/workflows/copilot-setup-steps.yml"
+      - "rust-toolchain.toml"
+      - "toolchain.json"
+      - "package.json"
+      - "package-lock.json"
+      - "scripts/bootstrap.py"
+      - "scripts/preflight.py"
+      - "scripts/validate_repository.py"
+      - "scripts/validate-links.mjs"
+      - "scripts/validate-mermaid.mjs"
+
+jobs:
+  copilot-setup-steps:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Gepinntes Python einrichten
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12.3"
+
+      - name: Gepinntes Node.js einrichten
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22.13.0"
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            apps/windows-test-host/frontend/package-lock.json
+
+      - name: Gepinnte Rust-Komponenten einrichten
+        shell: bash
+        run: |
+          rustup toolchain install 1.100.1 \
+            --profile minimal \
+            --component rustfmt \
+            --component clippy
+          rustup default 1.100.1
+          rustfmt --version
+          cargo clippy --version
+
+      - name: Reproduzierbaren Dokumentations- und Workspace-Stand prüfen
+        run: python scripts/bootstrap.py

@@ -30,8 +30,11 @@ Der Einstiegspunkt führt in dieser Reihenfolge aus:
 2. Prüfung der R0-Struktur und Action-Pins.
 3. `npm ci` ausschließlich gegen `package-lock.json`.
 4. negative Bootstrap-Tests des gepinnten Linux-R0-Pfads;
-5. Tests und Ausführung der Mermaid-Validierung;
-6. `cargo metadata --format-version 1 --no-deps`.
+5. positive und negative Mermaid-Validator-Tests;
+6. positive und negative Tests der internen Markdown-Linkprüfung;
+7. Prüfung aller internen Markdown-Datei- und Ankerlinks;
+8. Prüfung der Mermaid-Diagramme;
+9. `cargo metadata --format-version 1 --no-deps`.
 
 `npm ci` und die Prüfungen verwenden keine alternative Paketauflösung. Nach
 dem Lauf darf `package-lock.json` unverändert sein. Ein zweiter Lauf verwendet
@@ -84,6 +87,10 @@ Python-Versionen, fehlendes Python, fehlende Lockfiles und native
 Build-Werkzeuge, manipulierbare Archive, ein fehlendes SQLCipher-Binding sowie
 eine fehlgeschlagene Abhängigkeitsinstallation. Fehlende Werkzeuge werden nie
 durch alternative Laufzeiten, Standard-SQLite oder globale Pakete ersetzt.
+
+Copilot-Coding-Agent-Sitzungen können dieselbe Bootstrap-Kette über
+[`COPILOT_SETUP.md`](COPILOT_SETUP.md) vorbereiten. Das Setup installiert keine
+Windows-spezifische Produkttoolchain, solange ein Linux-Job ausreicht.
 
 Ein erfolgreicher R0- oder CI-Lauf ist nur technischer Nachweis. Er ersetzt
 weder menschliche Phasenentscheidung, Sicherheitsprüfung noch R0-/R1-Freigabe.

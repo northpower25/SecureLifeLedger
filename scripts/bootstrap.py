@@ -37,6 +37,11 @@ def main() -> int:
             ["npm", "run", "test:mermaid-validation"],
             "Mermaid-Validator-Tests",
         )
+        run(
+            ["npm", "run", "test:link-validation"],
+            "Markdown-Link-Validator-Tests",
+        )
+        run(["npm", "run", "validate:links"], "Interne Markdown-Links")
         run(["npm", "run", "validate:mermaid"], "Mermaid-Diagramme")
         run(
             ["cargo", "metadata", "--format-version", "1", "--no-deps"],

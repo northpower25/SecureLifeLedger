@@ -41,73 +41,14 @@ jobs:
       - name: Run reproducible R0 bootstrap
         run: python scripts/bootstrap.py
 
-      - name: Validate YAML, Markdown, structure, and action pins
+      - name: Validate YAML syntax
         run: |
           ruby <<'RUBY'
           require "yaml"
 
-          required = %w[
-            CODE_OF_CONDUCT.md
-            CONTRIBUTING.md
-            GOVERNANCE.md
-            LICENSE
-            README.md
-            SECURITY.md
-            .github/CODEOWNERS
-            .github/PULL_REQUEST_TEMPLATE.md
-            .github/copilot-instructions.md
-            .github/dependabot.yml
-            .github/ISSUE_TEMPLATE/arbeitsaufgabe.yml
-            .github/ISSUE_TEMPLATE/fehlerbericht.yml
-            .github/ISSUE_TEMPLATE/vorschlag.yml
-            .github/workflows/validate-repo.yml
-            .github/workflows/secret-scan.yml
-            .gitignore
-            docs/architecture/data-flow.md
-            docs/architecture/licensing.md
-            docs/architecture/module-boundaries.md
-            docs/architecture/system-overview.md
-            docs/architecture/trust-boundaries.md
-            docs/migration/compatibility-contracts.md
-            docs/migration/legacy-inventory.md
-            docs/migration/open-questions.md
-            docs/migration/reuse-matrix.md
-            docs/roadmap/ROADMAP.md
-            docs/roadmap/backlog.md
-            docs/threat-model/initial-threat-model.md
-            docs/testing/NOSTR_LIFECYCLE_TEST_MATRIX.md
-            docs/testing/nostr-lifecycle-regression-manifest.json
-            docs/vision/product-scope.md
-            docs/vision/vision.md
-          ]
-          missing = required.reject { |path| File.file?(path) }
-          abort "Missing required repository files: #{missing.join(", ")}" unless missing.empty?
-
           yaml_files = (Dir.glob(".github/**/*.{yml,yaml}") + [".github/dependabot.yml"]).uniq
           yaml_files.each { |path| YAML.parse_file(path) }
-
-          ignored_roots = %w[node_modules/ target/ dist/ .bootstrap/]
-          markdown_files = (Dir.glob("**/*.md") + Dir.glob(".github/**/*.md"))
-            .uniq
-            .reject { |path| ignored_roots.any? { |root| path.start_with?(root) } }
-          markdown_files.each do |path|
-            text = File.read(path)
-            abort "#{path} is empty" if text.strip.empty?
-            abort "#{path} must end with a newline" unless text.end_with?("\n")
-            # Trailing spaces are allowed because two spaces create a valid Markdown hard break.
-            fences = text.lines.count { |line| line.match?(/^\s*(```+|~~~+)/) }
-            abort "#{path} has an unclosed Markdown code fence" if fences.odd?
-          end
-
-          Dir.glob(".github/workflows/*.{yml,yaml}").each do |path|
-            File.read(path).scan(/^\s*uses:\s*([^\s#]+)/).flatten.each do |reference|
-              next if reference.start_with?("./")
-              abort "#{path} uses an action without a full commit SHA: #{reference}" unless reference.match?(/@[0-9a-f]{40}\z/)
-            end
-          end
-
-          abort ".github/CODEOWNERS must name @northpower25" unless File.read(".github/CODEOWNERS").include?("@northpower25")
-          puts "Repository foundation checks passed."
+          puts "YAML syntax checks passed."
           RUBY
 
   dependency-review:

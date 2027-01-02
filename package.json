@@ -5,9 +5,11 @@
   "packageManager": "npm@10.9.2",
   "scripts": {
     "test:bootstrap": "node --test scripts/bootstrap.test.mjs",
+    "test:link-validation": "node --test scripts/validate-links.test.mjs",
     "test:mermaid-validation": "node --test scripts/validate-mermaid.test.mjs",
     "test:windows-host-ui": "npm --prefix apps/windows-test-host/frontend test",
     "windows-host:build": "tauri build --config apps/windows-test-host/src-tauri/tauri.conf.json --bundles nsis --target x86_64-pc-windows-msvc",
+    "validate:links": "node scripts/validate-links.mjs",
     "validate:mermaid": "node scripts/validate-mermaid.mjs"
   },
   "engines": {
