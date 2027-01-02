@@ -7,7 +7,10 @@ type SyncStatus = {
   sync: { enabled: boolean; rejected: number; authorization?: string };
 };
 type SyncResult = {
-  applied: number; rejected_total: number; authorization?: string;
+  applied: number;
+  rejected_total: number;
+  authorization?: string;
+  document_applied?: number;
 };
 type SyncRejection = {
   group_id: string; insert_order: number; recorded_at: string; reason: string;
@@ -53,6 +56,23 @@ export function SyncWorker({ token, locale, refresh, manualChanges = 0, onAuthor
           if (result.applied > 0) {
             changesVersion.current++;
             setChanges(true);
+            if ((result.document_applied ?? 0) > 0) {
+              const version = changesVersion.current;
+              try {
+                await refreshRef.current();
+                if (active && changesVersion.current === version) {
+                  setChanges(false);
+                }
+              } catch (cause) {
+                if (active) {
+                  setError(
+                    cause instanceof Error
+                      ? cause.message
+                      : "sync_refresh_failed",
+                  );
+                }
+              }
+            }
           }
           setRejected(result.rejected_total);
           if (result.authorization === "REVOKED") {

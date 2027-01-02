@@ -101,6 +101,7 @@ from .sqlcipher_driver import sqlite
 from .totp import totp_step as _totp_step
 from .hello_challenge import HelloChallenges
 from .identity_store import IdentityStore, IdentityStoreError
+from .passkey_challenge import correlation_id as passkey_correlation_id
 from .passkey_verification import PasskeyCeremonies, PasskeyCredential
 from . import nostr_sync
 from .windows_key_wrapper import (
@@ -658,6 +659,9 @@ class FhirImportCandidate(BaseModel):
     matches: list[FhirImportMatch]
     deduplicate: bool
     field_count: int
+    document_size: int | None = None
+    sync_max_bytes: int | None = None
+    sync_eligible: bool | None = None
 
 
 class FhirImportPreviewResponse(BaseModel):
@@ -1274,6 +1278,12 @@ class TimelineEntry(BaseModel):
     occurred_at: datetime
     resource_type: Literal["Patient", "DocumentReference", "MedicationStatement"]
     resource: PatientResource | DocumentReferenceResource | MedicationStatementResource
+    sync_eligible: bool | None = None
+    sync_max_bytes: int | None = None
+    document_size: int | None = None
+    sync_status: Literal[
+        "complete", "local_only_size_limited", "content_missing_size_limited"
+    ] | None = None
 
 
 class BackupResponse(BaseModel):
@@ -2606,9 +2616,13 @@ def create_app(
                 hardware_id = identity.passkey_hardware_id(
                     request.passkey_credential_id if request else None
                 )
-                result["passkey_challenge"] = b64encode(passkey_ceremonies.issue(
+                challenge = passkey_ceremonies.issue(
                     session.owner_id, "reauthenticate", hardware_id
-                ))
+                )
+                result["passkey_challenge"] = b64encode(challenge)
+                result["passkey_correlation_id"] = passkey_correlation_id(
+                    challenge
+                )
                 result["passkey_credential_id"] = (
                     request.passkey_credential_id
                     or next(
@@ -2778,6 +2792,7 @@ def create_app(
         return {
             "credential_id": b64encode(credential_id),
             "challenge": b64encode(challenge),
+            "correlation_id": passkey_correlation_id(challenge),
             "credentials": identity.passkeys(),
         }
 
@@ -3130,6 +3145,9 @@ def create_app(
             )
             response["passkey_credential_id"] = b64encode(passkey_id)
             response["passkey_challenge"] = b64encode(passkey_challenge)
+            response["passkey_correlation_id"] = passkey_correlation_id(
+                passkey_challenge
+            )
         except IdentityStoreError:
             pass
         return response
@@ -3227,7 +3245,11 @@ def create_app(
             raise HTTPException(
                 status.HTTP_429_TOO_MANY_REQUESTS, "credential_challenge_limit"
             ) from exc
-        return {"owner_id": session.owner_id, "challenge": b64encode(challenge)}
+        return {
+            "owner_id": session.owner_id,
+            "challenge": b64encode(challenge),
+            "correlation_id": passkey_correlation_id(challenge),
+        }
 
     @app.post("/api/v1/owner/security/passkeys", tags=["Owner"])
     @serialized_database_state
@@ -3376,6 +3398,7 @@ def create_app(
         return {
             "credential_id": b64encode(credential_id),
             "challenge": b64encode(challenge),
+            "correlation_id": passkey_correlation_id(challenge),
         }
 
     @app.post("/api/v1/owner/security/passkeys/restore", tags=["Owner"])
@@ -3811,6 +3834,7 @@ def create_app(
         return {
             "credential_id": b64encode(credential_id),
             "challenge": b64encode(challenge),
+            "correlation_id": passkey_correlation_id(challenge),
             "credentials": identity.passkeys(),
         }
 
@@ -4136,6 +4160,7 @@ def create_app(
         return {
             "owner_id": owner_id,
             "challenge": b64encode(challenge),
+            "correlation_id": passkey_correlation_id(challenge),
             **({"credential_id": b64encode(
                 AttestedCredentialData(credential.data).credential_id
             )} if request.recovery_key else {}),
@@ -4161,6 +4186,22 @@ def create_app(
         owner_id, data_key = unlocked
         identity_created = False
         try:
+            with transaction(db_path, data_key) as connection:
+                owner = _owner_row(connection)
+                if owner is None or owner["owner_id"] != owner_id or owner["confirmed"]:
+                    raise HTTPException(status.HTTP_409_CONFLICT, "pending_setup_not_found")
+                if _unlock_key(owner, request.password, data_key) is None:
+                    raise HTTPException(status.HTTP_401_UNAUTHORIZED, "invalid_credentials")
+                secret = decrypt_bytes(
+                    data_key, owner["totp_ciphertext"], f"owner-totp:{owner_id}".encode()
+                ).decode()
+                step = None
+                if policy in ("passkey_totp_any", "passkey_totp"):
+                    if request.code is None:
+                        raise HTTPException(status.HTTP_400_BAD_REQUEST, "totp_required")
+                    step = _totp_step(secret, request.code, owner["last_totp_step"])
+                    if step is None:
+                        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "invalid_mfa_code")
             if request.recovery_key:
                 recovered, recovered_label, recovery_owner_id = (
                     open_portable_passkey_recovery_key(request.recovery_key)
@@ -4189,21 +4230,6 @@ def create_app(
                 )
                 passkey_label = request.passkey_label
             with transaction(db_path, data_key) as connection:
-                owner = _owner_row(connection)
-                if owner is None or owner["owner_id"] != owner_id or owner["confirmed"]:
-                    raise HTTPException(status.HTTP_409_CONFLICT, "pending_setup_not_found")
-                if _unlock_key(owner, request.password, data_key) is None:
-                    raise HTTPException(status.HTTP_401_UNAUTHORIZED, "invalid_credentials")
-                secret = decrypt_bytes(
-                    data_key, owner["totp_ciphertext"], f"owner-totp:{owner_id}".encode()
-                ).decode()
-                step = None
-                if policy in ("passkey_totp_any", "passkey_totp"):
-                    if request.code is None:
-                        raise HTTPException(status.HTTP_400_BAD_REQUEST, "totp_required")
-                    step = _totp_step(secret, request.code, owner["last_totp_step"])
-                    if step is None:
-                        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "invalid_mfa_code")
                 identity = IdentityStore(identity_path, owner_id)
                 identity.create(secret, last_totp_step=step)
                 identity.rename_totp(identity.totps()[0]["id"], request.totp_label)
@@ -4980,6 +5006,15 @@ def create_app(
                     "resource_type": "DocumentReference",
                     "resource_id": document_id,
                 })
+                nostr_sync.ensure_tables(connection)
+                connection.execute(
+                    "UPDATE nostr_document_backfill "
+                    "SET state = 'failed', last_error = 'document_deleted', "
+                    "updated_at = ? "
+                    "WHERE owner_id = ? AND document_id = ? "
+                    "AND state NOT IN ('completed', 'failed')",
+                    (nostr_sync._now(), session.owner_id, document_id),
+                )
                 _outbox(connection, session.owner_id, session.key, "fhir.deleted.v1", document_id)
         return Response(status_code=status.HTTP_204_NO_CONTENT)
 
@@ -5240,6 +5275,29 @@ def create_app(
                 imported_field_count += len(_import_field_values(resource))
             if matches and resource_type == "DocumentReference" and any(reason == "attachment_hash" for _, _, reason in matches):
                 item["deduplicate"] = True
+            document_size = None
+            sync_max_bytes = None
+            sync_eligible = None
+            if resource_type == "DocumentReference":
+                document_size = resource["content"][0]["attachment"].get("size")
+                with transaction(db_path) as sync_connection:
+                    nostr_sync.ensure_tables(sync_connection)
+                    sync_max_bytes = (
+                        int(
+                            nostr_sync._state_get(
+                                sync_connection, "document_sync_max_mib"
+                            ) or nostr_sync.DEFAULT_DOCUMENT_MAX_MIB
+                        )
+                        * 1024
+                        * 1024
+                    )
+                sync_eligible = (
+                    not isinstance(resource["content"][0]["attachment"].get("data"), str)
+                    or (
+                        isinstance(document_size, int)
+                        and document_size <= sync_max_bytes
+                    )
+                )
             item["matches"] = match_data
             candidates.append({
                 **{key: item[key] for key in ("key", "resource_type", "original_id", "patient_reference", "warnings")},
@@ -5255,6 +5313,9 @@ def create_app(
                 "matches": match_data,
                 "deduplicate": bool(item.get("deduplicate")),
                 "field_count": len(_import_field_values(resource)),
+                "document_size": document_size,
+                "sync_max_bytes": sync_max_bytes,
+                "sync_eligible": sync_eligible,
             })
 
         preview_id = str(uuid.uuid4())
@@ -5413,6 +5474,11 @@ def create_app(
                             "import_id": import_id,
                         },
                     )
+                    if item["resource_type"] == "Patient":
+                        nostr_sync.record_local_change(
+                            connection, session, resource_id, "upsert", resource,
+                            database_path=db_path,
+                        )
                     summary["resource_count"] += 1
                     summary["field_count"] += len(_import_field_values(resource))
                 else:
@@ -5460,6 +5526,10 @@ def create_app(
                         "resource_type": "Patient", "resource_id": resource_id, "source": preview["source"],
                     })
                     _outbox(connection, session.owner_id, session.key, "fhir.updated.v1", resource_id)
+                    nostr_sync.record_local_change(
+                        connection, session, resource_id, "upsert", resource,
+                        database_path=db_path,
+                    )
                     summary["resource_count"] += 1
                     summary["field_count"] += len(decision.fields)
                 if item["original_id"]:
@@ -5504,6 +5574,36 @@ def create_app(
                             "import_id": import_id,
                         },
                     )
+                    if resource_type == "DocumentReference":
+                        attachment = resource["content"][0]["attachment"]
+                        if str(attachment.get("url", "")).startswith(
+                            LOCAL_BLOB_URL_PREFIX
+                        ):
+                            nostr_sync.record_document_change(
+                                connection, session, resource, patient_id, blobs_dir,
+                                database_path=db_path,
+                            )
+                        else:
+                            created_at = connection.execute(
+                                'SELECT created_at FROM "document_references" '
+                                "WHERE owner_id = ? AND resource_id = ?",
+                                (session.owner_id, resource_id),
+                            ).fetchone()["created_at"]
+                            nostr_sync.record_fhir_resource_change(
+                                connection, session, resource_type, resource_id,
+                                patient_id, resource, created_at,
+                                database_path=db_path,
+                            )
+                    else:
+                        created_at = connection.execute(
+                            f'SELECT created_at FROM "{TABLES[resource_type][0]}" '
+                            "WHERE owner_id = ? AND resource_id = ?",
+                            (session.owner_id, resource_id),
+                        ).fetchone()["created_at"]
+                        nostr_sync.record_fhir_resource_change(
+                            connection, session, resource_type, resource_id,
+                            patient_id, resource, created_at, database_path=db_path,
+                        )
                     summary["resource_count"] += 1
                     summary["field_count"] += len(_import_field_values(resource))
                     continue
@@ -5516,7 +5616,7 @@ def create_app(
                 if not match_info:
                     raise HTTPException(status.HTTP_400_BAD_REQUEST, "import_match_not_allowed")
                 row = connection.execute(
-                    f'SELECT patient_id, payload FROM "{table}" WHERE owner_id = ? AND resource_id = ?',
+                    f'SELECT patient_id, payload, created_at FROM "{table}" WHERE owner_id = ? AND resource_id = ?',
                     (session.owner_id, decision.target_id),
                 ).fetchone()
                 expected = next(
@@ -5567,6 +5667,27 @@ def create_app(
                     "source": preview["source"],
                 })
                 _outbox(connection, session.owner_id, session.key, "fhir.updated.v1", decision.target_id)
+                if resource_type == "DocumentReference":
+                    attachment = resource["content"][0]["attachment"]
+                    if str(attachment.get("url", "")).startswith(
+                        LOCAL_BLOB_URL_PREFIX
+                    ):
+                        nostr_sync.record_document_change(
+                            connection, session, resource, patient_id, blobs_dir,
+                            database_path=db_path,
+                        )
+                    else:
+                        nostr_sync.record_fhir_resource_change(
+                            connection, session, resource_type, decision.target_id,
+                            patient_id, resource, row["created_at"],
+                            database_path=db_path,
+                        )
+                else:
+                    nostr_sync.record_fhir_resource_change(
+                        connection, session, resource_type, decision.target_id,
+                        patient_id, resource, row["created_at"],
+                        database_path=db_path,
+                    )
                 summary["resource_count"] += 1
                 summary["field_count"] += len(decision.fields)
             _audit(connection, session.owner_id, session.key, "FHIR_IMPORT", {
@@ -5646,6 +5767,14 @@ def create_app(
                 "resource_type": "Patient",
                 "resource": _open_resource(session.key, "patients", patient_id, patient["payload"]),
             }]
+            document_max_bytes = (
+                int(
+                    nostr_sync._state_get(connection, "document_sync_max_mib")
+                    or nostr_sync.DEFAULT_DOCUMENT_MAX_MIB
+                )
+                * 1024
+                * 1024
+            )
             for resource_type, table in (
                 ("DocumentReference", "document_references"),
                 ("MedicationStatement", "medication_statements"),
@@ -5660,11 +5789,63 @@ def create_app(
                         "resource_type": resource_type,
                         "resource_id": row["resource_id"],
                     })
-                records.extend({
-                    "occurred_at": row["created_at"],
-                    "resource_type": resource_type,
-                    "resource": _open_resource(session.key, table, row["resource_id"], row["payload"]),
-                } for row in rows)
+                    resource = _open_resource(
+                        session.key, table, row["resource_id"], row["payload"]
+                    )
+                    entry = {
+                        "occurred_at": row["created_at"],
+                        "resource_type": resource_type,
+                        "resource": resource,
+                    }
+                    if resource_type == "DocumentReference":
+                        document_size = (
+                            resource.get("content", [{}])[0]
+                            .get("attachment", {})
+                            .get("size")
+                        )
+                        document_url = (
+                            resource.get("content", [{}])[0]
+                            .get("attachment", {})
+                            .get("url")
+                        )
+                        local_document = (
+                            isinstance(document_url, str)
+                            and document_url.startswith(LOCAL_BLOB_URL_PREFIX)
+                        )
+                        content_status = next(
+                            (
+                                extension.get("valueString")
+                                for extension in resource.get("extension", [])
+                                if extension.get("url")
+                                == "urn:lifeledger:sync-status"
+                            ),
+                            None,
+                        )
+                        placeholder = (
+                            content_status == "content_missing_size_limit"
+                        )
+                        entry.update({
+                            "document_size": document_size,
+                            "sync_max_bytes": document_max_bytes,
+                            "sync_eligible": (
+                                isinstance(document_size, int)
+                                and document_size <= document_max_bytes
+                                if local_document
+                                else False if placeholder else None
+                            ),
+                            "sync_status": (
+                                "content_missing_size_limited"
+                                if placeholder
+                                else (
+                                    "local_only_size_limited"
+                                    if local_document
+                                    and isinstance(document_size, int)
+                                    and document_size > document_max_bytes
+                                    else "complete"
+                                )
+                            ),
+                        })
+                    records.append(entry)
             _audit(connection, session.owner_id, session.key, "TIMELINE_READ", {
                 "patient_id": patient_id,
             })

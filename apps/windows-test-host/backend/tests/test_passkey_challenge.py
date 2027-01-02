@@ -1,9 +1,10 @@
+import secrets
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
-from lifeledger.passkey_challenge import PasskeyChallenges
+from lifeledger.passkey_challenge import PasskeyChallenges, correlation_id
 
 
 @pytest.mark.parametrize("changed", ["owner", "purpose", "binding"])
@@ -26,7 +27,18 @@ def test_expiration_and_restart_invalidate_challenge(monkeypatch):
     challenge = challenges.issue(owner, "register", b"pending-setup")
     assert not PasskeyChallenges().consume(challenge, owner, "register", b"pending-setup")
     now[0] += 120
+    assert challenges.consume(challenge, owner, "register", b"pending-setup")
+    challenge = challenges.issue(owner, "register", b"pending-setup")
+    now[0] += 150
     assert not challenges.consume(challenge, owner, "register", b"pending-setup")
+
+
+def test_correlation_id_is_stable_and_does_not_expose_challenge():
+    challenge = secrets.token_bytes(32)
+    diagnostic_id = correlation_id(challenge)
+    assert len(diagnostic_id) == 24
+    assert diagnostic_id == correlation_id(challenge)
+    assert diagnostic_id not in challenge.hex()
 
 
 def test_challenge_is_consumed_once_even_with_concurrent_requests():

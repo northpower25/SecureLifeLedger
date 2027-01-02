@@ -44,6 +44,25 @@ test("syncs without the settings view, retries errors and stops on unmount", asy
   expect(attempts).toBe(2);
 });
 
+test("refreshes completed document backfills without a manual reload", async () => {
+  mocks.api.mockImplementation(async (path: string) => {
+    if (path === "/nostr/status") return {
+      host_available: true,
+      sync: { enabled: true, rejected: 0 },
+    };
+    return {
+      applied: 1,
+      document_applied: 1,
+      rejected_total: 0,
+    };
+  });
+  const refresh = vi.fn(async () => {});
+  render(<SyncWorker token="session" locale="de" refresh={refresh} />);
+  await act(async () => {});
+  expect(refresh).toHaveBeenCalledOnce();
+  expect(screen.queryByRole("status")).toBeNull();
+});
+
 test("reports an active-session revocation to the parent without a reload", async () => {
   const onAuthorizationFailure = vi.fn();
   mocks.api.mockImplementation(async (path: string) => {

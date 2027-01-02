@@ -18,6 +18,7 @@ from fido2.webauthn import (
     RegistrationResponse,
 )
 
+from lifeledger.passkey_challenge import correlation_id
 from lifeledger.passkey_verification import PasskeyCeremonies, verify_assertion, verify_registration
 
 RP_ID = "localhost"
@@ -142,6 +143,31 @@ def test_ceremony_requires_single_use_challenge_even_after_failed_verification()
             assertion(key, login_challenge), challenge=login_challenge,
             owner_id=owner, purpose="login", binding=b"credential", credential=credential,
         )
+
+
+def test_passkey_diagnostics_correlate_phases_without_logging_challenge(caplog):
+    key = ec.generate_private_key(ec.SECP256R1())
+    ceremonies = PasskeyCeremonies(rp_id=RP_ID, origin=ORIGIN)
+    owner = str(uuid.uuid4())
+    caplog.set_level("INFO")
+    challenge = ceremonies.issue(owner, "register", b"setup")
+    ceremonies.register(
+        registration(key, challenge), challenge=challenge,
+        owner_id=owner, binding=b"setup",
+    )
+    messages = [record.getMessage() for record in caplog.records]
+    diagnostic_id = correlation_id(challenge)
+    assert any(
+        f"correlation_id={diagnostic_id}" in message
+        and "phase=challenge_issue" in message
+        for message in messages
+    )
+    assert any(
+        f"correlation_id={diagnostic_id}" in message
+        and "phase=backend_verification" in message
+        for message in messages
+    )
+    assert challenge.hex() not in " ".join(messages)
 
 
 def test_invalid_rp_origin_pair_rejected():

@@ -7,7 +7,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { api, FhirResource } from "./api";
 import { DevicePairing } from "./DevicePairing";
 import { backupAge, backupFilename, backupOverdue, BackupEntry } from "./backup";
-import { createDocumentPreview, DocumentAttachment, DocumentPreview, documentContentType, documentTitleForContentType, getDocumentAttachment, releaseDocumentPreview } from "./documents";
+import { createDocumentPreview, DocumentAttachment, DocumentPreview, documentContentType, documentTitleForContentType, exceedsDocumentSyncLimit, getDocumentAttachment, releaseDocumentPreview } from "./documents";
 import { Locale, message } from "./i18n";
 import { NostrSettings } from "./NostrSettings";
 import { M2Status } from "./M2Status";
@@ -36,6 +36,14 @@ type TimelineEntry = {
   occurred_at: string;
   resource_type: string;
   resource: FhirResource;
+  document_size?: number | null;
+  sync_max_bytes?: number | null;
+  sync_eligible?: boolean | null;
+  sync_status?:
+    | "complete"
+    | "local_only_size_limited"
+    | "content_missing_size_limited"
+    | null;
 };
 type PatientDto = {
   id: string;
@@ -65,6 +73,9 @@ type ImportCandidate = {
   matches: Array<{ id: string; label: string; reason: string; field_options: ImportFieldOption[] }>;
   deduplicate: boolean;
   field_count: number;
+  document_size?: number | null;
+  sync_max_bytes?: number | null;
+  sync_eligible?: boolean | null;
 };
 type FhirImportPreview = {
   preview_id: string;
@@ -124,6 +135,27 @@ function errorCode(error: unknown): string {
   return /^[a-z0-9_]{3,80}$/.test(raw) ? raw : "unknown";
 }
 
+function documentSyncWarning(
+  entry: Pick<
+    TimelineEntry,
+    "document_size" | "sync_max_bytes" | "sync_eligible" | "sync_status"
+  >,
+  locale: Locale,
+): string | undefined {
+  if (entry.sync_status === "content_missing_size_limited") {
+    const size = ((entry.document_size ?? 0) / 1024 / 1024).toFixed(1);
+    return locale === "de"
+      ? `Dieses ${size}-MiB-Dokument wurde auf einem anderen Gerät gespeichert. Der Dateiinhalt wurde wegen der eingestellten maximalen Syncgröße noch nicht übertragen und ist lokal nicht verfügbar. Du kannst die Grenze unter Einstellungen → Synchronisation → Dokumente und Limit anpassen.`
+      : `This ${size} MiB document was stored on another device. Its file content has not been transferred because of the configured synchronization limit and is not available locally. Change the limit under Settings → Synchronization → Documents and limit.`;
+  }
+  if (entry.sync_eligible !== false) return undefined;
+  const size = ((entry.document_size ?? 0) / 1024 / 1024).toFixed(1);
+  const limit = ((entry.sync_max_bytes ?? 0) / 1024 / 1024).toFixed(1);
+  return locale === "de"
+    ? `Dieses Dokument ist aktuell nur lokal verfügbar: ${size} MiB überschreiten die maximale Syncgröße von ${limit} MiB. Den Grenzwert kannst du unter Einstellungen → Synchronisation → Dokumente und Limit ändern.`
+    : `This document is currently local-only: ${size} MiB exceeds the configured synchronization limit of ${limit} MiB. Change the limit under Settings → Synchronization → Documents and limit.`;
+}
+
 function validPasswordLength(value: string, normalize = false): boolean {
   const length = Array.from(normalize ? value.normalize("NFC") : value).length;
   return length >= 14 && length <= 256;
@@ -177,12 +209,14 @@ function DocumentViewer({
   errorLabel,
   onClose,
   pdfLabel,
+  syncWarning,
 }: {
   attachment: DocumentAttachment;
   closeLabel: string;
   errorLabel: string;
   onClose: () => void;
   pdfLabel: string;
+  syncWarning?: string;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [preview, setPreview] = useState<DocumentPreview>();
@@ -220,6 +254,7 @@ function DocumentViewer({
           {closeLabel}
         </button>
       </header>
+      {syncWarning && <p className="warning" role="note">⚠ {syncWarning}</p>}
       {failed && <p role="alert">{errorLabel}</p>}
       {preview?.kind === "pdf" && <iframe src={preview.url} title={pdfLabel} />}
       {preview?.kind === "image" && <img src={preview.url} alt={attachment.title} />}
@@ -343,7 +378,19 @@ export default function App() {
   const [coverageDates, setCoverageDates] = useState<CoverageDates[]>([]);
   const [selectedPatient, setSelectedPatient] = useState("");
   const [timeline, setTimeline] = useState<TimelineEntry[]>([]);
-  const [selectedDocument, setSelectedDocument] = useState<DocumentAttachment>();
+  const [selectedDocument, setSelectedDocument] = useState<{
+    attachment: DocumentAttachment;
+    syncWarning?: string;
+  }>();
+  const [pendingDocumentImport, setPendingDocumentImport] = useState<{
+    file: File;
+    title: string;
+    patientId: string;
+    size: number;
+    limit: number;
+  }>();
+  const [pendingFhirSyncLimit, setPendingFhirSyncLimit] = useState(false);
+  const [syncSettingsOpen, setSyncSettingsOpen] = useState(false);
   const [error, setError] = useState("");
   const [authenticationAuditWarning, setAuthenticationAuditWarning] = useState(false);
   const [manualSyncChanges, setManualSyncChanges] = useState(0);
@@ -746,7 +793,10 @@ export default function App() {
     setWindowsBusy(true);
     setError("");
     try {
-      const challenge = await api<{ owner_id: string; challenge: string; credential_id?: string }>(
+      const challenge = await api<{
+        owner_id: string; challenge: string; correlation_id: string;
+        credential_id?: string;
+      }>(
         "/owner/setup/passkey/challenge",
         {
           method: "POST",
@@ -764,10 +814,12 @@ export default function App() {
           ? {
               credentialId: challenge.credential_id,
               challenge: challenge.challenge,
+              correlationId: challenge.correlation_id,
             }
           : {
               ownerId: challenge.owner_id,
               challenge: challenge.challenge,
+              correlationId: challenge.correlation_id,
             },
       );
       const session = await api<{ access_token: string; security_warning?: string | null }>(
@@ -893,7 +945,9 @@ export default function App() {
           || loginSecondFactor === "passkey");
       let session: { access_token: string; security_warning?: string | null };
       if (passkey) {
-        const challenge = await api<{ credential_id: string; challenge: string }>(
+        const challenge = await api<{
+          credential_id: string; challenge: string; correlation_id: string;
+        }>(
           "/owner/passkey/login/challenge",
           {
             method: "POST",
@@ -903,6 +957,7 @@ export default function App() {
         const response = await invoke<unknown>("passkey_authenticate", {
           credentialId: challenge.credential_id,
           challenge: challenge.challenge,
+          correlationId: challenge.correlation_id,
         });
         session = await api("/owner/passkey/login", {
           method: "POST",
@@ -949,7 +1004,9 @@ export default function App() {
         && (ownerStatus.mfa_policy !== "passkey_totp_any"
           || loginSecondFactor === "passkey")
       ) {
-        const passkeyChallenge = await api<{ credential_id: string; challenge: string }>(
+        const passkeyChallenge = await api<{
+          credential_id: string; challenge: string; correlation_id: string;
+        }>(
           "/owner/passkey/login/challenge",
           {
             method: "POST",
@@ -959,6 +1016,7 @@ export default function App() {
         const response = await invoke<unknown>("passkey_authenticate", {
           credentialId: passkeyChallenge.credential_id,
           challenge: passkeyChallenge.challenge,
+          correlationId: passkeyChallenge.correlation_id,
         });
         passkeyProof = {
           passkey_challenge: passkeyChallenge.challenge,
@@ -1024,7 +1082,9 @@ export default function App() {
         && (statusOverride.mfa_policy !== "passkey_totp_any"
           || loginSecondFactor === "passkey")
       ) {
-        const passkeyChallenge = await api<{ credential_id: string; challenge: string }>(
+        const passkeyChallenge = await api<{
+          credential_id: string; challenge: string; correlation_id: string;
+        }>(
           "/backup/passkey/challenge",
           {
             method: "POST",
@@ -1035,6 +1095,7 @@ export default function App() {
         const response = await invoke<unknown>("passkey_authenticate", {
           credentialId: passkeyChallenge.credential_id,
           challenge: passkeyChallenge.challenge,
+          correlationId: passkeyChallenge.correlation_id,
         });
         passkeyProof = {
           passkey_challenge: passkeyChallenge.challenge,
@@ -1132,6 +1193,7 @@ export default function App() {
       windows_challenge?: string;
       windows_credential_id?: string;
       passkey_challenge?: string;
+      passkey_correlation_id?: string;
       mfa_policy?: "totp" | "passkey" | "passkey_totp_any" | "passkey_totp";
     }>("/owner/security/reauth/challenge", {
       method: "POST",
@@ -1161,6 +1223,7 @@ export default function App() {
       const response = await invoke<unknown>("passkey_authenticate", {
         credentialId: selected?.credential_id ?? "",
         challenge: challenge.passkey_challenge,
+        correlationId: challenge.passkey_correlation_id ?? "",
       });
       passkeyProof = {
         passkey_credential_id: selectedPasskeyId || undefined,
@@ -1181,7 +1244,9 @@ export default function App() {
     setCredentialDialogError("");
     try {
       if (restoreCredential) {
-        const recovery = await api<{ credential_id: string; challenge: string }>(
+        const recovery = await api<{
+          credential_id: string; challenge: string; correlation_id: string;
+        }>(
           "/owner/security/passkeys/restore/challenge",
           {
             method: "POST",
@@ -1194,6 +1259,7 @@ export default function App() {
         const response = await invoke<unknown>("passkey_authenticate", {
           credentialId: recovery.credential_id,
           challenge: recovery.challenge,
+          correlationId: recovery.correlation_id,
         });
         setPreparedPasskeyRegistration({
           challenge: recovery.challenge,
@@ -1202,12 +1268,15 @@ export default function App() {
         });
         return;
       }
-      const registrationChallenge = await api<{ owner_id: string; challenge: string }>(
+      const registrationChallenge = await api<{
+        owner_id: string; challenge: string; correlation_id: string;
+      }>(
         "/owner/security/passkey/challenge", { method: "POST" }, token,
       );
       const response = await invoke<unknown>("passkey_register", {
         ownerId: registrationChallenge.owner_id,
         challenge: registrationChallenge.challenge,
+        correlationId: registrationChallenge.correlation_id,
       });
       setPreparedPasskeyRegistration({
         challenge: registrationChallenge.challenge,
@@ -1658,8 +1727,18 @@ export default function App() {
     }
   }
 
-  async function commitFhirImport() {
+  async function commitFhirImport(localOnlyConfirmed = false) {
     if (!fhirPreview) return;
+    const oversized = fhirPreview.resources.filter(
+      (item) =>
+        item.resource_type === "DocumentReference"
+        && item.sync_eligible === false
+        && fhirActions[item.key]?.action !== "skip",
+    );
+    if (oversized.length > 0 && !localOnlyConfirmed) {
+      setPendingFhirSyncLimit(true);
+      return;
+    }
     setError("");
     setFhirImportBusy(true);
     try {
@@ -1741,19 +1820,17 @@ export default function App() {
     });
   }
 
-  async function addDocument(event: FormEvent) {
-    await submit(event, async () => {
-      if (!documentFile) throw new Error("missing_file");
-      if (documentFile.size > 100 * 1024 * 1024) throw new Error("document_too_large");
-      const contentType = documentContentType(documentFile);
+  async function persistDocument(file: File, title: string, patientId: string) {
+      if (file.size > 100 * 1024 * 1024) throw new Error("document_too_large");
+      const contentType = documentContentType(file);
       if (!contentType) throw new Error("unsupported_file");
-      const content = base64(new Uint8Array(await documentFile.arrayBuffer()));
-      await api(`/patients/${selectedPatient}/documents`, {
+      const content = base64(new Uint8Array(await file.arrayBuffer()));
+      await api(`/patients/${patientId}/documents`, {
         method: "POST",
         body: JSON.stringify({
-          patient_id: selectedPatient,
+          patient_id: patientId,
           title: documentTitleForContentType(
-            documentTitle || documentFile.name, contentType
+            title || file.name, contentType
           ),
           content_type: contentType,
           content_base64: content,
@@ -1768,6 +1845,26 @@ export default function App() {
       } catch {
         setError(text("savedRefreshFailed"));
       }
+  }
+
+  async function addDocument(event: FormEvent) {
+    await submit(event, async () => {
+      if (!documentFile) throw new Error("missing_file");
+      const syncStatus = await api<{
+        documents?: { max_mib: number };
+      }>("/nostr/status", {}, token);
+      const limit = (syncStatus.documents?.max_mib ?? 4) * 1024 * 1024;
+      if (exceedsDocumentSyncLimit(documentFile.size, limit)) {
+        setPendingDocumentImport({
+          file: documentFile,
+          title: documentTitle,
+          patientId: selectedPatient,
+          size: documentFile.size,
+          limit,
+        });
+        return;
+      }
+      await persistDocument(documentFile, documentTitle, selectedPatient);
     });
   }
 
@@ -1958,17 +2055,23 @@ export default function App() {
     }
   }
 
-  async function showDocument(resource: FhirResource) {
+  async function showDocument(
+    resource: FhirResource,
+    syncState?: Pick<TimelineEntry, "document_size" | "sync_max_bytes" | "sync_eligible">,
+  ) {
     try {
       const attachment = getDocumentAttachment(resource);
+      const warning = syncState
+        ? documentSyncWarning(syncState, locale)
+        : undefined;
       if (attachment) {
-        setSelectedDocument(attachment);
+        setSelectedDocument({ attachment, syncWarning: warning });
         return;
       }
       const loaded = await api<FhirResource>(`/documents/${resource.id}`, {}, token);
       const result = getDocumentAttachment(loaded);
       if (!result) throw new Error("document_unavailable");
-      setSelectedDocument(result);
+      setSelectedDocument({ attachment: result, syncWarning: warning });
     } catch {
       setError(text("documentPreviewFailed"));
     }
@@ -2066,7 +2169,9 @@ export default function App() {
         && (ownerStatus.mfa_policy !== "passkey_totp_any"
           || loginSecondFactor === "passkey")
       ) {
-        const challenge = await api<{ credential_id: string; challenge: string }>(
+        const challenge = await api<{
+          credential_id: string; challenge: string; correlation_id: string;
+        }>(
           "/backup/passkey/challenge",
           {
             method: "POST",
@@ -2077,6 +2182,7 @@ export default function App() {
         const response = await invoke<unknown>("passkey_authenticate", {
           credentialId: challenge.credential_id,
           challenge: challenge.challenge,
+          correlationId: challenge.correlation_id,
         });
         passkeyProof = {
           passkey_credential_id: selectedPasskeyId || undefined,
@@ -2838,7 +2944,7 @@ export default function App() {
                 </div>
               </header>
 
-              <details className="settings-group">
+              <details className="settings-group" open={syncSettingsOpen}>
                 <summary>{text("nostrSettings")}</summary>
                 <NostrSettings locale={locale} token={token}
                   onSyncApplied={() => setManualSyncChanges((value) => value + 1)}
@@ -3449,17 +3555,38 @@ export default function App() {
                 const attachment = getDocumentAttachment(entry.resource);
                 const rawAttachment = ((entry.resource.content as Array<{ attachment?: { title?: string; url?: string } }> | undefined)?.[0]?.attachment);
                 const localBlob = rawAttachment?.url?.startsWith("urn:lifeledger:blob:");
+                const placeholder = entry.sync_status === "content_missing_size_limited";
                 return (
                   <li key={entry.resource.id}>
                     <time>{new Date(entry.occurred_at).toLocaleString(locale)}</time>
                     <strong>{entry.resource_type}</strong>
-                    {attachment || localBlob
+                    {placeholder
+                      ? <details className="timeline-document-placeholder">
+                        <summary
+                          title={documentSyncWarning(entry, locale)}
+                          aria-label={`${rawAttachment?.title ?? text("document")}. ${locale === "de" ? "Inhalt nicht synchronisiert" : "Content not synchronized"}. ${documentSyncWarning(entry, locale)}`}
+                        >
+                          {rawAttachment?.title ?? text("document")}
+                          <span aria-hidden="true"> ⚠ </span>
+                          <strong>{locale === "de" ? "Inhalt nicht synchronisiert" : "Content not synchronized"}</strong>
+                        </summary>
+                        <p>{documentSyncWarning(entry, locale)}</p>
+                      </details>
+                      : attachment || localBlob
                       ? <button
                         type="button"
                         className="timeline-document"
-                        onClick={() => { void showDocument(entry.resource); }}
+                        onClick={() => { void showDocument(entry.resource, entry); }}
+                        title={documentSyncWarning(entry, locale)}
+                        aria-label={entry.sync_eligible === false
+                          ? `${attachment?.title ?? rawAttachment?.title ?? text("document")}. ${documentSyncWarning(entry, locale)}`
+                          : undefined}
                       >
                         {attachment?.title ?? rawAttachment?.title ?? text("document")}
+                        {entry.sync_eligible === false && <span
+                          className="sync-size-warning"
+                          aria-hidden="true"
+                        > ⚠</span>}
                       </button>
                       : <span>{entry.resource_type === "Patient"
                         ? String((entry.resource.name as Array<{ text?: string }> | undefined)?.[0]?.text ?? "")
@@ -3565,12 +3692,86 @@ export default function App() {
       )}
       {selectedDocument && (
         <DocumentViewer
-          attachment={selectedDocument}
+          attachment={selectedDocument.attachment}
+          syncWarning={selectedDocument.syncWarning}
           closeLabel={text("close")}
           errorLabel={text("documentPreviewFailed")}
           onClose={() => setSelectedDocument(undefined)}
           pdfLabel={text("documentPdfViewer")}
         />
+      )}
+      {pendingDocumentImport && (
+        <dialog open className="wizard-dialog" aria-labelledby="document-limit-title">
+          <div className="wizard-content">
+            <h2 id="document-limit-title">
+              {locale === "de" ? "Datei überschreitet die maximale Syncgröße" : "File exceeds the maximum synchronization size"}
+            </h2>
+            <p>{locale === "de"
+              ? `Die Datei „${pendingDocumentImport.file.name}“ ist ${(pendingDocumentImport.size / 1024 / 1024).toFixed(1)} MiB groß. In den Synchronisationseinstellungen sind maximal ${(pendingDocumentImport.limit / 1024 / 1024).toFixed(1)} MiB erlaubt.`
+              : `The file “${pendingDocumentImport.file.name}” is ${(pendingDocumentImport.size / 1024 / 1024).toFixed(1)} MiB. The synchronization limit is ${(pendingDocumentImport.limit / 1024 / 1024).toFixed(1)} MiB.`}</p>
+            <p>{locale === "de"
+              ? "Du kannst die Datei weiterhin lokal importieren. Sie wird jedoch nicht über Nostr/Marmot auf andere Geräte übertragen."
+              : "You may import it locally, but Nostr/Marmot will not transfer it to other devices."}</p>
+            <p>{locale === "de"
+              ? "Einstellungen → Synchronisation → Dokumente und Limit"
+              : "Settings → Synchronization → Documents and limit"}</p>
+            <div className="button-row">
+              <button type="button" onClick={() => {
+                const pending = pendingDocumentImport;
+                setPendingDocumentImport(undefined);
+                void persistDocument(pending.file, pending.title, pending.patientId).catch(
+                  () => setError(text("error")),
+                );
+              }}>{locale === "de" ? "Lokal importieren" : "Import locally"}</button>
+              <button type="button" className="secondary" onClick={() => setPendingDocumentImport(undefined)}>
+                {text("cancel")}
+              </button>
+              <button type="button" className="secondary" onClick={() => {
+                setPendingDocumentImport(undefined);
+                setSyncSettingsOpen(true);
+                setWorkspace("settings");
+              }}>{locale === "de" ? "Synchronisationseinstellungen öffnen" : "Open synchronization settings"}</button>
+            </div>
+          </div>
+        </dialog>
+      )}
+      {pendingFhirSyncLimit && fhirPreview && (
+        <dialog open className="wizard-dialog" aria-labelledby="fhir-document-limit-title">
+          <div className="wizard-content">
+            <h2 id="fhir-document-limit-title">
+              {locale === "de" ? "FHIR-Dateien überschreiten die maximale Syncgröße" : "FHIR files exceed the maximum synchronization size"}
+            </h2>
+            {fhirPreview.resources.filter(
+              (item) =>
+                item.resource_type === "DocumentReference"
+                && item.sync_eligible === false
+                && fhirActions[item.key]?.action !== "skip",
+            ).map((item) => (
+              <p key={item.key}>
+                {locale === "de"
+                  ? `„${item.display}“ ist ${((item.document_size ?? 0) / 1024 / 1024).toFixed(1)} MiB groß; erlaubt sind höchstens ${((item.sync_max_bytes ?? 0) / 1024 / 1024).toFixed(1)} MiB.`
+                  : `“${item.display}” is ${((item.document_size ?? 0) / 1024 / 1024).toFixed(1)} MiB; the limit is ${((item.sync_max_bytes ?? 0) / 1024 / 1024).toFixed(1)} MiB.`}
+              </p>
+            ))}
+            <p>{locale === "de"
+              ? "Die Daten können lokal importiert werden, werden aber nicht über Nostr/Marmot übertragen. Du kannst den Grenzwert unter Einstellungen → Synchronisation → Dokumente und Limit anpassen."
+              : "The data can be imported locally, but will not be transferred through Nostr/Marmot. Adjust the limit under Settings → Synchronization → Documents and limit."}</p>
+            <div className="button-row">
+              <button type="button" onClick={() => {
+                setPendingFhirSyncLimit(false);
+                void commitFhirImport(true);
+              }}>{locale === "de" ? "Lokal importieren" : "Import locally"}</button>
+              <button type="button" className="secondary" onClick={() => setPendingFhirSyncLimit(false)}>
+                {text("cancel")}
+              </button>
+              <button type="button" className="secondary" onClick={() => {
+                setPendingFhirSyncLimit(false);
+                setSyncSettingsOpen(true);
+                setWorkspace("settings");
+              }}>{locale === "de" ? "Synchronisationseinstellungen öffnen" : "Open synchronization settings"}</button>
+            </div>
+          </div>
+        </dialog>
       )}
       {setupWizardOpen && (
         <dialog open className="wizard-dialog" aria-labelledby="setup-dialog-title">

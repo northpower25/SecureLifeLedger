@@ -1,6 +1,6 @@
 import { QRCodeSVG } from "qrcode.react";
 import jsQR from "jsqr";
-import { ReactNode, useEffect, useRef, useState } from "react";
+import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { api } from "./api";
 import type { Locale } from "./i18n";
 
@@ -36,6 +36,7 @@ export function DevicePairing({
   const [peerCode, setPeerCode] = useState("");
   const [inviterCode, setInviterCode] = useState("");
   const [invites, setInvites] = useState<PendingInvite[]>([]);
+  const [inviteRefreshError, setInviteRefreshError] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [camera, setCamera] = useState(false);
@@ -43,37 +44,45 @@ export function DevicePairing({
   const [cameras, setCameras] = useState<MediaDeviceInfo[]>([]);
   const [purpose, setPurpose] = useState<"choose" | "new" | "join" | "invite">("choose");
   const [step, setStep] = useState<"show" | "scan" | "incoming">("show");
-  const [identityReady, setIdentityReady] = useState(false);
+  const [syncReady, setSyncReady] = useState(false);
   const [sentInvite, setSentInvite] = useState(false);
   const [rotateRequired, setRotateRequired] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
   const canvas = useRef<HTMLCanvasElement | null>(null);
   const stream = useRef<MediaStream | null>(null);
+  const inviteRefreshInFlight = useRef(false);
 
-  async function refreshInvites() {
-    const result = await api<{ invites: PendingInvite[] }>("/nostr/pairing/invites", {}, token);
-    setInvites(result.invites ?? []);
-  }
+  const refreshInvites = useCallback(async () => {
+    if (inviteRefreshInFlight.current) return;
+    inviteRefreshInFlight.current = true;
+    try {
+      const result = await api<{ invites: PendingInvite[] }>(
+        "/nostr/pairing/invites", {}, token,
+      );
+      setInvites(result.invites ?? []);
+      setInviteRefreshError("");
+    } catch {
+      setInviteRefreshError(de
+        ? "Eingegangene Einladungen konnten nicht aktualisiert werden. Die Verbindung wird erneut geprüft."
+        : "Incoming invitations could not be refreshed. The connection will be retried.");
+    } finally {
+      inviteRefreshInFlight.current = false;
+    }
+  }, [de, token]);
 
   useEffect(() => {
-    void api<{ identity_configured: boolean; sync: { enabled: boolean } }>("/nostr/status", {}, token)
+    void api<{
+      identity_configured: boolean;
+      sync: { enabled: boolean; authorization?: string };
+    }>("/nostr/status", {}, token)
       .then((status) => {
-        setIdentityReady(status.identity_configured);
-        if (status.identity_configured && status.sync.enabled) {
-          setPurpose("invite");
-          setStep("scan");
-          void api<PairingOffer>("/nostr/pairing/offer", {
-            method: "POST", body: JSON.stringify({ creator: false }),
-          }, token).then(setOffer).catch((cause) => {
-            const code = String((cause as Error).message);
-            if (code === "device_epoch_revoked" || code === "device_authorization_revoked") {
-              setPurpose("join");
-              setStep("show");
-              setRotateRequired(true);
-            }
-          });
-        } else if (status.identity_configured) {
-          setPurpose("choose");
+        setSyncReady(
+          status.identity_configured
+          && status.sync.enabled
+          && status.sync.authorization !== "REVOKED",
+        );
+        if (status.sync.authorization === "REVOKED") {
+          setRotateRequired(true);
         }
       })
       .catch(() => {
@@ -87,13 +96,22 @@ export function DevicePairing({
           })
           .catch(() => undefined);
       });
-    void refreshInvites().catch(() => undefined);
-    const timer = window.setInterval(() => void refreshInvites().catch(() => undefined), 5000);
+    void refreshInvites();
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === "visible") void refreshInvites();
+    };
+    window.addEventListener("focus", refreshWhenVisible);
+    window.addEventListener("online", refreshWhenVisible);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
+    const timer = window.setInterval(() => void refreshInvites(), 5000);
     return () => {
       window.clearInterval(timer);
+      window.removeEventListener("focus", refreshWhenVisible);
+      window.removeEventListener("online", refreshWhenVisible);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
       stream.current?.getTracks().forEach((track) => track.stop());
     };
-  }, [token]);
+  }, [refreshInvites, token]);
 
   async function refreshCameras() {
     if (!navigator.mediaDevices?.enumerateDevices) return;
@@ -139,7 +157,15 @@ export function DevicePairing({
     } catch (cause) {
       const code = String((cause as Error).message);
       setError(code);
-      setRotateRequired(code === "device_epoch_revoked" || code === "device_authorization_revoked");
+      const revoked = (
+        code === "device_epoch_revoked"
+        || code === "device_authorization_revoked"
+      );
+      setRotateRequired(revoked);
+      if (revoked) {
+        setPurpose("join");
+        setStep("show");
+      }
     } finally {
       setBusy(false);
     }
@@ -153,7 +179,7 @@ export function DevicePairing({
         method: "POST", body: JSON.stringify(await securityProof()),
       }, token);
       setRotateRequired(false);
-      setIdentityReady(true);
+      setSyncReady(true);
       await createOffer(true);
       await onPaired();
     } catch (cause) {
@@ -171,7 +197,7 @@ export function DevicePairing({
       await api("/nostr/pairing/bootstrap", {
         method: "POST", body: JSON.stringify(proof),
       }, token);
-      setIdentityReady(true);
+      setSyncReady(true);
       setPurpose("invite");
       setStep("scan");
       await onPaired();
@@ -352,22 +378,34 @@ export function DevicePairing({
         ? "Was möchten Sie mit diesem Gerät tun?"
         : "What would you like to do with this device?"}</p>
       <div className="pairing-choices">
-        <button type="button" onClick={() => setPurpose("new")}>
+        <button type="button" disabled={syncReady} onClick={() => setPurpose("new")}>
           <strong>{de ? "Erstes Gerät / neuen Sync erstellen" : "Set up first device / create new sync"}</strong>
-          <span>{de ? "Dieses Gerät startet den gemeinsamen Nostr/Marmot-Eventbus." : "This device starts the shared Nostr/Marmot event bus."}</span>
+          <span>{de
+            ? syncReady
+              ? "Nicht verfügbar: Dieses Gerät gehört bereits zu einem aktiven Sync."
+              : "Dieses Gerät startet den gemeinsamen Nostr/Marmot-Eventbus."
+            : syncReady
+              ? "Unavailable: this device already belongs to an active sync."
+              : "This device starts the shared Nostr/Marmot event bus."}</span>
         </button>
         <button type="button" onClick={() => { setPurpose("join"); setStep("show"); }}>
           <strong>{de ? "Dieses neue Gerät an einen bestehenden Sync koppeln" : "Connect this new device to an existing sync"}</strong>
           <span>{de ? "Dieses Gerät zeigt seinen QR; ein bereits gekoppeltes Gerät scannt ihn." : "This device shows its QR; an already paired device scans it."}</span>
         </button>
-        {identityReady && <button type="button" onClick={() => {
+        <button type="button" disabled={!syncReady} onClick={() => {
           setPurpose("invite");
           setStep("scan");
           void createOffer();
         }}>
           <strong>{de ? "Ein weiteres Gerät zu diesem Sync hinzufügen" : "Add another device to this sync"}</strong>
-          <span>{de ? "Dieses Gerät scannt den QR des neuen Geräts." : "This device scans the new device QR."}</span>
-        </button>}
+          <span>{de
+            ? syncReady
+              ? "Dieses Gerät scannt den QR des neuen Geräts."
+              : "Nicht verfügbar: Zuerst einen Sync erstellen oder diesem Gerät beitreten."
+            : syncReady
+              ? "This device scans the new device QR."
+              : "Unavailable: create a sync or join one on this device first."}</span>
+        </button>
       </div>
       <details className="option-explanation">
         <summary>{de ? "Wie funktioniert das?" : "How does it work?"}</summary>
@@ -473,6 +511,7 @@ export function DevicePairing({
       <p>{de
         ? "Die Einladung bleibt bestehen, bis sie angenommen oder abgelehnt wird; eine frühere QR-Ablaufzeit löscht sie nicht. Die neueste Einladung steht zuerst."
         : "The invitation remains until accepted or declined; QR expiry does not remove it. The newest invitation appears first."}</p>
+      {inviteRefreshError && <p className="error" role="alert">{inviteRefreshError}</p>}
       {offer && <p><strong>{de ? "Sicherheitscode dieses Geräts" : "This device security code"}:</strong>{" "}
         <code>{offer.verification_code}</code>
       </p>}

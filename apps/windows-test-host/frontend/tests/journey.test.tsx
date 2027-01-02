@@ -129,6 +129,7 @@ test("setup registers the selected passkey policy without asking for TOTP", asyn
     };
     if (path === "/owner/setup/passkey/challenge") return {
       owner_id: "owner", challenge: "setup-challenge",
+      correlation_id: "a".repeat(24),
     };
     if (path === "/owner/setup/passkey/confirm") {
       confirmed = true;
@@ -169,7 +170,10 @@ test("setup registers the selected passkey policy without asking for TOTP", asyn
   ));
   expect(mocks.invoke).toHaveBeenCalledWith(
     "passkey_register",
-    { ownerId: "owner", challenge: "setup-challenge" },
+    {
+      ownerId: "owner", challenge: "setup-challenge",
+      correlationId: "a".repeat(24),
+    },
   );
   expect(screen.queryByLabelText("Authenticator-Code")).toBeNull();
   await waitFor(() => expect(screen.queryByText(
@@ -190,6 +194,7 @@ test("passkey login requests a Windows assertion and uses TOTP only for combined
     };
     if (path === "/owner/passkey/login/challenge") return {
       credential_id: "credential", challenge: "login-challenge",
+      correlation_id: "b".repeat(24),
     };
     if (path === "/owner/passkey/login") return { access_token: "passkey-token" };
     if (path === "/backup/history" || path === "/patients") return [];
@@ -217,7 +222,10 @@ test("passkey login requests a Windows assertion and uses TOTP only for combined
   ));
   expect(mocks.invoke).toHaveBeenCalledWith(
     "passkey_authenticate",
-    { credentialId: "credential", challenge: "login-challenge" },
+    {
+      credentialId: "credential", challenge: "login-challenge",
+      correlationId: "b".repeat(24),
+    },
   );
 });
 
@@ -304,6 +312,7 @@ test("2FA uses one credential dropdown and 3FA restricts the second to the other
     };
     if (path === "/owner/passkey/login/challenge") return {
       credential_id: "new", challenge: "challenge",
+      correlation_id: "c".repeat(24),
     };
     if (path === "/owner/passkey/login") return { access_token: "token" };
     if (path === "/patients" || path === "/backup/history") return [];
@@ -342,13 +351,17 @@ test("prepares a new TOTP before freshly proving existing 3FA factors", async ()
       ],
     };
     if (path === "/owner/passkey/login/challenge")
-      return { credential_id: "hardware", challenge: "login-challenge" };
+      return {
+        credential_id: "hardware", challenge: "login-challenge",
+        correlation_id: "d".repeat(24),
+      };
     if (path === "/owner/passkey/login") return { access_token: "token" };
     if (path === "/owner/security/totp/options") return {
       credential_id: "new-totp", secret: "NEWSECRET", uri: "otpauth://totp/new",
     };
     if (path === "/owner/security/reauth/challenge") return {
       passkey_challenge: "reauth-challenge",
+      passkey_correlation_id: "e".repeat(24),
       mfa_policy: "passkey_totp",
     };
     if (path === "/owner/security/totps") return { credential_id: "new-totp" };
@@ -429,6 +442,7 @@ test("prepares a new passkey before requesting the current authenticator code", 
     if (path === "/owner/unlock") return { access_token: "token" };
     if (path === "/owner/security/passkey/challenge") return {
       owner_id: "owner", challenge: "registration-challenge",
+      correlation_id: "f".repeat(24),
     };
     if (path === "/owner/security/reauth/challenge") return {
       mfa_policy: "totp",
@@ -575,6 +589,7 @@ test("reconnects a provider passkey from its recovery key", async () => {
     if (path === "/owner/unlock") return { access_token: "token" };
     if (path === "/owner/security/passkeys/restore/challenge") return {
       credential_id: "provider-hardware-id", challenge: "restore-challenge",
+      correlation_id: "1".repeat(24),
     };
     if (path === "/owner/security/reauth/challenge") return { mfa_policy: "totp" };
     if (path === "/owner/security/passkeys/restore") return {
@@ -789,7 +804,10 @@ test("successful restore closes the settings dialog after Passkey and Windows He
     if (
       path === "/owner/passkey/login/challenge"
       || path === "/backup/passkey/challenge"
-    ) return { credential_id: "hardware", challenge: "passkey-challenge" };
+    ) return {
+      credential_id: "hardware", challenge: "passkey-challenge",
+      correlation_id: "2".repeat(24),
+    };
     if (path === "/owner/windows/login") return { access_token: "windows-token" };
     if (path === "/backup/history") return [
       { path: "C:\\current.llbackup", saved_at: "2026-01-01T00:00:00Z" },
@@ -1339,6 +1357,66 @@ test("a new patient can immediately receive a document and medication even while
   await waitFor(() => expect(mocks.api).toHaveBeenCalledWith(
     "/patients/new/timeline", {}, "synthetic-token",
   ));
+});
+
+test("shows an accessible placeholder for a document whose remote content is missing", async () => {
+  const patient = {
+    id: "patient", active: true, current_name: "Testperson",
+    previous_names: [], birth_date: "1985-03-10", gender: "unknown",
+    telecom: [], addresses: [],
+  };
+  mocks.api.mockImplementation(async (path: string) => {
+    if (path === "/owner/status") return {
+      owner_exists: true, owner_confirmed: true, credential_kind: "password",
+    };
+    if (path === "/owner/unlock") return { access_token: "synthetic-token" };
+    if (path === "/patients") return [patient];
+    if (path === "/coverages?beneficiary_id=patient" || path.endsWith("/coverage-dates")) {
+      return [];
+    }
+    if (path === "/patients/patient/timeline") return [{
+      occurred_at: "2026-01-01T00:00:00Z",
+      resource_type: "DocumentReference",
+      document_size: 7 * 1024 * 1024,
+      sync_max_bytes: 4 * 1024 * 1024,
+      sync_eligible: false,
+      sync_status: "content_missing_size_limited",
+      resource: {
+        resourceType: "DocumentReference",
+        id: "document",
+        content: [{ attachment: {
+          contentType: "application/pdf",
+          title: "Beispiel.pdf",
+          size: 7 * 1024 * 1024,
+          hash: "synthetic-hash",
+        } }],
+      },
+    }];
+    if (path === "/backup/history") return [];
+    if (path === "/nostr/status") return {
+      sync: { enabled: true, authorization: "AUTHORIZED" },
+    };
+    if (path === "/nostr/sync/run") return {
+      applied: 0, authorization: "AUTHORIZED",
+    };
+    throw new Error(`Unexpected request: ${path}`);
+  });
+
+  render(<App />);
+  fireEvent.change(await screen.findByLabelText("Passwort (mindestens 14 Zeichen)"), {
+    target: { value: "synthetic-password" },
+  });
+  fireEvent.change(screen.getByLabelText("Authenticator-Code"), {
+    target: { value: "123456" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Entsperren" }));
+  const placeholder = await screen.findByLabelText(
+    /Beispiel\.pdf\. Inhalt nicht synchronisiert/,
+  );
+  expect(placeholder.textContent).toContain("Beispiel.pdf");
+  fireEvent.click(placeholder);
+  expect(screen.getByText(/Einstellungen → Synchronisation → Dokumente und Limit/))
+    .toBeTruthy();
 });
 
 test("a delayed timeline response cannot replace the newly selected patient's records", async () => {

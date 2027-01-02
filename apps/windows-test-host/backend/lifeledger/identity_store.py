@@ -774,10 +774,8 @@ class IdentityStore:
                 b64decode(saved["credential_data"]), saved["sign_count"], saved["backup_eligible"]
             )
             credential_id = AttestedCredentialData(credential.data).credential_id
-            counter = ceremonies.authenticate(
-                response, challenge=challenge, owner_id=self.owner_id, purpose=purpose,
-                binding=credential_id, credential=credential,
-            )
+            step = None
+            totp = None
             if record["mfa_policy"] == "passkey_totp":
                 if not isinstance(code, str) or not _TOTP_CODE.fullmatch(code):
                     return False
@@ -785,6 +783,11 @@ class IdentityStore:
                 step = totp_step(totp["secret"], code, totp["last_totp_step"], now=now)
                 if step is None:
                     return False
+            counter = ceremonies.authenticate(
+                response, challenge=challenge, owner_id=self.owner_id, purpose=purpose,
+                binding=credential_id, credential=credential,
+            )
+            if totp is not None and step is not None:
                 totp["last_totp_step"] = step
             saved["sign_count"] = counter
             self._write(record)

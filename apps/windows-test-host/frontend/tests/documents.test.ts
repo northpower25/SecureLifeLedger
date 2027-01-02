@@ -4,6 +4,7 @@ import {
   createDocumentPreview,
   documentContentType,
   documentTitleForContentType,
+  exceedsDocumentSyncLimit,
   getDocumentAttachment,
   releaseDocumentPreview,
 } from "../src/documents.ts";
@@ -29,6 +30,12 @@ test("normalizes document titles to the detected content type", () => {
     documentTitleForContentType("medical report", "application/pdf"),
     "medical report",
   );
+});
+
+test("applies the configured document sync limit inclusively", () => {
+  assert.equal(exceedsDocumentSyncLimit(10, 10), false);
+  assert.equal(exceedsDocumentSyncLimit(11, 10), true);
+  assert.equal(exceedsDocumentSyncLimit(9, 10), false);
 });
 
 test("extracts a document attachment from a timeline resource", () => {

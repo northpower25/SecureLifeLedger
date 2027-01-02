@@ -129,23 +129,32 @@ async fn passkey_register(
     window: tauri::WebviewWindow,
     owner_id: String,
     challenge: String,
+    correlation_id: String,
 ) -> Result<serde_json::Value, String> {
+    let started = std::time::Instant::now();
+    if !valid_passkey_correlation_id(&correlation_id) {
+        return Err("passkey_correlation_invalid".into());
+    }
     #[cfg(windows)]
     {
-        let hwnd = window.hwnd().map_err(|_| "passkey_window_unavailable")?.0 as isize;
-        return tauri::async_runtime::spawn_blocking(move || {
-            logged(
-                "passkey_register",
-                windows_passkey::register(hwnd, &owner_id, &challenge),
-            )
-        })
-        .await
-        .map_err(|_| "passkey_worker_failed".to_string())?;
+        let hwnd = window.hwnd().ok().map(|hwnd| hwnd.0 as isize);
+        let result = match hwnd {
+            Some(hwnd) => tauri::async_runtime::spawn_blocking(move || {
+                windows_passkey::register(hwnd, &owner_id, &challenge)
+            })
+            .await
+            .unwrap_or_else(|_| Err("passkey_worker_failed".into())),
+            None => Err("passkey_window_unavailable".into()),
+        };
+        log_passkey_event("register", &correlation_id, started.elapsed(), &result);
+        return result;
     }
     #[cfg(not(windows))]
     {
         let _ = (window, owner_id, challenge);
-        Err("passkey_unavailable".into())
+        let result = Err("passkey_unavailable".into());
+        log_passkey_event("register", &correlation_id, started.elapsed(), &result);
+        result
     }
 }
 
@@ -154,24 +163,64 @@ async fn passkey_authenticate(
     window: tauri::WebviewWindow,
     credential_id: String,
     challenge: String,
+    correlation_id: String,
 ) -> Result<serde_json::Value, String> {
+    let started = std::time::Instant::now();
+    if !valid_passkey_correlation_id(&correlation_id) {
+        return Err("passkey_correlation_invalid".into());
+    }
     #[cfg(windows)]
     {
-        let hwnd = window.hwnd().map_err(|_| "passkey_window_unavailable")?.0 as isize;
-        return tauri::async_runtime::spawn_blocking(move || {
-            logged(
-                "passkey_authenticate",
-                windows_passkey::authenticate(hwnd, &credential_id, &challenge),
-            )
-        })
-        .await
-        .map_err(|_| "passkey_worker_failed".to_string())?;
+        let hwnd = window.hwnd().ok().map(|hwnd| hwnd.0 as isize);
+        let result = match hwnd {
+            Some(hwnd) => tauri::async_runtime::spawn_blocking(move || {
+                windows_passkey::authenticate(hwnd, &credential_id, &challenge)
+            })
+            .await
+            .unwrap_or_else(|_| Err("passkey_worker_failed".into())),
+            None => Err("passkey_window_unavailable".into()),
+        };
+        log_passkey_event("authenticate", &correlation_id, started.elapsed(), &result);
+        return result;
     }
     #[cfg(not(windows))]
     {
         let _ = (window, credential_id, challenge);
-        Err("passkey_unavailable".into())
+        let result = Err("passkey_unavailable".into());
+        log_passkey_event("authenticate", &correlation_id, started.elapsed(), &result);
+        result
     }
+}
+
+fn valid_passkey_correlation_id(value: &str) -> bool {
+    value.len() == 24
+        && value
+            .bytes()
+            .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+}
+
+fn log_passkey_event<T>(
+    operation: &str,
+    correlation_id: &str,
+    duration: std::time::Duration,
+    result: &Result<T, String>,
+) {
+    let (status, error_code) = match result {
+        Ok(_) => ("success", "-"),
+        Err(code)
+            if code
+                .bytes()
+                .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_' || byte == b'-') =>
+        {
+            ("error", code.as_str())
+        }
+        Err(_) => ("error", "unknown"),
+    };
+    log_event(&format!(
+        "PASSKEY_EVENT correlation_id={correlation_id} phase=native_{operation} \
+         status={status} error_code={error_code} duration_ms={}",
+        duration.as_millis()
+    ));
 }
 
 // Schreibt ausschließlich Fehlercodes und Zeitstempel, niemals Schlüssel, Challenges oder TOTP-Codes.

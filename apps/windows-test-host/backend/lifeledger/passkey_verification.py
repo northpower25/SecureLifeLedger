@@ -7,6 +7,8 @@ before enabling the credential or issuing a session.
 
 from __future__ import annotations
 
+import logging
+import time
 from dataclasses import dataclass
 from typing import Any, Literal, Mapping
 
@@ -21,7 +23,9 @@ from fido2.webauthn import (
     UserVerificationRequirement,
 )
 
-from .passkey_challenge import PasskeyChallenges, Purpose
+from .passkey_challenge import PasskeyChallenges, Purpose, correlation_id
+
+LOGGER = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -95,16 +99,40 @@ class PasskeyCeremonies:
         self._challenges = PasskeyChallenges()
 
     def issue(self, owner_id: str, purpose: Purpose, binding: bytes) -> bytes:
-        return self._challenges.issue(owner_id, purpose, binding)
+        started_at = time.monotonic()
+        try:
+            challenge = self._challenges.issue(owner_id, purpose, binding)
+        except Exception as exc:
+            LOGGER.warning(
+                "PASSKEY_EVENT correlation_id=- phase=challenge_issue operation=%s "
+                "status=error error_code=%s duration_ms=%s",
+                purpose,
+                type(exc).__name__,
+                round((time.monotonic() - started_at) * 1000),
+            )
+            raise
+        LOGGER.info(
+            "PASSKEY_EVENT correlation_id=%s phase=challenge_issue operation=%s "
+            "status=issued error_code=- duration_ms=%s",
+            correlation_id(challenge),
+            purpose,
+            round((time.monotonic() - started_at) * 1000),
+        )
+        return challenge
 
     def register(
         self, response: Mapping[str, Any], *, challenge: bytes, owner_id: str,
         binding: bytes,
     ) -> PasskeyCredential:
-        if not self._challenges.consume(challenge, owner_id, "register", binding):
-            raise ValueError("Invalid or expired passkey challenge.")
-        return verify_registration(
-            response, challenge=challenge, rp_id=self.rp_id, origin=self.origin,
+        return self._verified(
+            "register",
+            lambda: verify_registration(
+                response, challenge=challenge, rp_id=self.rp_id, origin=self.origin,
+            ),
+            challenge=challenge,
+            consumed=lambda: self._challenges.consume(
+                challenge, owner_id, "register", binding
+            ),
         )
 
     def authenticate(
@@ -114,9 +142,42 @@ class PasskeyCeremonies:
     ) -> int:
         if purpose not in ("login", "reauthenticate"):
             raise ValueError("Invalid authentication purpose.")
-        if not self._challenges.consume(challenge, owner_id, purpose, binding):
-            raise ValueError("Invalid or expired passkey challenge.")
-        return verify_assertion(
-            response, challenge=challenge, rp_id=self.rp_id, origin=self.origin,
-            credential=credential,
+        return self._verified(
+            purpose,
+            lambda: verify_assertion(
+                response, challenge=challenge, rp_id=self.rp_id, origin=self.origin,
+                credential=credential,
+            ),
+            challenge=challenge,
+            consumed=lambda: self._challenges.consume(
+                challenge, owner_id, purpose, binding
+            ),
         )
+
+    @staticmethod
+    def _verified(
+        operation: str, verify: Any, *, challenge: bytes, consumed: Any
+    ) -> Any:
+        challenge_id, started_at = correlation_id(challenge), time.monotonic()
+        try:
+            if not consumed():
+                raise ValueError("Invalid or expired passkey challenge.")
+            result = verify()
+        except Exception as exc:
+            LOGGER.warning(
+                "PASSKEY_EVENT correlation_id=%s phase=backend_verification "
+                "operation=%s status=error error_code=%s duration_ms=%s",
+                challenge_id,
+                operation,
+                type(exc).__name__,
+                round((time.monotonic() - started_at) * 1000),
+            )
+            raise
+        LOGGER.info(
+            "PASSKEY_EVENT correlation_id=%s phase=backend_verification "
+            "operation=%s status=verified error_code=- duration_ms=%s",
+            challenge_id,
+            operation,
+            round((time.monotonic() - started_at) * 1000),
+        )
+        return result
