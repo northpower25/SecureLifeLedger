@@ -1022,6 +1022,219 @@ def test_complete_event_above_target_limit_becomes_persistent_placeholder(tmp_pa
     assert target.get("/api/v1/nostr/status").json()["documents"]["pending"] == 1
 
 
+def test_document_legacy_oversized_outbox_recovers_as_bounded_chunks(
+    tmp_path, monkeypatch
+):
+    monkeypatch.setenv("FAKE_MARMOT_OVER_4_MIB", "1")
+    source, target = make_device(tmp_path, "a"), make_device(tmp_path, "b")
+    assert source.post("/api/v1/nostr/identity/create", json=GOOD).status_code == 200
+    exported = source.post("/api/v1/nostr/identity/export", json={
+        **GOOD, "export_passphrase": "correct horse battery",
+    }).json()["ncryptsec"]
+    assert target.post("/api/v1/nostr/identity/import", json={
+        **GOOD, "ncryptsec": exported,
+        "export_passphrase": "correct horse battery",
+    }).status_code == 200
+    enable_causal_devices(source, target)
+    enable_sync(source)
+    enable_sync(target, "join")
+    for client in (source, target):
+        assert client.post("/api/v1/nostr/documents/settings", json={
+            **GOOD, "enabled": True, "max_mib": 8,
+        }).status_code == 200
+    patient_id = source.post(
+        "/api/v1/patients", json=patient_request("Oversized legacy")
+    ).json()["id"]
+    source.post("/api/v1/nostr/sync/run")
+    target.post("/api/v1/nostr/sync/run")
+
+    original_size_check = nostr_sync.check_document_serialized_size
+    monkeypatch.setattr(
+        nostr_sync, "check_document_serialized_size",
+        lambda envelope: nostr_sync.serialize_document_envelope(envelope),
+    )
+    content = b"L" * (4 * 1024 * 1024 + 1)
+    created = source.post(
+        f"/api/v1/patients/{patient_id}/documents",
+        json={
+            "patient_id": patient_id,
+            "title": "Legacy over 4 MiB",
+            "content_type": "text/plain",
+            "content_base64": base64.b64encode(content).decode(),
+            "synthetic": True,
+        },
+    )
+    assert created.status_code == 201, created.text
+    with transaction(
+        source.app.state.database_path,
+        source.app.state.sessions.active_key(),
+    ) as connection:
+        row = connection.execute(
+            "SELECT event_id, payload FROM nostr_document_outbox "
+            "WHERE document_id = ?", (created.json()["id"],)
+        ).fetchone()
+        legacy = nostr_sync.decrypt_json(
+            source.app.state.sessions.active_key(), row["payload"],
+            f"nostr_document_outbox:{row['event_id']}".encode(),
+        )
+    assert legacy["event"]["content_status"] == "complete"
+    assert len(nostr_sync.serialize_document_envelope(legacy)) > 4 * 1024 * 1024
+
+    with pytest.raises(MarmotHostError) as host_failure:
+        source.app.state.marmot_bridge.call(
+            "sync.send",
+            {"group_id_hex": SYNC_GROUP, "payload": "x" * (4 * 1024 * 1024 + 1)},
+            relays=list(nostr_sync.DEFAULT_RELAYS),
+        )
+    assert host_failure.value.code == "over_4_mib"
+    assert "event too large: application_message (over_4_mib)" in (
+        host_failure.value.message
+    )
+    assert nostr_sync._document_too_large_error(host_failure.value)
+
+    monkeypatch.setattr(
+        nostr_sync, "check_document_serialized_size", original_size_check
+    )
+    sent = source.post("/api/v1/nostr/sync/run")
+    assert sent.status_code == 200, sent.text
+    bus = [
+        json.loads(line)
+        for line in Path(os.environ["FAKE_MARMOT_BUS"]).read_text().splitlines()
+    ]
+    document_payloads = [
+        item["plaintext"] for item in bus
+        if "plaintext" in item
+        and json.loads(item["plaintext"]).get("event", {}).get("kind") in {
+            "lifeledger.document.v2", "lifeledger.document.chunk.v2",
+        }
+    ]
+    assert document_payloads
+    assert all(
+        len(payload.encode("utf-8"))
+        < nostr_sync.MAX_SERIALIZED_EVENT_BYTES
+        for payload in document_payloads
+    )
+    kinds = {
+        json.loads(payload)["event"]["kind"] for payload in document_payloads
+    }
+    assert kinds == {
+        "lifeledger.document.v2", "lifeledger.document.chunk.v2",
+    }
+    manifest = next(
+        json.loads(payload)["event"]
+        for payload in document_payloads
+        if json.loads(payload)["event"]["kind"] == "lifeledger.document.v2"
+    )
+    assert manifest["content_status"] == "chunked"
+    assert manifest["chunk_manifest"]["compression"] == "none"
+    assert manifest["chunk_manifest"]["transfer_id"] == manifest["object_id"]
+
+    received = target.post("/api/v1/nostr/sync/run")
+    assert received.status_code == 200, received.text
+    remote = target.get(
+        f"/api/v1/documents/{created.json()['id']}"
+    ).json()
+    assert base64.b64decode(
+        remote["content"][0]["attachment"]["data"]
+    ) == content
+
+
+def test_chunk_transfer_recovers_after_restart_loss_duplication_and_reordering(
+    tmp_path, monkeypatch
+):
+    source, target = make_device(tmp_path, "a"), make_device(tmp_path, "b")
+    assert source.post("/api/v1/nostr/identity/create", json=GOOD).status_code == 200
+    exported = source.post("/api/v1/nostr/identity/export", json={
+        **GOOD, "export_passphrase": "correct horse battery",
+    }).json()["ncryptsec"]
+    assert target.post("/api/v1/nostr/identity/import", json={
+        **GOOD, "ncryptsec": exported,
+        "export_passphrase": "correct horse battery",
+    }).status_code == 200
+    enable_causal_devices(source, target)
+    enable_sync(source)
+    enable_sync(target, "join")
+    for client in (source, target):
+        assert client.post("/api/v1/nostr/documents/settings", json={
+            **GOOD, "enabled": True, "max_mib": 2,
+        }).status_code == 200
+    patient_id = source.post(
+        "/api/v1/patients", json=patient_request("Restart chunks")
+    ).json()["id"]
+    source.post("/api/v1/nostr/sync/run")
+    target.post("/api/v1/nostr/sync/run")
+    monkeypatch.setattr(
+        nostr_sync, "MAX_DOCUMENT_CHUNK_MESSAGES_PER_RUN", 2
+    )
+    content = b"R" * (1024 * 1024 + 1)
+    created = source.post(
+        f"/api/v1/patients/{patient_id}/documents",
+        json={
+            "patient_id": patient_id,
+            "title": "Restart chunks",
+            "content_type": "text/plain",
+            "content_base64": base64.b64encode(content).decode(),
+            "synthetic": True,
+        },
+    )
+    assert source.post("/api/v1/nostr/sync/run").status_code == 200
+
+    bus_path = Path(os.environ["FAKE_MARMOT_BUS"])
+    lines = [json.loads(line) for line in bus_path.read_text().splitlines()]
+    chunk_lines = [
+        item for item in lines
+        if "plaintext" in item
+        and json.loads(item["plaintext"]).get("event", {}).get("kind")
+        == "lifeledger.document.chunk.v2"
+    ]
+    manifest_lines = [
+        item for item in lines
+        if "plaintext" in item
+        and json.loads(item["plaintext"]).get("event", {}).get("kind")
+        == "lifeledger.document.v2"
+        and json.loads(item["plaintext"])["event"].get("content_status")
+        == "chunked"
+    ]
+    assert len(chunk_lines) == 2 and len(manifest_lines) == 1
+    kept = [item for item in lines if item not in chunk_lines + manifest_lines]
+    tampered = json.loads(json.dumps(chunk_lines[1]))
+    tampered_event = json.loads(tampered["plaintext"])
+    ciphertext = tampered_event["event"]["ciphertext"]
+    tampered_event["event"]["ciphertext"] = (
+        ("A" if ciphertext[:1] != "A" else "B") + ciphertext[1:]
+    )
+    tampered["plaintext"] = json.dumps(tampered_event)
+    reordered = [
+        *kept, tampered, chunk_lines[0],
+        json.loads(json.dumps(chunk_lines[0])), manifest_lines[0],
+    ]
+    bus_path.write_text("".join(json.dumps(item) + "\n" for item in reordered))
+
+    first = target.post("/api/v1/nostr/sync/run")
+    assert first.status_code == 200
+    assert first.json()["document_applied"] == 1
+    assert target.get(
+        f"/api/v1/documents/{created.json()['id']}"
+    ).json()["content"][0]["attachment"]["data"] is None
+    target = restart_device(tmp_path, "b", target)
+    assert target.get("/api/v1/nostr/status").json()["documents"]["pending"] == 1
+
+    monkeypatch.setattr(
+        nostr_sync, "MAX_DOCUMENT_CHUNK_MESSAGES_PER_RUN", 16
+    )
+    assert target.post("/api/v1/nostr/sync/run").json()["sent"] == 1
+    source = restart_device(tmp_path, "a", source)
+    assert source.post("/api/v1/nostr/sync/run").status_code == 200
+    assert target.post("/api/v1/nostr/sync/run").status_code == 200
+    assert source.post("/api/v1/nostr/sync/run").status_code == 200
+    completed = target.post("/api/v1/nostr/sync/run")
+    assert completed.json()["document_applied"] == 1, completed.text
+    remote = target.get(f"/api/v1/documents/{created.json()['id']}").json()
+    assert base64.b64decode(
+        remote["content"][0]["attachment"]["data"]
+    ) == content
+
+
 def test_revoked_causal_device_cannot_apply_patient_event(tmp_path):
     a, b = make_device(tmp_path, "a"), make_device(tmp_path, "b")
     assert a.post("/api/v1/nostr/identity/create", json=GOOD).status_code == 200

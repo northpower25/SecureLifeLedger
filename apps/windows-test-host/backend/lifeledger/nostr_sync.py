@@ -44,9 +44,21 @@ from .document_blobs import (
     BlobIntegrityError, TransferBlob, blob_path, export_transfer_blob,
     import_transfer_blob,
 )
-from .document_transfer_event import KIND as DOCUMENT_KIND
-from .document_transfer_event import sign as sign_document_event
-from .document_transfer_event import verify as verify_document_event
+from .document_transfer_event import (
+    CHUNK_KIND as DOCUMENT_CHUNK_KIND,
+    KIND as DOCUMENT_KIND,
+    MAX_SERIALIZED_EVENT_BYTES,
+    MISSING_KIND as DOCUMENT_MISSING_KIND,
+    RAW_CHUNK_BYTES,
+    check_serialized_size as check_document_serialized_size,
+    serialized_envelope as serialize_document_envelope,
+    sign as sign_document_event,
+    sign_chunk as sign_document_chunk,
+    sign_missing as sign_document_missing,
+    verify as verify_document_event,
+    verify_chunk as verify_document_chunk,
+    verify_missing as verify_document_missing,
+)
 from .document_request_event import KIND as DOCUMENT_REQUEST_KIND
 from .document_request_event import sign as sign_document_request
 from .document_request_event import verify as verify_document_request
@@ -84,7 +96,8 @@ CREATE TABLE IF NOT EXISTS causal_patient_sent (
     event_id TEXT PRIMARY KEY, sent_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS nostr_document_outbox (
     event_id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, document_id TEXT NOT NULL,
-    created_at TEXT NOT NULL, sent_at TEXT, payload BLOB NOT NULL);
+    created_at TEXT NOT NULL, sent_at TEXT, payload BLOB NOT NULL,
+    attempts INTEGER NOT NULL DEFAULT 0, last_error TEXT);
 CREATE TABLE IF NOT EXISTS nostr_document_inbox (
     event_id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, document_id TEXT NOT NULL,
     received_at TEXT NOT NULL, payload BLOB NOT NULL,
@@ -111,6 +124,41 @@ CREATE TABLE IF NOT EXISTS nostr_document_backfill_requests (
                                       'failed', 'revoked')),
     attempts INTEGER NOT NULL DEFAULT 0, last_error TEXT,
     received_at TEXT NOT NULL, updated_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS nostr_document_chunk_sends (
+    transfer_id TEXT PRIMARY KEY, owner_id TEXT NOT NULL,
+    manifest_event_id TEXT NOT NULL, document_id TEXT NOT NULL,
+    document_version TEXT NOT NULL, chunk_count INTEGER NOT NULL,
+    size INTEGER NOT NULL, sha256 TEXT NOT NULL,
+    state TEXT NOT NULL CHECK(state IN ('pending', 'sending', 'sent',
+                                      'blocked_limit', 'failed')),
+    created_at TEXT NOT NULL, updated_at TEXT NOT NULL, last_error TEXT);
+CREATE TABLE IF NOT EXISTS nostr_document_chunk_send_parts (
+    event_id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, transfer_id TEXT NOT NULL,
+    chunk_index INTEGER NOT NULL, payload BLOB NOT NULL,
+    request_id TEXT, recipient_device_id TEXT, recipient_device_epoch TEXT,
+    state TEXT NOT NULL CHECK(state IN ('pending', 'sent', 'failed')),
+    attempts INTEGER NOT NULL DEFAULT 0, sent_at TEXT, last_error TEXT,
+    created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+    UNIQUE(transfer_id, chunk_index, event_id));
+CREATE TABLE IF NOT EXISTS nostr_document_chunk_inbox (
+    event_id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, transfer_id TEXT NOT NULL,
+    chunk_index INTEGER NOT NULL, received_at TEXT NOT NULL, payload BLOB NOT NULL);
+CREATE TABLE IF NOT EXISTS nostr_document_chunk_receives (
+    transfer_id TEXT PRIMARY KEY, owner_id TEXT NOT NULL,
+    manifest_event_id TEXT NOT NULL, document_id TEXT NOT NULL,
+    document_version TEXT NOT NULL, source_device_id TEXT NOT NULL,
+    source_device_epoch TEXT NOT NULL, chunk_count INTEGER NOT NULL,
+    size INTEGER NOT NULL, sha256 TEXT NOT NULL, ciphertext_size INTEGER NOT NULL,
+    payload BLOB NOT NULL,
+    state TEXT NOT NULL CHECK(state IN ('waiting_capacity', 'blocked_local_limit',
+                                      'receiving', 'complete', 'failed')),
+    attempts INTEGER NOT NULL DEFAULT 0, last_request_id TEXT, last_error TEXT,
+    created_at TEXT NOT NULL, updated_at TEXT NOT NULL, next_retry_at TEXT);
+CREATE TABLE IF NOT EXISTS nostr_document_chunk_parts (
+    transfer_id TEXT NOT NULL, chunk_index INTEGER NOT NULL,
+    event_id TEXT NOT NULL, chunk_bytes INTEGER NOT NULL,
+    chunk_sha256 TEXT NOT NULL, ciphertext BLOB NOT NULL, received_at TEXT NOT NULL,
+    PRIMARY KEY(transfer_id, chunk_index), UNIQUE(event_id));
 CREATE TABLE IF NOT EXISTS nostr_management_outbox (
     event_id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, kind TEXT NOT NULL,
     created_at TEXT NOT NULL, sent_at TEXT, payload BLOB NOT NULL);
@@ -170,6 +218,11 @@ MAX_CHAT_BYTES = 4_096
 DEFAULT_DOCUMENT_MAX_MIB = 4
 MAX_DOCUMENT_MAX_MIB = 16
 MAX_DOCUMENT_BACKFILL_ATTEMPTS = 3
+MAX_DOCUMENT_CHUNK_ATTEMPTS = 5
+MAX_ACTIVE_DOCUMENT_TRANSFERS = 2
+MAX_DOCUMENT_CHUNK_MESSAGES_PER_RUN = 16
+DOCUMENT_CHUNK_RETRY_SECONDS = 2
+DOCUMENT_OVER_4_MIB_ERROR = "document_event_too_large_over_4_mib"
 PAIRING_OFFER_LIFETIME = timedelta(minutes=10)
 PAIRING_OFFER_DOMAIN = b"LifeLedger pairing offer v1\x00"
 PAIRING_REPLACEMENT_DOMAIN = b"LifeLedger pairing replacement v1\x00"
@@ -293,6 +346,30 @@ def ensure_tables(connection: Any) -> None:
         connection.execute(
             "ALTER TABLE nostr_document_inbox "
             "ADD COLUMN authorized_for_import INTEGER NOT NULL DEFAULT 0"
+        )
+    document_outbox_columns = {
+        row["name"]
+        for row in connection.execute("PRAGMA table_info(nostr_document_outbox)")
+    }
+    if "attempts" not in document_outbox_columns:
+        connection.execute(
+            "ALTER TABLE nostr_document_outbox "
+            "ADD COLUMN attempts INTEGER NOT NULL DEFAULT 0"
+        )
+    if "last_error" not in document_outbox_columns:
+        connection.execute(
+            "ALTER TABLE nostr_document_outbox ADD COLUMN last_error TEXT"
+        )
+    chunk_send_part_columns = {
+        row["name"]
+        for row in connection.execute(
+            "PRAGMA table_info(nostr_document_chunk_send_parts)"
+        )
+    }
+    if "recipient_device_epoch" not in chunk_send_part_columns:
+        connection.execute(
+            "ALTER TABLE nostr_document_chunk_send_parts "
+            "ADD COLUMN recipient_device_epoch TEXT"
         )
     import_resource_columns = {
         row["name"]
@@ -477,6 +554,179 @@ def record_local_change(
     )
 
 
+def _document_too_large_error(cause: Any) -> bool:
+    text = " ".join(
+        str(value)
+        for value in (
+            getattr(cause, "code", ""),
+            getattr(cause, "message", ""),
+            getattr(cause, "detail", ""),
+        )
+        if value
+    ).lower()
+    return (
+        "over_4_mib" in text
+        or (
+            "event too large" in text
+            and "application_message" in text
+        )
+    )
+
+
+def _chunk_manifest_event(
+    event: dict[str, Any], ciphertext: bytes
+) -> dict[str, Any]:
+    manifest = json.loads(json.dumps(event))
+    manifest.pop("ciphertext", None)
+    manifest["content_status"] = "chunked"
+    manifest["chunk_manifest"] = {
+        "transfer_id": event["object_id"],
+        "chunk_count": (len(ciphertext) + RAW_CHUNK_BYTES - 1) // RAW_CHUNK_BYTES,
+        "total_size": event["size"],
+        "sha256": event["sha256"],
+        "ciphertext_size": len(ciphertext),
+        "chunk_bytes": RAW_CHUNK_BYTES,
+        "compression": "none",
+    }
+    return manifest
+
+
+def _chunk_part_event(
+    event: dict[str, Any], chunk_index: int, chunk: bytes,
+    *, recipient_device_id: str | None = None,
+    request_id: str | None = None,
+) -> dict[str, Any]:
+    part = {
+        "version": 2,
+        "kind": DOCUMENT_CHUNK_KIND,
+        "event_id": str(uuid.uuid4()),
+        "device_id": event["device_id"],
+        "device_epoch": event["device_epoch"],
+        "document_id": event["document_id"],
+        "document_version": event["document_version"],
+        "transfer_id": event["object_id"],
+        "chunk_index": chunk_index,
+        "chunk_count": event["chunk_manifest"]["chunk_count"],
+        "chunk_bytes": len(chunk),
+        "chunk_sha256": hashlib.sha256(chunk).hexdigest(),
+        "total_size": event["size"],
+        "document_sha256": event["sha256"],
+        "ciphertext": base64.b64encode(chunk).decode("ascii"),
+        "created_at": event.get("created_at") or _now(),
+        "synthetic": True,
+    }
+    if request_id is not None:
+        part["request_id"] = request_id
+        part["recipient_device_id"] = recipient_device_id
+    return part
+
+
+def _persist_chunk_transfer(
+    connection: Any,
+    session: Any,
+    identity: Any,
+    manifest_envelope: dict[str, Any],
+    ciphertext: bytes,
+) -> None:
+    manifest = manifest_envelope["event"]
+    transfer_id = manifest["object_id"]
+    connection.execute(
+        "INSERT INTO nostr_document_chunk_sends"
+        "(transfer_id, owner_id, manifest_event_id, document_id, "
+        "document_version, chunk_count, size, sha256, state, created_at, "
+        "updated_at, last_error) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', "
+        "?, ?, NULL) "
+        "ON CONFLICT(transfer_id) DO UPDATE SET "
+        "manifest_event_id = excluded.manifest_event_id, "
+        "state = 'pending', updated_at = excluded.updated_at, "
+        "last_error = NULL",
+        (
+            transfer_id, session.owner_id, manifest["event_id"],
+            manifest["document_id"], manifest["document_version"],
+            manifest["chunk_manifest"]["chunk_count"], manifest["size"],
+            manifest["sha256"], _now(), _now(),
+        ),
+    )
+    for chunk_index in range(manifest["chunk_manifest"]["chunk_count"]):
+        chunk = ciphertext[
+            chunk_index * RAW_CHUNK_BYTES:
+            (chunk_index + 1) * RAW_CHUNK_BYTES
+        ]
+        chunk_envelope = sign_document_chunk(
+            _chunk_part_event(manifest, chunk_index, chunk),
+            identity.private_key,
+        )
+        check_document_serialized_size(chunk_envelope)
+        event_id = chunk_envelope["event"]["event_id"]
+        connection.execute(
+            "INSERT OR IGNORE INTO nostr_document_chunk_send_parts"
+            "(event_id, owner_id, transfer_id, chunk_index, payload, request_id, "
+            "recipient_device_id, recipient_device_epoch, state, attempts, "
+            "sent_at, last_error, "
+            "created_at, updated_at) "
+            "VALUES (?, ?, ?, ?, ?, NULL, NULL, NULL, 'pending', 0, NULL, "
+            "NULL, ?, ?)",
+            (
+                event_id, session.owner_id, transfer_id, chunk_index,
+                encrypt_json(
+                    session.key, chunk_envelope,
+                    f"nostr_document_chunk_part:{event_id}".encode(),
+                ),
+                _now(), _now(),
+            ),
+        )
+
+
+def _convert_complete_outbox_to_chunks(
+    connection: Any, session: Any, row: Any, identity: Any,
+) -> dict[str, Any] | None:
+    """Recover a legacy complete outbox item without republishing its large JSON."""
+    envelope = decrypt_json(
+        session.key, row["payload"],
+        f"nostr_document_outbox:{row['event_id']}".encode(),
+    )
+    event = verify_document_event(envelope)
+    encoded = serialize_document_envelope(envelope)
+    if (
+        row["last_error"] == DOCUMENT_OVER_4_MIB_ERROR
+        and (
+            event["content_status"] != "complete"
+            or len(encoded) <= 4 * 1024 * 1024
+        )
+    ):
+        return None
+    if event["content_status"] != "complete":
+        return envelope
+    try:
+        check_document_serialized_size(envelope)
+        return envelope
+    except ValueError:
+        if len(encoded) <= 4 * 1024 * 1024:
+            # The conservative 1 MiB policy still requires conversion.
+            pass
+    ciphertext = base64.b64decode(event["ciphertext"], validate=True)
+    manifest_event = _chunk_manifest_event(event, ciphertext)
+    manifest_envelope = sign_document_event(
+        manifest_event, identity.private_key
+    )
+    check_document_serialized_size(manifest_envelope)
+    _persist_chunk_transfer(
+        connection, session, identity, manifest_envelope, ciphertext
+    )
+    connection.execute(
+        "UPDATE nostr_document_outbox SET payload = ?, attempts = attempts + 1, "
+        "last_error = NULL WHERE event_id = ?",
+        (
+            encrypt_json(
+                session.key, manifest_envelope,
+                f"nostr_document_outbox:{row['event_id']}".encode(),
+            ),
+            row["event_id"],
+        ),
+    )
+    return manifest_envelope
+
+
 def record_document_change(
     connection: Any, session: Any, resource: dict[str, Any], patient_id: str,
     blobs_dir: Path, *, database_path: Path | None = None,
@@ -550,6 +800,17 @@ def record_document_change(
         }
         _state_set(connection, "document_sync_last_error", "")
     envelope = sign_document_event(event, identity.private_key)
+    chunk_ciphertext: bytes | None = None
+    if event["content_status"] == "complete":
+        try:
+            check_document_serialized_size(envelope)
+        except ValueError:
+            chunk_ciphertext = base64.b64decode(
+                event["ciphertext"], validate=True
+            )
+            event = _chunk_manifest_event(event, chunk_ciphertext)
+            envelope = sign_document_event(event, identity.private_key)
+            check_document_serialized_size(envelope)
     event_id = event["event_id"]
     connection.execute(
         "INSERT INTO nostr_document_outbox(event_id, owner_id, document_id, created_at, payload) "
@@ -557,6 +818,10 @@ def record_document_change(
         (event_id, session.owner_id, resource["id"], _now(),
          encrypt_json(session.key, envelope, f"nostr_document_outbox:{event_id}".encode())),
     )
+    if chunk_ciphertext is not None:
+        _persist_chunk_transfer(
+            connection, session, identity, envelope, chunk_ciphertext
+        )
     return True
 
 
@@ -914,6 +1179,11 @@ def install_nostr(app: FastAPI, deps: SimpleNamespace) -> None:
         try:
             return bridge.call(cmd, args, relays=active_relays(), timeout=timeout)
         except MarmotHostError as exc:
+            if _document_too_large_error(exc):
+                raise HTTPException(
+                    status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                    DOCUMENT_OVER_4_MIB_ERROR,
+                ) from exc
             code = exc.code
             http = status.HTTP_503_SERVICE_UNAVAILABLE if code.startswith("marmot_host") else status.HTTP_409_CONFLICT
             raise HTTPException(http, code) from exc
@@ -2612,6 +2882,18 @@ def install_nostr(app: FastAPI, deps: SimpleNamespace) -> None:
                 "AND state IN ('pending', 'blocked_limit')",
                 (session.owner_id,),
             ).fetchone()[0]
+            document_pending += connection.execute(
+                "SELECT COUNT(*) FROM nostr_document_chunk_sends "
+                "WHERE owner_id = ? AND state IN "
+                "('pending', 'sending', 'blocked_limit')",
+                (session.owner_id,),
+            ).fetchone()[0]
+            document_pending += connection.execute(
+                "SELECT COUNT(*) FROM nostr_document_chunk_receives "
+                "WHERE owner_id = ? AND state IN "
+                "('waiting_capacity', 'blocked_local_limit', 'receiving')",
+                (session.owner_id,),
+            ).fetchone()[0]
             fhir_pending = connection.execute(
                 "SELECT COUNT(*) FROM nostr_fhir_resource_outbox WHERE sent_at IS NULL "
                 "AND owner_id = ?", (session.owner_id,)
@@ -2625,9 +2907,20 @@ def install_nostr(app: FastAPI, deps: SimpleNamespace) -> None:
                 "UNION ALL "
                 "SELECT last_error, updated_at "
                 "FROM nostr_document_backfill_requests "
-                "WHERE owner_id = ? AND state IN ('failed', 'revoked')) "
+                "WHERE owner_id = ? AND state IN ('failed', 'revoked') "
+                "UNION ALL "
+                "SELECT last_error, updated_at "
+                "FROM nostr_document_chunk_sends "
+                "WHERE owner_id = ? AND state = 'failed' "
+                "UNION ALL "
+                "SELECT last_error, updated_at "
+                "FROM nostr_document_chunk_receives "
+                "WHERE owner_id = ? AND state = 'failed') "
                 "WHERE last_error IS NOT NULL ORDER BY updated_at DESC LIMIT 1",
-                (session.owner_id, session.owner_id),
+                (
+                    session.owner_id, session.owner_id, session.owner_id,
+                    session.owner_id,
+                ),
             ).fetchone()
             if failed_backfill and failed_backfill["last_error"]:
                 document_last_error = failed_backfill["last_error"]
@@ -2673,12 +2966,28 @@ def install_nostr(app: FastAPI, deps: SimpleNamespace) -> None:
             )
             _state_set(connection, "document_sync_max_mib", str(request.max_mib))
             max_bytes = request.max_mib * 1024 * 1024
+            connection.execute(
+                "UPDATE nostr_document_chunk_receives "
+                "SET state = 'blocked_local_limit', "
+                "last_error = 'document_exceeds_configured_limit', "
+                "updated_at = ? WHERE owner_id = ? "
+                "AND state IN ('receiving', 'waiting_capacity') "
+                "AND size > ?",
+                (_now(), session.owner_id, max_bytes),
+            )
             if request.enabled:
                 connection.execute(
                     "UPDATE nostr_document_backfill "
                     "SET state = 'pending_request', last_error = NULL, updated_at = ? "
                     "WHERE owner_id = ? AND state = 'blocked_local_limit' "
                     "AND size <= ?",
+                    (_now(), session.owner_id, max_bytes),
+                )
+                connection.execute(
+                    "UPDATE nostr_document_chunk_receives "
+                    "SET state = 'waiting_capacity', last_error = NULL, "
+                    "updated_at = ? WHERE owner_id = ? "
+                    "AND state = 'blocked_local_limit' AND size <= ?",
                     (_now(), session.owner_id, max_bytes),
                 )
                 connection.execute(
@@ -3821,7 +4130,7 @@ def install_nostr(app: FastAPI, deps: SimpleNamespace) -> None:
                     * 1024
                 )
                 needs_placeholder = (
-                    event["content_status"] == "size_limited"
+                    event["content_status"] in {"size_limited", "chunked"}
                     or event["size"] > local_limit
                 )
                 existing = connection.execute(
@@ -3895,11 +4204,13 @@ def install_nostr(app: FastAPI, deps: SimpleNamespace) -> None:
                         created_at=event.get("created_at"),
                     )
                     connection.execute(
-                        "INSERT INTO nostr_document_backfill"
-                        "(owner_id, document_id, document_version, source_device_id, "
-                        "source_device_epoch, object_id, size, sha256, state, "
-                        "attempts, last_error, created_at, updated_at) "
-                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, NULL, ?, ?)",
+                        "INSERT OR IGNORE INTO nostr_document_backfill"
+                        "(owner_id, document_id, document_version, "
+                        "source_device_id, source_device_epoch, object_id, "
+                        "size, sha256, state, attempts, last_error, "
+                        "created_at, updated_at) "
+                        "SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, NULL, ?, ? "
+                        "WHERE ? != 'chunked'",
                         (
                             session.owner_id, event["document_id"],
                             event["document_version"], event["device_id"],
@@ -3910,9 +4221,54 @@ def install_nostr(app: FastAPI, deps: SimpleNamespace) -> None:
                                 if event["size"] <= local_limit
                                 else "blocked_local_limit"
                             ),
-                            _now(), _now(),
+                            _now(), _now(), event["content_status"],
                         ),
                     )
+                    if event["content_status"] == "chunked":
+                        active = connection.execute(
+                            "SELECT COUNT(*) AS n "
+                            "FROM nostr_document_chunk_receives "
+                            "WHERE owner_id = ? AND state IN "
+                            "('receiving', 'waiting_capacity')",
+                            (session.owner_id,),
+                        ).fetchone()["n"]
+                        receive_state = (
+                            "blocked_local_limit"
+                            if event["size"] > local_limit
+                            else (
+                                "receiving"
+                                if active < MAX_ACTIVE_DOCUMENT_TRANSFERS
+                                else "waiting_capacity"
+                            )
+                        )
+                        connection.execute(
+                            "INSERT OR IGNORE INTO nostr_document_chunk_receives"
+                            "(transfer_id, owner_id, manifest_event_id, "
+                            "document_id, document_version, source_device_id, "
+                            "source_device_epoch, chunk_count, size, sha256, "
+                            "ciphertext_size, payload, state, attempts, "
+                            "last_request_id, last_error, created_at, "
+                            "updated_at, next_retry_at) "
+                            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, "
+                            "0, NULL, NULL, ?, ?, NULL)",
+                            (
+                                event["object_id"], session.owner_id,
+                                event["event_id"], event["document_id"],
+                                event["document_version"], event["device_id"],
+                                event["device_epoch"],
+                                event["chunk_manifest"]["chunk_count"],
+                                event["size"], event["sha256"],
+                                event["chunk_manifest"]["ciphertext_size"],
+                                encrypt_json(
+                                    session.key, envelope,
+                                    (
+                                        "nostr_document_chunk_manifest:"
+                                        f"{event['object_id']}"
+                                    ).encode(),
+                                ),
+                                receive_state, _now(), _now(),
+                            ),
+                        )
                     connection.execute(
                         "DELETE FROM nostr_document_inbox WHERE event_id = ?",
                         (row["event_id"],),
@@ -4021,6 +4377,249 @@ def install_nostr(app: FastAPI, deps: SimpleNamespace) -> None:
                 finally:
                     transfer_path.unlink(missing_ok=True)
         return applied
+
+    def apply_pending_document_chunks(session: Any) -> int:
+        completed = 0
+        transfer_directory = Path(f"{deps.blobs_dir}.received")
+        transfer_directory.mkdir(parents=True, exist_ok=True)
+        with transaction(db_path) as connection:
+            ensure_tables(connection)
+            active = connection.execute(
+                "SELECT COUNT(*) AS n FROM nostr_document_chunk_receives "
+                "WHERE owner_id = ? AND state = 'receiving'",
+                (session.owner_id,),
+            ).fetchone()["n"]
+            capacity = max(0, MAX_ACTIVE_DOCUMENT_TRANSFERS - active)
+            waiting = connection.execute(
+                "SELECT transfer_id FROM nostr_document_chunk_receives "
+                "WHERE owner_id = ? AND state = 'waiting_capacity' "
+                "ORDER BY created_at, rowid LIMIT ?",
+                (session.owner_id, capacity),
+            ).fetchall()
+            for item in waiting:
+                connection.execute(
+                    "UPDATE nostr_document_chunk_receives "
+                    "SET state = 'receiving', updated_at = ? "
+                    "WHERE transfer_id = ? AND state = 'waiting_capacity'",
+                    (_now(), item["transfer_id"]),
+                )
+            pending = connection.execute(
+                "SELECT i.event_id, i.transfer_id, i.payload "
+                "FROM nostr_document_chunk_inbox i "
+                "LEFT JOIN nostr_document_chunk_receives r "
+                "ON r.transfer_id = i.transfer_id AND r.owner_id = i.owner_id "
+                "WHERE i.owner_id = ? AND r.state = 'receiving' "
+                "ORDER BY i.received_at, i.rowid",
+                (session.owner_id,),
+            ).fetchall()
+            for row in pending:
+                envelope = decrypt_json(
+                    session.key, row["payload"],
+                    f"nostr_document_chunk_inbox:{row['event_id']}".encode(),
+                )
+                chunk = verify_document_chunk(envelope)
+                receive = connection.execute(
+                    "SELECT * FROM nostr_document_chunk_receives "
+                    "WHERE transfer_id = ? AND owner_id = ?",
+                    (row["transfer_id"], session.owner_id),
+                ).fetchone()
+                authorized = causal_device_approval.is_approved(
+                    connection, session.owner_id, chunk
+                )
+                if (
+                    receive is None
+                    or not authorized
+                    or management_gate(connection, session.owner_id)
+                    != "AUTHORIZED"
+                    or chunk["device_id"] != receive["source_device_id"]
+                    or chunk["device_epoch"]
+                    != receive["source_device_epoch"]
+                ):
+                    connection.execute(
+                        "UPDATE nostr_document_chunk_receives "
+                        "SET state = 'failed', "
+                        "last_error = 'document_chunk_authorization_failed', "
+                        "updated_at = ? WHERE transfer_id = ?",
+                        (_now(), row["transfer_id"]),
+                    )
+                    connection.execute(
+                        "DELETE FROM nostr_document_chunk_inbox "
+                        "WHERE event_id = ?", (row["event_id"],)
+                    )
+                    continue
+                if (
+                    chunk["document_id"] != receive["document_id"]
+                    or chunk["document_version"] != receive["document_version"]
+                    or chunk["chunk_count"] != receive["chunk_count"]
+                    or chunk["total_size"] != receive["size"]
+                    or chunk["document_sha256"] != receive["sha256"]
+                    or (
+                        chunk.get("recipient_device_id") is not None
+                        and (
+                            chunk["request_id"] != receive["last_request_id"]
+                        )
+                    )
+                ):
+                    connection.execute(
+                        "DELETE FROM nostr_document_chunk_inbox "
+                        "WHERE event_id = ?", (row["event_id"],)
+                    )
+                    continue
+                ciphertext = base64.b64decode(
+                    chunk["ciphertext"], validate=True
+                )
+                connection.execute(
+                    "INSERT OR IGNORE INTO nostr_document_chunk_parts"
+                    "(transfer_id, chunk_index, event_id, chunk_bytes, "
+                    "chunk_sha256, ciphertext, received_at) "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?)",
+                    (
+                        receive["transfer_id"], chunk["chunk_index"],
+                        chunk["event_id"], chunk["chunk_bytes"],
+                        chunk["chunk_sha256"], ciphertext, _now(),
+                    ),
+                )
+                connection.execute(
+                    "DELETE FROM nostr_document_chunk_inbox "
+                    "WHERE event_id = ?", (row["event_id"],)
+                )
+            receives = connection.execute(
+                "SELECT * FROM nostr_document_chunk_receives "
+                "WHERE owner_id = ? AND state = 'receiving' "
+                "ORDER BY created_at, rowid",
+                (session.owner_id,),
+            ).fetchall()
+            for receive in receives:
+                local_id: str | None = None
+                try:
+                    parts = connection.execute(
+                        "SELECT * FROM nostr_document_chunk_parts "
+                        "WHERE transfer_id = ? ORDER BY chunk_index",
+                        (receive["transfer_id"],),
+                    ).fetchall()
+                    if (
+                        len(parts) != receive["chunk_count"]
+                        or [
+                            part["chunk_index"] for part in parts
+                        ] != list(range(receive["chunk_count"]))
+                    ):
+                        continue
+                    ciphertext = b"".join(part["ciphertext"] for part in parts)
+                    if (
+                        len(ciphertext) != receive["ciphertext_size"]
+                        or any(
+                            hashlib.sha256(part["ciphertext"]).hexdigest()
+                            != part["chunk_sha256"]
+                            or len(part["ciphertext"]) != part["chunk_bytes"]
+                            for part in parts
+                        )
+                    ):
+                        raise BlobIntegrityError(
+                            "document_chunk_set_integrity_failure"
+                        )
+                    envelope = decrypt_json(
+                        session.key, receive["payload"],
+                        (
+                            "nostr_document_chunk_manifest:"
+                            f"{receive['transfer_id']}"
+                        ).encode(),
+                    )
+                    manifest = verify_document_event(envelope)
+                    transfer = TransferBlob(
+                        manifest["object_id"], manifest["size"],
+                        manifest["sha256"],
+                        base64.b64decode(
+                            manifest["transfer_key"], validate=True
+                        ),
+                    )
+                    transfer_path = blob_path(
+                        transfer_directory, transfer.object_id
+                    )
+                    transfer_path.write_bytes(ciphertext)
+                    try:
+                        local_id, digest = import_transfer_blob(
+                            transfer_path, transfer, deps.blobs_dir,
+                            session.key,
+                        )
+                    finally:
+                        transfer_path.unlink(missing_ok=True)
+                    if not hmac.compare_digest(digest, receive["sha256"]):
+                        raise BlobIntegrityError(
+                            "document_chunk_digest_mismatch"
+                        )
+                    resource = json.loads(json.dumps(manifest["resource"]))
+                    resource["content"][0]["attachment"]["url"] = (
+                        "urn:lifeledger:blob:" + local_id
+                    )
+                    existing = connection.execute(
+                        "SELECT payload FROM document_references "
+                        "WHERE owner_id = ? AND resource_id = ?",
+                        (session.owner_id, receive["document_id"]),
+                    ).fetchone()
+                    if existing:
+                        existing_resource = deps.open_resource(
+                            session.key, "document_references",
+                            receive["document_id"], existing["payload"],
+                        )
+                        if existing_resource.get("status") != "current":
+                            raise BlobIntegrityError(
+                                "document_chunk_target_deleted"
+                            )
+                    if existing:
+                        connection.execute(
+                            "UPDATE document_references SET payload = ? "
+                            "WHERE owner_id = ? AND resource_id = ?",
+                            (
+                                deps.seal_resource(
+                                    session.key, "document_references",
+                                    receive["document_id"], resource,
+                                ),
+                                session.owner_id, receive["document_id"],
+                            ),
+                        )
+                    else:
+                        deps.record_resource(
+                            connection, session, "DocumentReference",
+                            receive["document_id"],
+                            manifest["patient_id"], resource,
+                            created_at=manifest.get("created_at"),
+                        )
+                    connection.execute(
+                        "UPDATE nostr_document_chunk_receives "
+                        "SET state = 'complete', last_error = NULL, "
+                        "updated_at = ? WHERE transfer_id = ?",
+                        (_now(), receive["transfer_id"]),
+                    )
+                    connection.execute(
+                        "DELETE FROM nostr_document_chunk_parts "
+                        "WHERE transfer_id = ?", (receive["transfer_id"],)
+                    )
+                    connection.execute(
+                        "DELETE FROM nostr_document_chunk_inbox "
+                        "WHERE transfer_id = ?", (receive["transfer_id"],)
+                    )
+                    deps.audit(
+                        connection, session.owner_id, session.key,
+                        "NOSTR_DOCUMENT_CHUNKS_APPLIED", {
+                            "resource_id": receive["document_id"],
+                            "transfer_id": receive["transfer_id"],
+                            "chunk_count": receive["chunk_count"],
+                        },
+                    )
+                    completed += 1
+                except (BlobIntegrityError, ValueError, OSError):
+                    if local_id:
+                        blob_path(deps.blobs_dir, local_id).unlink(
+                            missing_ok=True
+                        )
+                    connection.execute(
+                        "UPDATE nostr_document_chunk_receives "
+                        "SET state = 'failed', "
+                        "last_error = 'document_chunk_integrity_failure', "
+                        "updated_at = ? WHERE transfer_id = ?",
+                        (_now(), receive["transfer_id"]),
+                    )
+        return completed
 
     def apply_management(
         session: Any, envelope: dict[str, Any], *, marmot_sender: str | None = None,
@@ -4924,6 +5523,9 @@ def install_nostr(app: FastAPI, deps: SimpleNamespace) -> None:
             applied_documents = apply_pending_documents(session)
             summary["applied"] += applied_documents
             summary["document_applied"] += applied_documents
+            completed_chunks = apply_pending_document_chunks(session)
+            summary["applied"] += completed_chunks
+            summary["document_applied"] += completed_chunks
             with transaction(db_path) as connection:
                 pending_management = connection.execute(
                     "SELECT event_id, payload FROM nostr_management_outbox "
@@ -5045,8 +5647,11 @@ def install_nostr(app: FastAPI, deps: SimpleNamespace) -> None:
                     _state_get(connection, "document_sync_enabled") == "1"
                 )
                 pending_documents = connection.execute(
-                    "SELECT event_id, payload FROM nostr_document_outbox WHERE sent_at IS NULL "
-                    "AND owner_id = ? ORDER BY created_at, rowid", (session.owner_id,)
+                    "SELECT event_id, payload, last_error "
+                    "FROM nostr_document_outbox WHERE sent_at IS NULL "
+                    "AND owner_id = ? AND (last_error IS NULL OR last_error = ?) "
+                    "ORDER BY created_at, rowid",
+                    (session.owner_id, DOCUMENT_OVER_4_MIB_ERROR),
                 ).fetchall() if import_ready and document_enabled else []
                 document_max_bytes = (
                     int(_state_get(connection, "document_sync_max_mib") or DEFAULT_DOCUMENT_MAX_MIB)
@@ -5055,13 +5660,16 @@ def install_nostr(app: FastAPI, deps: SimpleNamespace) -> None:
             for row in pending_documents:
                 with transaction(db_path) as connection:
                     deps.authorize_resource(connection, session, "DocumentReference", "read")
-                envelope = decrypt_json(
-                    session.key, row["payload"],
-                    f"nostr_document_outbox:{row['event_id']}".encode(),
-                )
+                    identity = _local_causal_identity(session, db_path)
+                    envelope = _convert_complete_outbox_to_chunks(
+                        connection, session, row, identity
+                    )
+                    if envelope is None:
+                        summary["ignored"] += 1
+                        continue
                 event = verify_document_event(envelope)
                 if (
-                    event["content_status"] == "complete"
+                    event["content_status"] in {"complete", "chunked"}
                     and event["size"] > document_max_bytes
                 ):
                     with transaction(db_path) as connection:
@@ -5084,7 +5692,43 @@ def install_nostr(app: FastAPI, deps: SimpleNamespace) -> None:
                         "payload": envelope,
                     }
                 message = json.dumps(document_message, separators=(",", ":"), sort_keys=True)
-                sent = host("sync.send", {"group_id_hex": group, "payload": message})
+                if len(message.encode("utf-8")) > MAX_SERIALIZED_EVENT_BYTES:
+                    raise HTTPException(
+                        status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                        DOCUMENT_OVER_4_MIB_ERROR,
+                    )
+                try:
+                    sent = host(
+                        "sync.send",
+                        {"group_id_hex": group, "payload": message},
+                    )
+                except HTTPException as exc:
+                    if _document_too_large_error(exc):
+                        with transaction(db_path) as connection:
+                            connection.execute(
+                                "UPDATE nostr_document_outbox "
+                                "SET last_error = ?, attempts = attempts + 1 "
+                                "WHERE event_id = ?",
+                                (DOCUMENT_OVER_4_MIB_ERROR, row["event_id"]),
+                            )
+                            if event["content_status"] == "chunked":
+                                connection.execute(
+                                    "UPDATE nostr_document_chunk_sends "
+                                    "SET state = 'failed', "
+                                    "last_error = ?, updated_at = ? "
+                                    "WHERE transfer_id = ?",
+                                    (
+                                        DOCUMENT_OVER_4_MIB_ERROR, _now(),
+                                        event["object_id"],
+                                    ),
+                                )
+                            _state_set(
+                                connection, "document_sync_last_error",
+                                DOCUMENT_OVER_4_MIB_ERROR,
+                            )
+                        summary["ignored"] += 1
+                        continue
+                    raise
                 if not sent.get("published"):
                     raise HTTPException(
                         status.HTTP_503_SERVICE_UNAVAILABLE, "sync_publish_failed"
@@ -5100,6 +5744,308 @@ def install_nostr(app: FastAPI, deps: SimpleNamespace) -> None:
                             "WHERE item_type = 'document' AND item_id = ? "
                             "AND status = 'queued'", (event["document_id"],),
                         )
+                summary["sent"] += 1
+            with transaction(db_path) as connection:
+                pending_chunk_parts = connection.execute(
+                    "SELECT p.event_id, p.payload, p.transfer_id, p.attempts, "
+                    "p.recipient_device_id, p.recipient_device_epoch "
+                    "FROM nostr_document_chunk_send_parts p "
+                    "JOIN nostr_document_chunk_sends s "
+                    "ON s.transfer_id = p.transfer_id AND s.owner_id = p.owner_id "
+                    "JOIN nostr_document_outbox o "
+                    "ON o.event_id = s.manifest_event_id "
+                    "AND o.owner_id = s.owner_id "
+                    "WHERE p.owner_id = ? AND p.state = 'pending' "
+                    "AND o.sent_at IS NOT NULL "
+                    "AND s.size <= ? "
+                    "AND s.state NOT IN ('blocked_limit', 'failed') "
+                    "AND p.transfer_id IN ("
+                    "SELECT transfer_id FROM nostr_document_chunk_sends "
+                    "WHERE owner_id = ? AND state NOT IN "
+                    "('blocked_limit', 'failed') "
+                    "ORDER BY created_at, rowid LIMIT ?"
+                    ") ORDER BY s.created_at, p.chunk_index, p.rowid LIMIT ?",
+                    (
+                        session.owner_id, document_max_bytes,
+                        session.owner_id,
+                        MAX_ACTIVE_DOCUMENT_TRANSFERS,
+                        MAX_DOCUMENT_CHUNK_MESSAGES_PER_RUN,
+                    ),
+                ).fetchall() if document_enabled else []
+            for part in pending_chunk_parts:
+                envelope = decrypt_json(
+                    session.key, part["payload"],
+                    f"nostr_document_chunk_part:{part['event_id']}".encode(),
+                )
+                chunk = verify_document_chunk(envelope)
+                if part["recipient_device_id"] is not None:
+                    with transaction(db_path) as connection:
+                        authorized = (
+                            causal_device_approval.is_approved(
+                                connection, session.owner_id, {
+                                    "device_id": part[
+                                        "recipient_device_id"
+                                    ],
+                                    "device_epoch": part[
+                                        "recipient_device_epoch"
+                                    ],
+                                }
+                            )
+                            and management_gate(
+                                connection, session.owner_id
+                            ) == "AUTHORIZED"
+                        )
+                        if not authorized:
+                            connection.execute(
+                                "UPDATE nostr_document_chunk_send_parts "
+                                "SET state = 'failed', "
+                                "last_error = "
+                                "'device_authorization_revoked', "
+                                "updated_at = ? WHERE event_id = ?",
+                                (_now(), part["event_id"]),
+                            )
+                    if not authorized:
+                        summary["ignored"] += 1
+                        continue
+                message = serialize_document_envelope(envelope)
+                check_document_serialized_size(envelope)
+                try:
+                    sent = host(
+                        "sync.send",
+                        {
+                            "group_id_hex": group,
+                            "payload": message.decode("utf-8"),
+                        },
+                    )
+                except HTTPException as exc:
+                    permanent = _document_too_large_error(exc)
+                    with transaction(db_path) as connection:
+                        connection.execute(
+                            "UPDATE nostr_document_chunk_send_parts "
+                            "SET attempts = attempts + 1, state = ?, "
+                            "last_error = ?, updated_at = ? "
+                            "WHERE event_id = ?",
+                            (
+                                "failed"
+                                if permanent
+                                or part["attempts"] + 1
+                                >= MAX_DOCUMENT_CHUNK_ATTEMPTS
+                                else "pending",
+                                (
+                                    DOCUMENT_OVER_4_MIB_ERROR
+                                    if permanent else str(exc.detail)
+                                ),
+                                _now(), part["event_id"],
+                            ),
+                        )
+                        if permanent:
+                            connection.execute(
+                                "UPDATE nostr_document_chunk_sends "
+                                "SET state = 'failed', last_error = ?, "
+                                "updated_at = ? WHERE transfer_id = ?",
+                                (
+                                    DOCUMENT_OVER_4_MIB_ERROR, _now(),
+                                    part["transfer_id"],
+                                ),
+                            )
+                            _state_set(
+                                connection, "document_sync_last_error",
+                                DOCUMENT_OVER_4_MIB_ERROR,
+                            )
+                    if permanent:
+                        summary["ignored"] += 1
+                        continue
+                    raise
+                if not sent.get("published"):
+                    with transaction(db_path) as connection:
+                        failed = (
+                            part["attempts"] + 1
+                            >= MAX_DOCUMENT_CHUNK_ATTEMPTS
+                        )
+                        connection.execute(
+                            "UPDATE nostr_document_chunk_send_parts "
+                            "SET attempts = attempts + 1, state = ?, "
+                            "last_error = 'sync_publish_failed', "
+                            "updated_at = ? WHERE event_id = ?",
+                            (
+                                "failed" if failed else "pending",
+                                _now(), part["event_id"],
+                            ),
+                        )
+                    raise HTTPException(
+                        status.HTTP_503_SERVICE_UNAVAILABLE,
+                        "sync_publish_failed",
+                    )
+                with transaction(db_path) as connection:
+                    connection.execute(
+                        "UPDATE nostr_document_chunk_send_parts "
+                        "SET state = 'sent', sent_at = ?, "
+                        "attempts = attempts + 1, last_error = NULL, "
+                        "updated_at = ? WHERE event_id = ?",
+                        (_now(), _now(), part["event_id"]),
+                    )
+                    remaining = connection.execute(
+                        "SELECT COUNT(*) AS n "
+                        "FROM nostr_document_chunk_send_parts "
+                        "WHERE transfer_id = ? AND state != 'sent'",
+                        (part["transfer_id"],),
+                    ).fetchone()["n"]
+                    if remaining == 0:
+                        connection.execute(
+                            "UPDATE nostr_document_chunk_sends "
+                            "SET state = 'sent', last_error = NULL, "
+                            "updated_at = ? WHERE transfer_id = ?",
+                            (_now(), part["transfer_id"]),
+                        )
+                summary["sent"] += 1
+            with transaction(db_path) as connection:
+                chunk_requests = connection.execute(
+                    "SELECT * FROM nostr_document_chunk_receives "
+                    "WHERE owner_id = ? AND state = 'receiving' "
+                    "AND attempts < ? "
+                    "AND (next_retry_at IS NULL OR next_retry_at <= ?) "
+                    "ORDER BY updated_at, rowid LIMIT ?",
+                    (
+                        session.owner_id, MAX_DOCUMENT_CHUNK_ATTEMPTS,
+                        _now(), MAX_ACTIVE_DOCUMENT_TRANSFERS,
+                    ),
+                ).fetchall() if document_enabled else []
+            for receive in chunk_requests:
+                received_indices = set()
+                with transaction(db_path) as connection:
+                    received_indices = {
+                        row["chunk_index"]
+                        for row in connection.execute(
+                            "SELECT chunk_index "
+                            "FROM nostr_document_chunk_parts "
+                            "WHERE transfer_id = ?",
+                            (receive["transfer_id"],),
+                        )
+                    }
+                    missing = sorted(
+                        set(range(receive["chunk_count"])) - received_indices
+                    )
+                    if not missing:
+                        continue
+                    local = _local_causal_identity(session, db_path)
+                    if (
+                        not causal_device_approval.is_approved(
+                            connection, session.owner_id, {
+                                "device_id": local.device_id,
+                                "device_epoch": local.device_epoch,
+                            }
+                        )
+                        or management_gate(connection, session.owner_id)
+                        != "AUTHORIZED"
+                    ):
+                        raise HTTPException(
+                            status.HTTP_409_CONFLICT,
+                            "local_causal_device_not_approved",
+                        )
+                    limit = (
+                        int(
+                            _state_get(
+                                connection, "document_sync_max_mib"
+                            )
+                            or DEFAULT_DOCUMENT_MAX_MIB
+                        )
+                        * 1024
+                        * 1024
+                    )
+                    if receive["size"] > limit:
+                        connection.execute(
+                            "UPDATE nostr_document_chunk_receives "
+                            "SET state = 'blocked_local_limit', "
+                            "last_error = "
+                            "'document_exceeds_configured_limit', "
+                            "updated_at = ? WHERE transfer_id = ?",
+                            (_now(), receive["transfer_id"]),
+                        )
+                        continue
+                request = {
+                    "version": 2,
+                    "kind": DOCUMENT_MISSING_KIND,
+                    "request_id": str(uuid.uuid4()),
+                    "requester_device_id": local.device_id,
+                    "requester_device_epoch": local.device_epoch,
+                    "source_device_id": receive["source_device_id"],
+                    "source_device_epoch": receive["source_device_epoch"],
+                    "document_id": receive["document_id"],
+                    "document_version": receive["document_version"],
+                    "transfer_id": receive["transfer_id"],
+                    "size": receive["size"],
+                    "sha256": receive["sha256"],
+                    "chunk_count": receive["chunk_count"],
+                    "missing_chunks": missing,
+                    "requester_limit_bytes": limit,
+                    "created_at": _now(),
+                    "synthetic": True,
+                }
+                envelope = sign_document_missing(request, local.private_key)
+                try:
+                    sent = host(
+                        "sync.send",
+                        {
+                            "group_id_hex": group,
+                            "payload": serialize_document_envelope(
+                                envelope
+                            ).decode("utf-8"),
+                        },
+                    )
+                except HTTPException as exc:
+                    if _document_too_large_error(exc):
+                        with transaction(db_path) as connection:
+                            connection.execute(
+                                "UPDATE nostr_document_chunk_receives "
+                                "SET state = 'failed', "
+                                "last_error = ?, updated_at = ? "
+                                "WHERE transfer_id = ?",
+                                (
+                                    DOCUMENT_OVER_4_MIB_ERROR,
+                                    _now(), receive["transfer_id"],
+                                ),
+                            )
+                        summary["ignored"] += 1
+                        continue
+                    raise
+                if not sent.get("published"):
+                    with transaction(db_path) as connection:
+                        attempts = receive["attempts"] + 1
+                        connection.execute(
+                            "UPDATE nostr_document_chunk_receives "
+                            "SET attempts = ?, state = ?, "
+                            "last_error = 'sync_publish_failed', "
+                            "updated_at = ? WHERE transfer_id = ?",
+                            (
+                                attempts,
+                                (
+                                    "failed"
+                                    if attempts >= MAX_DOCUMENT_CHUNK_ATTEMPTS
+                                    else "receiving"
+                                ),
+                                _now(), receive["transfer_id"],
+                            ),
+                        )
+                    raise HTTPException(
+                        status.HTTP_503_SERVICE_UNAVAILABLE,
+                        "sync_publish_failed",
+                    )
+                with transaction(db_path) as connection:
+                    retry_at = (
+                        datetime.now(timezone.utc)
+                        + timedelta(seconds=DOCUMENT_CHUNK_RETRY_SECONDS)
+                    ).isoformat()
+                    connection.execute(
+                        "UPDATE nostr_document_chunk_receives "
+                        "SET attempts = attempts + 1, last_request_id = ?, "
+                        "last_error = NULL, next_retry_at = ?, "
+                        "updated_at = ? WHERE transfer_id = ? "
+                        "AND state = 'receiving'",
+                        (
+                            request["request_id"], retry_at, _now(),
+                            receive["transfer_id"],
+                        ),
+                    )
                 summary["sent"] += 1
             with transaction(db_path) as connection:
                 pending_backfills = connection.execute(
@@ -5522,7 +6468,9 @@ def install_nostr(app: FastAPI, deps: SimpleNamespace) -> None:
                         CHAT_KIND,
                         DOCUMENT_IMPORT_KIND,
                         DOCUMENT_KIND,
+                        DOCUMENT_CHUNK_KIND,
                         DOCUMENT_REQUEST_KIND,
+                        DOCUMENT_MISSING_KIND,
                         fhir_resource_event.KIND,
                     }
                     if (
@@ -5534,7 +6482,9 @@ def install_nostr(app: FastAPI, deps: SimpleNamespace) -> None:
                         and nested_kind not in {
                             *device_management_event.KINDS,
                             DOCUMENT_KIND,
+                            DOCUMENT_CHUNK_KIND,
                             DOCUMENT_REQUEST_KIND,
+                            DOCUMENT_MISSING_KIND,
                             fhir_resource_event.KIND,
                             CHAT_KIND,
                         }
@@ -5745,6 +6695,9 @@ def install_nostr(app: FastAPI, deps: SimpleNamespace) -> None:
                         applied_documents = apply_pending_documents(session)
                         summary["applied"] += applied_documents
                         summary["document_applied"] += applied_documents
+                        applied_chunks = apply_pending_document_chunks(session)
+                        summary["applied"] += applied_chunks
+                        summary["document_applied"] += applied_chunks
                         clear_rejection_for_event(session, document_event["event_id"])
                         continue
                     if (
@@ -5870,6 +6823,318 @@ def install_nostr(app: FastAPI, deps: SimpleNamespace) -> None:
                             )
                         clear_rejection_for_event(
                             session, request["request_id"]
+                        )
+                        continue
+                    if (
+                        isinstance(event, dict)
+                        and event.get("event", {}).get("kind")
+                        == DOCUMENT_CHUNK_KIND
+                    ):
+                        chunk = verify_document_chunk(event)
+                        with transaction(db_path) as connection:
+                            deps.authorize_resource(
+                                connection, session, "DocumentReference",
+                                "write",
+                            )
+                            local = connection.execute(
+                                "SELECT device_id FROM causal_local_device "
+                                "WHERE owner_id = ?", (session.owner_id,)
+                            ).fetchone()
+                            if (
+                                chunk.get("recipient_device_id") is not None
+                                and (
+                                    local is None
+                                    or chunk["recipient_device_id"]
+                                    != local["device_id"]
+                                )
+                            ):
+                                continue
+                            if (
+                                management_gate(
+                                    connection, session.owner_id
+                                ) != "AUTHORIZED"
+                                or not causal_device_approval.is_approved(
+                                    connection, session.owner_id, chunk
+                                )
+                                or not source_is_compatible(
+                                    connection, session.owner_id,
+                                    chunk["device_id"],
+                                )
+                            ):
+                                raise PermissionError(
+                                    "document_chunk_device_not_approved"
+                                )
+                            existing_receive = connection.execute(
+                                "SELECT state "
+                                "FROM nostr_document_chunk_receives "
+                                "WHERE transfer_id = ? AND owner_id = ?",
+                                (
+                                    chunk["transfer_id"],
+                                    session.owner_id,
+                                ),
+                            ).fetchone()
+                            if (
+                                chunk.get("recipient_device_id") is not None
+                                and existing_receive is not None
+                                and existing_receive["state"]
+                                in {"complete", "failed"}
+                            ):
+                                connection.execute(
+                                    "INSERT OR IGNORE INTO "
+                                    "nostr_document_seen(event_id) "
+                                    "VALUES (?)",
+                                    (chunk["event_id"],),
+                                )
+                                summary["ignored"] += 1
+                                continue
+                            inbox_count = connection.execute(
+                                "SELECT COUNT(*) AS n "
+                                "FROM nostr_document_chunk_inbox "
+                                "WHERE owner_id = ?",
+                                (session.owner_id,),
+                            ).fetchone()["n"]
+                            part_count = connection.execute(
+                                "SELECT COUNT(*) AS n "
+                                "FROM nostr_document_chunk_parts "
+                                "WHERE transfer_id = ?",
+                                (chunk["transfer_id"],),
+                            ).fetchone()["n"]
+                            if (
+                                inbox_count
+                                >= MAX_ACTIVE_DOCUMENT_TRANSFERS
+                                * 256
+                                or part_count > 256
+                            ):
+                                raise ValueError(
+                                    "document_chunk_capacity_exceeded"
+                                )
+                            connection.execute(
+                                "INSERT OR IGNORE INTO nostr_document_seen"
+                                "(event_id) VALUES (?)",
+                                (chunk["event_id"],),
+                            )
+                            connection.execute(
+                                "INSERT OR IGNORE INTO "
+                                "nostr_document_chunk_inbox"
+                                "(event_id, owner_id, transfer_id, "
+                                "chunk_index, received_at, payload) "
+                                "VALUES (?, ?, ?, ?, ?, ?)",
+                                (
+                                    chunk["event_id"], session.owner_id,
+                                    chunk["transfer_id"],
+                                    chunk["chunk_index"], _now(),
+                                    encrypt_json(
+                                        session.key, event,
+                                        (
+                                            "nostr_document_chunk_inbox:"
+                                            f"{chunk['event_id']}"
+                                        ).encode(),
+                                    ),
+                                ),
+                            )
+                        completed = apply_pending_document_chunks(session)
+                        summary["applied"] += completed
+                        summary["document_applied"] += completed
+                        clear_rejection_for_event(
+                            session, chunk["event_id"]
+                        )
+                        continue
+                    if (
+                        isinstance(event, dict)
+                        and event.get("event", {}).get("kind")
+                        == DOCUMENT_MISSING_KIND
+                    ):
+                        missing = verify_document_missing(event)
+                        with transaction(db_path) as connection:
+                            local = connection.execute(
+                                "SELECT device_id, device_epoch "
+                                "FROM causal_local_device WHERE owner_id = ?",
+                                (session.owner_id,),
+                            ).fetchone()
+                            if (
+                                local is None
+                                or local["device_id"]
+                                != missing["source_device_id"]
+                                or local["device_epoch"]
+                                != missing["source_device_epoch"]
+                            ):
+                                continue
+                            if (
+                                management_gate(
+                                    connection, session.owner_id
+                                ) != "AUTHORIZED"
+                                or not causal_device_approval.is_approved(
+                                    connection, session.owner_id, {
+                                        "device_id": missing[
+                                            "requester_device_id"
+                                        ],
+                                        "device_epoch": missing[
+                                            "requester_device_epoch"
+                                        ],
+                                    }
+                                )
+                                or not source_is_compatible(
+                                    connection, session.owner_id,
+                                    missing["requester_device_id"],
+                                )
+                            ):
+                                raise PermissionError(
+                                    "document_chunk_requester_not_approved"
+                                )
+                            if (
+                                _state_get(
+                                    connection, "document_sync_enabled"
+                                ) != "1"
+                            ):
+                                raise ValueError("document_sync_not_enabled")
+                            source_limit = (
+                                int(
+                                    _state_get(
+                                        connection,
+                                        "document_sync_max_mib",
+                                    )
+                                    or DEFAULT_DOCUMENT_MAX_MIB
+                                )
+                                * 1024
+                                * 1024
+                            )
+                            transfer = connection.execute(
+                                "SELECT * FROM nostr_document_chunk_sends "
+                                "WHERE owner_id = ? AND transfer_id = ? "
+                                "AND document_id = ? "
+                                "AND document_version = ? "
+                                "AND size = ? AND sha256 = ? "
+                                "AND chunk_count = ?",
+                                (
+                                    session.owner_id,
+                                    missing["transfer_id"],
+                                    missing["document_id"],
+                                    missing["document_version"],
+                                    missing["size"], missing["sha256"],
+                                    missing["chunk_count"],
+                                ),
+                            ).fetchone()
+                            if (
+                                transfer is None
+                                or missing["size"]
+                                > missing["requester_limit_bytes"]
+                                or missing["size"] > source_limit
+                            ):
+                                raise ValueError(
+                                    "document_chunk_request_mismatch"
+                                )
+                            manifest_row = connection.execute(
+                                "SELECT payload FROM nostr_document_outbox "
+                                "WHERE owner_id = ? AND event_id = ?",
+                                (
+                                    session.owner_id,
+                                    transfer["manifest_event_id"],
+                                ),
+                            ).fetchone()
+                            if manifest_row is None:
+                                raise ValueError(
+                                    "document_chunk_manifest_missing"
+                                )
+                            manifest_envelope = decrypt_json(
+                                session.key, manifest_row["payload"],
+                                (
+                                    "nostr_document_outbox:"
+                                    f"{transfer['manifest_event_id']}"
+                                ).encode(),
+                            )
+                            manifest_event = verify_document_event(
+                                manifest_envelope
+                            )
+                            identity = _local_causal_identity(
+                                session, db_path
+                            )
+                            for chunk_index in missing["missing_chunks"]:
+                                base = connection.execute(
+                                    "SELECT event_id, payload FROM "
+                                    "nostr_document_chunk_send_parts "
+                                    "WHERE owner_id = ? AND transfer_id = ? "
+                                    "AND chunk_index = ? "
+                                    "AND request_id IS NULL "
+                                    "ORDER BY created_at, rowid LIMIT 1",
+                                    (
+                                        session.owner_id,
+                                        missing["transfer_id"], chunk_index,
+                                    ),
+                                ).fetchone()
+                                if base is None:
+                                    raise ValueError(
+                                        "document_chunk_source_missing"
+                                    )
+                                base_envelope = decrypt_json(
+                                    session.key, base["payload"],
+                                    (
+                                        "nostr_document_chunk_part:"
+                                        f"{base['event_id']}"
+                                    ).encode(),
+                                )
+                                base_chunk = verify_document_chunk(
+                                    base_envelope
+                                )
+                                response_envelope = sign_document_chunk(
+                                    _chunk_part_event(
+                                        manifest_event, chunk_index,
+                                        base64.b64decode(
+                                            base_chunk["ciphertext"],
+                                            validate=True,
+                                        ),
+                                        recipient_device_id=missing[
+                                            "requester_device_id"
+                                        ],
+                                        request_id=missing["request_id"],
+                                    ),
+                                    identity.private_key,
+                                )
+                                check_document_serialized_size(
+                                    response_envelope
+                                )
+                                response_id = response_envelope["event"][
+                                    "event_id"
+                                ]
+                                connection.execute(
+                                    "INSERT INTO "
+                                    "nostr_document_chunk_send_parts"
+                                    "(event_id, owner_id, transfer_id, "
+                                    "chunk_index, payload, request_id, "
+                                    "recipient_device_id, recipient_device_epoch, "
+                                    "state, attempts, "
+                                    "sent_at, last_error, created_at, "
+                                    "updated_at) VALUES (?, ?, ?, ?, ?, "
+                                    "?, ?, ?, 'pending', 0, NULL, NULL, ?, ?)",
+                                    (
+                                        response_id, session.owner_id,
+                                        missing["transfer_id"], chunk_index,
+                                        encrypt_json(
+                                            session.key,
+                                            response_envelope,
+                                            (
+                                                "nostr_document_chunk_part:"
+                                                f"{response_id}"
+                                            ).encode(),
+                                        ),
+                                        missing["request_id"],
+                                        missing["requester_device_id"],
+                                        missing["requester_device_epoch"],
+                                        _now(), _now(),
+                                    ),
+                                )
+                            connection.execute(
+                                "UPDATE nostr_document_chunk_sends "
+                                "SET state = 'pending', last_error = NULL, "
+                                "updated_at = ? WHERE transfer_id = ?",
+                                (_now(), missing["transfer_id"]),
+                            )
+                            connection.execute(
+                                "INSERT OR IGNORE INTO "
+                                "nostr_document_seen(event_id) VALUES (?)",
+                                (missing["request_id"],),
+                            )
+                        clear_rejection_for_event(
+                            session, missing["request_id"]
                         )
                         continue
                     if (
