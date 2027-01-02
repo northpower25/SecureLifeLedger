@@ -82,6 +82,20 @@ Statuspfad. Identity, Storage, Transport und Plugin bleiben nicht integriert.
 
 **Angriffsflächen:** Relay-Masquerading, Metadatenlecks, Wiederholungsangriffe, Zustellungstrennung und Relay-Löschung.
 
+### Dokumentensynchronisation v2 im Windows-Testhost
+
+Innerhalb des aktuellen R1/M2-Testhosts liegt die Protokollprüfung in
+`document_transfer_event.py` und `document_request_event.py`. Die persistenten
+Backfill-Zustände und die Autorisierung verbleiben in `nostr_sync.py`; lokale
+Blob-Verschlüsselung und Integrität liegen in `document_blobs.py`, Darstellung
+und Zugänglichkeit in der Windows-UI.
+
+Der Transport darf signierte v2-Hüllen nur über den Marmot-Gruppenpfad
+veröffentlichen. Er darf weder Gerätefreigabe noch lokale Limits entscheiden.
+Die UI darf Platzhalter und Fehler anzeigen, aber keinen unvollständigen Stand
+als vollständiges Dokument behandeln. Das detaillierte v2-Diagramm steht in
+[`document-sync-v2.md`](document-sync-v2.md).
+
 ## Modul: Plugin-Runtime
 
 **Verantwortung:** Ausführung isolierter Erweiterungen mit deklarativen, vom Core geprüften Fähigkeiten.

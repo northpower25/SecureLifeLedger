@@ -20,6 +20,11 @@ from lifeledger.document_blobs import (
     write_blob,
 )
 from lifeledger.document_transfer_event import KIND, canonical_event, public_id, sign, verify
+from lifeledger.document_request_event import (
+    KIND as REQUEST_KIND,
+    sign as sign_request,
+    verify as verify_request,
+)
 
 
 def test_blob_round_trip_encrypts_content_and_uses_opaque_name(tmp_path):
@@ -122,19 +127,22 @@ def test_document_transport_envelope_rejects_tampering():
     document_id, patient_id = str(uuid.uuid4()), str(uuid.uuid4())
     digest = hashlib.sha256(content).digest()
     envelope = sign({
-        "version": 1, "kind": KIND, "event_id": str(uuid.uuid4()),
+        "version": 2, "kind": KIND, "event_id": str(uuid.uuid4()),
         "device_id": public_id(identity), "device_epoch": str(uuid.uuid4()),
-        "document_id": document_id, "patient_id": patient_id,
+        "document_id": document_id, "document_version": str(uuid.uuid4()),
+        "patient_id": patient_id,
         "resource": {
             "resourceType": "DocumentReference", "id": document_id, "status": "current",
             "subject": {"reference": f"Patient/{patient_id}"}, "content": [{"attachment": {
-                "contentType": "text/plain", "size": len(content),
+                "contentType": "text/plain", "title": "Synthetic.txt",
+                "size": len(content),
                 "hash": base64.b64encode(digest).decode(),
             }}], "extension": [
                 {"url": "urn:lifeledger:synthetic-data", "valueBoolean": True},
             ],
         },
         "object_id": str(uuid.uuid4()), "size": len(content), "sha256": hashlib.sha256(content).hexdigest(),
+        "content_status": "complete", "source_limit_bytes": len(content),
         "transfer_key": base64.b64encode(os.urandom(32)).decode(),
         "ciphertext": base64.b64encode(os.urandom(len(content) + 61)).decode(),
         "synthetic": True,
@@ -145,6 +153,72 @@ def test_document_transport_envelope_rejects_tampering():
     altered["event"]["resource"]["content"][0]["attachment"]["title"] = "tampered"
     with pytest.raises(ValueError, match="signature"):
         verify(altered)
+
+
+def test_size_limited_document_envelope_contains_only_metadata():
+    identity = Ed25519PrivateKey.generate()
+    content = b"x" * 11
+    document_id, patient_id = str(uuid.uuid4()), str(uuid.uuid4())
+    event = {
+        "version": 2, "kind": KIND, "event_id": str(uuid.uuid4()),
+        "device_id": public_id(identity), "device_epoch": str(uuid.uuid4()),
+        "document_id": document_id, "document_version": str(uuid.uuid4()),
+        "patient_id": patient_id,
+        "resource": {
+            "resourceType": "DocumentReference", "id": document_id,
+            "status": "current",
+            "subject": {"reference": f"Patient/{patient_id}"},
+            "content": [{"attachment": {
+                "contentType": "text/plain", "title": "Large.txt",
+                "size": len(content),
+                "hash": base64.b64encode(hashlib.sha256(content).digest()).decode(),
+            }}],
+            "extension": [{
+                "url": "urn:lifeledger:synthetic-data", "valueBoolean": True,
+            }],
+        },
+        "object_id": str(uuid.uuid4()), "size": len(content),
+        "sha256": hashlib.sha256(content).hexdigest(),
+        "content_status": "size_limited", "source_limit_bytes": 10,
+        "synthetic": True,
+    }
+    envelope = sign(event, identity)
+    assert verify(envelope)["content_status"] == "size_limited"
+    assert "transfer_key" not in envelope["event"]
+    assert "ciphertext" not in envelope["event"]
+    with pytest.raises(ValueError, match="complete event exceeds source limit"):
+        altered = json.loads(json.dumps(envelope))
+        altered["event"]["content_status"] = "complete"
+        verify(altered)
+
+
+def test_document_request_binds_requester_source_content_and_limit():
+    requester = Ed25519PrivateKey.generate()
+    request = {
+        "version": 2,
+        "kind": REQUEST_KIND,
+        "request_id": str(uuid.uuid4()),
+        "requester_device_id": public_id(requester),
+        "requester_device_epoch": str(uuid.uuid4()),
+        "source_device_id": "a" * 64,
+        "source_device_epoch": str(uuid.uuid4()),
+        "document_id": str(uuid.uuid4()),
+        "document_version": str(uuid.uuid4()),
+        "object_id": str(uuid.uuid4()),
+        "size": 7 * 1024 * 1024,
+        "sha256": hashlib.sha256(b"synthetic").hexdigest(),
+        "requester_limit_bytes": 10 * 1024 * 1024,
+        "created_at": "2027-01-01T00:00:00+00:00",
+        "synthetic": True,
+    }
+    envelope = sign_request(request, requester)
+    assert verify_request(envelope) == request
+    tampered = json.loads(json.dumps(envelope))
+    tampered["event"]["document_id"] = str(uuid.uuid4())
+    with pytest.raises(ValueError, match="request signature"):
+        verify_request(tampered)
+    with pytest.raises(ValueError, match="requester key mismatch"):
+        sign_request(request, Ed25519PrivateKey.generate())
 
 
 @pytest.mark.parametrize("failure", ["key", "ciphertext", "tag", "truncated", "object_id", "digest"])

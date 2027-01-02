@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import secrets
 import threading
 import time
@@ -10,8 +11,18 @@ from dataclasses import dataclass
 from typing import Literal
 
 Purpose = Literal["register", "login", "reauthenticate"]
-_LIFETIME_SECONDS = 120
+_WINDOWS_WEBAUTHN_TIMEOUT_SECONDS = 120
+_POST_PROMPT_MARGIN_SECONDS = 30
+_LIFETIME_SECONDS = (
+    _WINDOWS_WEBAUTHN_TIMEOUT_SECONDS + _POST_PROMPT_MARGIN_SECONDS
+)
 _MAX_PENDING = 256
+
+
+def correlation_id(challenge: bytes) -> str:
+    if not isinstance(challenge, bytes):
+        raise ValueError("Invalid passkey challenge.")
+    return hashlib.sha256(challenge).hexdigest()[:24]
 
 
 @dataclass(frozen=True)

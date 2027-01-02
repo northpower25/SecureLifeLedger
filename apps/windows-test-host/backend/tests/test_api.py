@@ -179,6 +179,9 @@ def test_passkey_setup_and_password_login(tmp_path, policy):
     assert challenge.status_code == 200, challenge.text
     key = ec.generate_private_key(ec.SECP256R1())
     raw_challenge = b64decode(challenge.json()["challenge"])
+    assert challenge.json()["correlation_id"] == hashlib.sha256(
+        raw_challenge
+    ).hexdigest()[:24]
     confirmation = client.post("/api/v1/owner/setup/passkey/confirm", json={
         "password": PASSWORD,
         "challenge": challenge.json()["challenge"],
@@ -194,6 +197,9 @@ def test_passkey_setup_and_password_login(tmp_path, policy):
     login_challenge = client.post("/api/v1/owner/passkey/login/challenge")
     assert login_challenge.status_code == 200, login_challenge.text
     raw_login_challenge = b64decode(login_challenge.json()["challenge"])
+    assert login_challenge.json()["correlation_id"] == hashlib.sha256(
+        raw_login_challenge
+    ).hexdigest()[:24]
     login_code = pyotp.TOTP(secret).at((int(time.time() // 30) + 1) * 30)
     login = client.post("/api/v1/owner/passkey/login", json={
         "password": PASSWORD,

@@ -227,7 +227,7 @@ test("toggles detailed diagnostics without exposing secrets", async () => {
 
 test("pairing QR invitation uses short security code without nsec export", async () => {
   const onSyncApplied = vi.fn();
-  setup(true, false, onSyncApplied);
+  setup(true, true, onSyncApplied);
   const original = mocks.api.getMockImplementation()!;
   const offer = {
     version: 1, nonce: "a".repeat(32), npub: "npub1other",
@@ -272,8 +272,34 @@ test("pairing QR invitation uses short security code without nsec export", async
   expect(onSyncApplied).not.toHaveBeenCalled();
 });
 
+test("keeps all pairing roles visible when only a local identity exists", async () => {
+  mocks.api.mockImplementation(async (path: string) => {
+    if (path === "/nostr/status") return status(true);
+    if (path === "/nostr/pairing/invites") return { invites: [] };
+    return {};
+  });
+  render(<DevicePairing
+    locale="de"
+    token="t"
+    securityProof={async () => ({})}
+    reauthFields={null}
+    onPaired={async () => {}}
+  />);
+  expect(await screen.findByRole("button", {
+    name: /Erstes Gerät \/ neuen Sync erstellen/,
+  })).toBeTruthy();
+  expect(screen.getByRole("button", {
+    name: /Dieses neue Gerät an einen bestehenden Sync koppeln/,
+  })).toBeTruthy();
+  const invite = screen.getByRole("button", {
+    name: /Ein weiteres Gerät zu diesem Sync hinzufügen/,
+  }) as HTMLButtonElement;
+  expect(invite.disabled).toBe(true);
+  expect(screen.getByText(/Zuerst einen Sync erstellen oder diesem Gerät beitreten/)).toBeTruthy();
+});
+
 test("confirms a one-off pairing retry when one relay lags", async () => {
-  setup(true);
+  setup(true, true);
   const original = mocks.api.getMockImplementation()!;
   const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
   const offer = {
@@ -377,6 +403,52 @@ test("requires the inviting device code before accepting an invitation", async (
     expect(initialImportCompleted).toHaveBeenCalledOnce();
     expect(completed).toHaveBeenCalledOnce();
   });
+});
+
+test("refreshes an incoming pairing invitation after returning to the window", async () => {
+  let invitations: Array<{
+    group_id_hex: string; welcomer_npub: string; welcomer_account_id_hex: string;
+    verification_code: string;
+  }> = [];
+  let unavailable = false;
+  mocks.api.mockImplementation(async (path: string) => {
+    if (path === "/nostr/status") return {
+      ...status(true),
+      sync: { ...status(true).sync, enabled: true, authorization: "AUTHORIZED" },
+    };
+    if (path === "/nostr/pairing/invites") {
+      if (unavailable) throw new Error("relay_offline");
+      return { invites: invitations };
+    }
+    return {};
+  });
+  render(<DevicePairing
+    locale="de"
+    token="t"
+    securityProof={async () => ({})}
+    reauthFields={null}
+    onPaired={async () => {}}
+  />);
+  fireEvent.click(await screen.findByRole("button", {
+    name: /Ein weiteres Gerät zu diesem Sync hinzufügen/,
+  }));
+  fireEvent.click(await screen.findByRole("button", {
+    name: "2. Einladung bestätigen",
+  }));
+  invitations = [{
+    group_id_hex: "ab".repeat(16),
+    welcomer_npub: "npub1incoming",
+    welcomer_account_id_hex: "12".repeat(32),
+    verification_code: "A1B2C3",
+  }];
+  window.dispatchEvent(new Event("focus"));
+  expect(await screen.findByText("npub1incoming")).toBeTruthy();
+
+  unavailable = true;
+  window.dispatchEvent(new Event("online"));
+  expect((await screen.findByRole("alert")).textContent).toContain(
+    "Eingegangene Einladungen konnten nicht aktualisiert werden.",
+  );
 });
 
 test("revoking another device asks for confirmation and fresh proof", async () => {
@@ -507,6 +579,11 @@ test("creates a QR immediately after rotating a revoked pairing epoch", async ()
     reauthFields={null}
     onPaired={async () => {}}
   />);
+  const invite = screen.getByRole("button", {
+    name: /Ein weiteres Gerät zu diesem Sync hinzufügen/,
+  });
+  await waitFor(() => expect((invite as HTMLButtonElement).disabled).toBe(false));
+  fireEvent.click(invite);
   fireEvent.click(await screen.findByRole("button", {
     name: "Neue Geräte-Epoche erstellen und erneut koppeln",
   }));
@@ -566,6 +643,11 @@ test("pairing scanner lets the user choose the front or rear camera", async () =
     setup(true, true);
     fireEvent.click(await screen.findByRole("button", { name: "Neues eigenes Gerät koppeln" }));
     const dialog = screen.getByRole("dialog", { name: "Eigenes Gerät koppeln" });
+    const invite = within(dialog).getByRole("button", {
+      name: /Ein weiteres Gerät zu diesem Sync hinzufügen/,
+    });
+    await waitFor(() => expect((invite as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(invite);
     const camera = await within(dialog).findByRole("combobox", { name: "Kamera auswählen" });
     await within(dialog).findByRole("option", { name: "Front camera" });
     fireEvent.change(camera, { target: { value: "device:front-id" } });
