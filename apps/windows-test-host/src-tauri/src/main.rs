@@ -137,16 +137,14 @@ async fn passkey_register(
     }
     #[cfg(windows)]
     {
-        let result = match window.hwnd() {
-            Ok(hwnd) => {
-                let hwnd = hwnd.0 as isize;
-                tauri::async_runtime::spawn_blocking(move || {
-                    windows_passkey::register(hwnd, &owner_id, &challenge)
-                })
-                .await
-                .unwrap_or_else(|_| Err("passkey_worker_failed".into()))
-            }
-            Err(_) => Err("passkey_window_unavailable".into()),
+        let hwnd = window.hwnd().ok().map(|hwnd| hwnd.0 as isize);
+        let result = match hwnd {
+            Some(hwnd) => tauri::async_runtime::spawn_blocking(move || {
+                windows_passkey::register(hwnd, &owner_id, &challenge)
+            })
+            .await
+            .unwrap_or_else(|_| Err("passkey_worker_failed".into())),
+            None => Err("passkey_window_unavailable".into()),
         };
         log_passkey_event("register", &correlation_id, started.elapsed(), &result);
         return result;
@@ -173,16 +171,14 @@ async fn passkey_authenticate(
     }
     #[cfg(windows)]
     {
-        let result = match window.hwnd() {
-            Ok(hwnd) => {
-                let hwnd = hwnd.0 as isize;
-                tauri::async_runtime::spawn_blocking(move || {
-                    windows_passkey::authenticate(hwnd, &credential_id, &challenge)
-                })
-                .await
-                .unwrap_or_else(|_| Err("passkey_worker_failed".into()))
-            }
-            Err(_) => Err("passkey_window_unavailable".into()),
+        let hwnd = window.hwnd().ok().map(|hwnd| hwnd.0 as isize);
+        let result = match hwnd {
+            Some(hwnd) => tauri::async_runtime::spawn_blocking(move || {
+                windows_passkey::authenticate(hwnd, &credential_id, &challenge)
+            })
+            .await
+            .unwrap_or_else(|_| Err("passkey_worker_failed".into())),
+            None => Err("passkey_window_unavailable".into()),
         };
         log_passkey_event("authenticate", &correlation_id, started.elapsed(), &result);
         return result;
